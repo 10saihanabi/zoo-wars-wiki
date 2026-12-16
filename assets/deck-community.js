@@ -35,13 +35,24 @@ function render(){const root=$('deckSlots');root.replaceChildren();slots.forEach
 function read(){const d={cards:slots.slice(),roles:roles.slice()};for(const f of fields)d[f]=form.elements[f].value.trim();return d;}
 function valid(d){return d&&Array.isArray(d.cards)&&d.cards.length===6&&d.cards.every(id=>cards.has(id))&&new Set(d.cards).size===6;}
 function load(d){if(!d||!Array.isArray(d.cards)||d.cards.length!==6)return;const seen=new Set();slots=d.cards.map(id=>{if(!cards.has(id)||seen.has(id))return null;seen.add(id);return id;});roles=slots.map((id,i)=>id?String(d.roles?.[i]||'').slice(0,80):'');for(const f of fields)form.elements[f].value=String(d[f]||'').slice(0,form.elements[f].maxLength);render();}
-function postView(d){const box=make('article','deck-post');box.append(make('h3','',d.title||'無題'),make('p','small',[d.author||'匿名',d.version?'Ver. '+d.version:'',d.publishedAt||''].filter(Boolean).join(' / ')));const row=make('div','deck-slots');d.cards.forEach((id,i)=>{const c=make('div','deck-slot');c.append(icon(id));const r=make('span','small',d.roles?.[i]||'');c.append(r);row.append(c);});box.append(row);for(const [f,label] of Object.entries(labels)){if(d[f]){box.append(make('h4','',label),make('p','',d[f]));}}return box;}
+function postView(d,expanded=false){
+ const box=make('article','deck-post');
+ box.append(make('h3','',d.title||'無題'),make('p','deck-meta',[d.author||'匿名',d.version?'Ver. '+d.version:'',d.publishedAt||''].filter(Boolean).join(' / ')));
+ const row=make('div','deck-slots deck-post-cards');
+ d.cards.forEach(id=>{const c=make('div','deck-slot');c.append(icon(id));row.append(c);});box.append(row);
+ const detail=make('details','deck-post-details');detail.open=expanded;
+ detail.append(make('summary','','デッキ詳細を見る'));
+ if(d.roles?.some(Boolean)){detail.append(make('h4','','カードの役割'));d.cards.forEach((id,i)=>{if(d.roles[i])detail.append(make('p','',(cards.get(id)?.name||'未選択')+'：'+d.roles[i]));});}
+ for(const [f,label] of Object.entries(labels)){if(d[f])detail.append(make('h4','',label),make('p','',d[f]));}
+ if(detail.childElementCount===1)detail.append(make('p','small','詳細コメントはありません。'));
+ box.append(detail);return box;
+}
 function renderPosts(){const q=$('deckSearch').value.trim().toLowerCase(),root=$('deckPosts');root.replaceChildren();const found=posts.filter(d=>[d.title,d.author,d.concept,...d.cards.map(id=>cards.get(id)?.name)].join(' ').toLowerCase().includes(q));for(const d of found)root.append(postView(d));if(!found.length)root.append(make('p','small','該当する公開デッキはありません。'));}
 $('resetDeck').onclick=()=>{slots=initial.slice();roles=Array(6).fill('');active=0;render();};$('clearDeck').onclick=()=>{slots=Array(6).fill(null);roles=Array(6).fill('');active=0;render();};
-$('previewDeck').onclick=()=>{const d=read();$('previewContent').replaceChildren(postView(d));$('deckPreview').hidden=false;$('deckPreview').scrollIntoView({block:'nearest'});};
+$('previewDeck').onclick=()=>{const d=read();$('previewContent').replaceChildren(postView(d,true));$('deckPreview').hidden=false;$('deckPreview').scrollIntoView({block:'nearest'});};
 $('saveDeck').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(read()));status.textContent='この端末に下書きを保存しました。';}catch{status.textContent='下書きの保存に失敗しました。';}};
 $('copyDeck').onclick=async()=>{const d=read();if(!valid(d)){status.textContent='異なるカードを6枚配置してください。';return;}const url=new URL(location.href);url.hash='deck='+encodeURIComponent(JSON.stringify(d));try{await navigator.clipboard.writeText(url.href);status.textContent='共有URLをコピーしました。公開一覧への掲載ではありません。';}catch{window.prompt('共有URLをコピーしてください',url.href);}};
-form.onsubmit=e=>{e.preventDefault();const d=read();if(!valid(d)){status.textContent='異なるカードを6枚配置してください。';return;}if(!endpoint){status.textContent='投稿受付は準備中です。共有URLまたは下書き保存をご利用ください。';return;}const f=make('form');f.method='POST';f.action=endpoint;f.target='_blank';const payload=make('input');payload.type='hidden';payload.name='payload';payload.value=JSON.stringify(d);f.append(payload);document.body.append(f);f.submit();f.remove();status.textContent='別タブの受付結果を確認してください。掲載には管理人の承認が必要です。';};
+form.onsubmit=e=>{e.preventDefault();const d=read();if(!valid(d)){status.textContent='異なるカードを6枚配置してください。';return;}if(!endpoint){status.textContent='投稿受付は準備中です。共有URLまたは下書き保存をご利用ください。';return;}const f=make('form');f.method='POST';f.action=endpoint;f.target='_blank';const payload=make('input');payload.type='hidden';payload.name='payload';payload.value=JSON.stringify(d);f.append(payload);document.body.append(f);f.submit();f.remove();status.textContent='別タブの投稿結果を確認してください。公開一覧は再読み込みすると更新されます。';};
 $('deckSearch').oninput=renderPosts;
 window.zooDeckReceive=data=>{posts=Array.isArray(data)?data.filter(valid):[];$('listStatus').textContent='公開デッキ '+posts.length+'件';renderPosts();};
 if(endpoint){$('listStatus').textContent='公開デッキを読み込み中…';const s=make('script');s.src=endpoint+'?action=list&ts='+Date.now();s.onerror=()=>{$('listStatus').textContent='投稿一覧の読み込みに失敗しました。';};document.head.append(s);}else{$('listStatus').textContent='投稿受付・公開一覧は準備中です。';renderPosts();}
