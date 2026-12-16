@@ -68,16 +68,11 @@
     <h1>${card.name}</h1>
 
     <div class="card-hero">
-      <div
-        class="card-hero-icon"
-        role="img"
-        aria-label="${card.name}のカード画像"
-        style="--card-col:${position[0]};--card-row:${position[1]}"
-      ></div>
+      <img class="card-hero-icon" src="${window.CARD_IMAGES?.[slug] || ''}" alt="${card.name}のカード画像" style="width:122px;height:122px;object-fit:contain;background:none">
 
       <div class="card-hero-copy">
         <div class="card-kicker">
-          Ver.${D.currentVersion} 現行データ
+          Ver.${D.currentVersion} 時点の参考データ
         </div>
         <p class="card-lead">${card.desc}</p>
         <p class="small">
@@ -127,7 +122,7 @@
       <strong>相性表は検証中です。</strong><br>
       「このカードが何に勝つ/負けるか」は、
       配置、残コスト、周囲の動物で変わります。
-      現行Ver.${D.currentVersion}の実戦・棋譜から順次追記します。
+      最新バージョンの実戦・棋譜から順次追記します。
     </div>
 
     <h2>調整履歴</h2>
