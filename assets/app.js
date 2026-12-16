@@ -31,15 +31,10 @@
   }
 
   document.getElementById('content').innerHTML = `
-    <section id="today-post">
-      <h1>今日の1枚</h1>
-      <div id="todayPost" class="community-feature">
-        <p class="small">投稿を読み込んでいます…</p>
-      </div>
-      <p class="community-actions">
-        <a class="button-link" href="submit.html">投稿する</a>
-        <a href="community.html">みんなの投稿を見る →</a>
-      </p>
+    <section id="discord-community">
+      <h1>コミュニティ</h1>
+      <p>攻略情報の交換や対戦募集、スクリーンショットの共有はDiscordへ！</p>
+      <p><a class="button-link" href="https://discord.gg/shvw73ctFb" target="_blank" rel="noopener noreferrer">Discordに参加する</a></p>
     </section>
 
     <h1>現行環境</h1>
