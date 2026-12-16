@@ -48,9 +48,8 @@ function postView(d,expanded=false){
  if(d.id&&!expanded){
  const actions=make('div','deck-post-tools');
  const edit=make('button','','編集');edit.type='button';edit.onclick=()=>{
-  const k=window.prompt('投稿者本人のみ編集できます。投稿時の編集キーを入力してください。');
-  if(!k)return;if(!/^[a-f0-9]{32,128}$/.test(k.trim())){window.alert('編集キーの形式が違います。');return;}
-  load(d);editing={id:d.id,key:k.trim()};$('submitDeck').textContent='変更を保存する';$('cancelDeckEdit').hidden=false;status.textContent='編集中：'+(d.title||'無題');form.scrollIntoView({behavior:'smooth',block:'start'});
+  if(!window.confirm('編集は原則として投稿者本人が行ってください。編集履歴は管理人に記録されます。編集しますか？'))return;
+  load(d);editing={id:d.id};$('submitDeck').textContent='変更を保存する';$('cancelDeckEdit').hidden=false;status.textContent='編集中：'+(d.title||'無題');form.scrollIntoView({behavior:'smooth',block:'start'});
  };
  const del=make('button','','削除申請');del.type='button';del.onclick=()=>{
   const reason=window.prompt('削除を希望する理由を入力してください。管理人が確認します。');
@@ -73,7 +72,7 @@ function sendDeck(d){
 }
 const cancel=make('button','','編集を終了');cancel.type='button';cancel.id='cancelDeckEdit';cancel.hidden=true;$('submitDeck').after(cancel);
 cancel.onclick=()=>{editing=null;$('submitDeck').textContent='投稿する';cancel.hidden=true;status.textContent='編集モードを終了しました。入力内容は残っています。';};
-form.onsubmit=e=>{e.preventDefault();const d=read();if(!valid(d)){status.textContent='異なるカードを6枚配置してください。';return;}if(!endpoint){status.textContent='投稿受付は準備中です。';return;}if(editing){sendDeck({...d,action:'edit',id:editing.id,editKey:editing.key});return;}const editKey=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');sendDeck({...d,action:'create',editKey});};
+form.onsubmit=e=>{e.preventDefault();const d=read();if(!valid(d)){status.textContent='異なるカードを6枚配置してください。';return;}if(!endpoint){status.textContent='投稿受付は準備中です。';return;}if(editing){sendDeck({...d,action:'edit',id:editing.id});return;}sendDeck({...d,action:'create'});};
 $('deckSearch').oninput=renderPosts;
 window.zooDeckReceive=data=>{posts=Array.isArray(data)?data.filter(valid):[];$('listStatus').textContent='公開デッキ '+posts.length+'件';renderPosts();};
 if(endpoint){$('listStatus').textContent='公開デッキを読み込み中…';const s=make('script');s.src=endpoint+'?action=list&ts='+Date.now();s.onerror=()=>{$('listStatus').textContent='投稿一覧の読み込みに失敗しました。';};document.head.append(s);}else{$('listStatus').textContent='投稿受付・公開一覧は準備中です。';renderPosts();}
