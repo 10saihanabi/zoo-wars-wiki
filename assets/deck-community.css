@@ -10,3 +10,5 @@
 .deck-post-details h4{font-size:13px;margin:12px 0 3px}
 .deck-post-details p{font-size:13px;margin:0 0 7px}
 #submitDeck{background:#427b53;color:#fff;border-color:#427b53;font-weight:700}
+
+.deck-post-tools{display:flex;gap:12px;margin-top:14px;justify-content:flex-end}.deck-post-tools button{background:none;border:0;padding:5px;color:#666;text-decoration:underline;font:inherit;font-size:12px;cursor:pointer}#cancelDeckEdit[hidden]{display:none}
