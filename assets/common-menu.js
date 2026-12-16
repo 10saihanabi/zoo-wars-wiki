@@ -60,7 +60,6 @@
       <h3>★攻略</h3>
       <ul>
         <li><a href="cpu.html">CPU攻略</a></li>
-        <li><a href="decks.html">デッキ紹介</a></li>
         <li><a href="trivia.html">豆知識</a></li>
       </ul>
 
@@ -95,7 +94,7 @@
     ['初心者はこちら', 'beginner.html'],
     ['カード一覧', 'cards.html'],
     ['CPU攻略', 'cpu.html'],
-    ['デッキ紹介', 'decks.html'],
+    ['デッキメーカー', 'index.html'],
     ['豆知識', 'trivia.html'],
     ['Discordに参加する', 'https://discord.gg/shvw73ctFb'],
     ['作者の他の作品', 'other-works.html'],
