@@ -50,9 +50,7 @@
       <hr>
       <h3>★コミュニティ</h3>
       <ul>
-        <li><a href="index.html#today-post">今日の1枚</a></li>
-        <li><a href="community.html">みんなの投稿</a></li>
-        <li><a href="submit.html">投稿する</a></li>
+        <li><a href="https://discord.gg/shvw73ctFb" target="_blank" rel="noopener noreferrer">Discordに参加する</a></li>
       </ul>
 
       <hr>
@@ -81,9 +79,7 @@
     ['CPU攻略', 'cpu.html'],
     ['デッキ紹介', 'decks.html'],
     ['豆知識', 'trivia.html'],
-    ['今日の1枚', 'index.html#today-post'],
-    ['みんなの投稿', 'community.html'],
-    ['投稿する', 'submit.html'],
+    ['Discordに参加する', 'https://discord.gg/shvw73ctFb'],
     ['作者の他の作品', 'other-works.html'],
     ['StudioGG', 'https://www.studiogg.jp/'],
     ['note紹介', 'notes.html'],
