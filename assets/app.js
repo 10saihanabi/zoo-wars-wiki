@@ -1,34 +1,7 @@
 (() => {
   const D = window.ZOO_WIKI;
 
-  D.currentVersion = '1.3.1';
-  D.lastChecked = '2026-09-14';
-
-  D.versions = D.versions.map((version) => {
-    if (version.id !== '1.3.0') {
-      return version;
-    }
-
-    return {
-      ...version,
-      label: 'Ver.1.3.0',
-    };
-  });
-
-  if (!D.versions.some((version) => version.id === '1.3.1')) {
-    D.versions.unshift({
-      id: '1.3.1',
-      label: 'Ver.1.3.1（現行）',
-      date: '2026-09-13',
-      text: 'ブドウの粒の数を5から4に変更。',
-    });
-  }
-
-  const budou = D.cards.find((card) => card.slug === 'budou');
-
-  if (budou) {
-    budou.extra = 'ターゲット：動物 / 粒ダメージ：80×4';
-  }
+  // Card data remains historical; only the current-version announcement is updated.
 
   document.getElementById('content').innerHTML = `
     <section id="discord-community">
@@ -39,9 +12,9 @@
 
     <h1>現行環境</h1>
     <div class="box current">
-      <strong>Ver.1.3.1 / 2026-09-13</strong><br>
-      ブドウの粒の数が5から4に変更されました。
-      旧環境の記事や評価を見る際はバージョンに注意してください。
+      <strong>Ver.1.5.1 / 2026-12-11</strong><br>
+      カードのバランス調整・不具合修正が実施され、無料ブラウザ体験版が公開されました。
+      カード性能・旧環境の記事は最新バージョンと異なる場合があります。
     </div>
 
     <p>
