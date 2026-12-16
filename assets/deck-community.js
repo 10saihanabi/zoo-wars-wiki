@@ -60,7 +60,31 @@ function postView(d,expanded=false){
  }
  box.append(detail);return box;
 }
-function renderPosts(){const q=$('deckSearch').value.trim().toLowerCase(),root=$('deckPosts');root.replaceChildren();const found=posts.filter(d=>[d.title,d.author,d.concept,...d.cards.map(id=>cards.get(id)?.name)].join(' ').toLowerCase().includes(q));for(const d of found)root.append(postView(d));if(!found.length)root.append(make('p','small','該当する公開デッキはありません。'));}
+const currentVersion=form.elements.version.defaultValue.trim();
+const versionFilter=$('deckVersionFilter');
+const versionOf=d=>String(d.version||'').trim();
+function updateVersions(){
+ const counts=new Map([[currentVersion,0]]);
+ for(const d of posts){const v=versionOf(d);counts.set(v,(counts.get(v)||0)+1);}
+ versionFilter.replaceChildren();
+ const add=(value,label)=>{const o=make('option','',label);o.value=value;versionFilter.append(o);};
+ add('v:'+currentVersion,'Ver. '+currentVersion+'（現行・'+counts.get(currentVersion)+'件）');
+ const older=[...counts.keys()].filter(v=>v&&v!==currentVersion).sort((a,b)=>b.localeCompare(a,'ja',{numeric:true}));
+ for(const v of older)add('v:'+v,'Ver. '+v+'（'+counts.get(v)+'件）');
+ if(counts.has(''))add('v:','バージョン未記入（'+counts.get('')+'件）');
+ add('all','すべてのバージョン（'+posts.length+'件）');
+ versionFilter.value='v:'+currentVersion;
+}
+function renderPosts(){
+ const q=$('deckSearch').value.trim().toLowerCase(),root=$('deckPosts'),v=versionFilter.value||'v:'+currentVersion;
+ root.replaceChildren();
+ const group=posts.filter(d=>v==='all'||v==='v:'+versionOf(d));
+ const found=group.filter(d=>[d.title,d.author,d.concept,...d.cards.map(id=>cards.get(id)?.name)].join(' ').toLowerCase().includes(q));
+ $('listStatus').textContent=found.length+'件表示 / '+group.length+'件（新着順）';
+ for(const d of found)root.append(postView(d));
+ if(!found.length)root.append(make('p','small','該当する公開デッキはありません。'));
+}
+versionFilter.onchange=renderPosts;
 $('resetDeck').onclick=()=>{slots=initial.slice();roles=Array(6).fill('');active=0;render();};$('clearDeck').onclick=()=>{slots=Array(6).fill(null);roles=Array(6).fill('');active=0;render();};
 $('previewDeck').onclick=()=>{const d=read();$('previewContent').replaceChildren(postView(d,true));$('deckPreview').hidden=false;$('deckPreview').scrollIntoView({block:'nearest'});};
 $('saveDeck').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(read()));status.textContent='この端末に下書きを保存しました。';}catch{status.textContent='下書きの保存に失敗しました。';}};
@@ -74,7 +98,7 @@ const cancel=make('button','','編集を終了');cancel.type='button';cancel.id=
 cancel.onclick=()=>{editing=null;$('submitDeck').textContent='投稿する';cancel.hidden=true;status.textContent='編集モードを終了しました。入力内容は残っています。';};
 form.onsubmit=e=>{e.preventDefault();const d=read();if(!valid(d)){status.textContent='異なるカードを6枚配置してください。';return;}if(!endpoint){status.textContent='投稿受付は準備中です。';return;}if(editing){sendDeck({...d,action:'edit',id:editing.id});return;}sendDeck({...d,action:'create'});};
 $('deckSearch').oninput=renderPosts;
-window.zooDeckReceive=data=>{posts=Array.isArray(data)?data.filter(valid):[];$('listStatus').textContent='公開デッキ '+posts.length+'件';renderPosts();};
+window.zooDeckReceive=data=>{posts=Array.isArray(data)?data.filter(valid).sort((a,b)=>String(b.publishedAt||'').localeCompare(String(a.publishedAt||''))):[];updateVersions();renderPosts();};
 if(endpoint){$('listStatus').textContent='公開デッキを読み込み中…';const s=make('script');s.src=endpoint+'?action=list&ts='+Date.now();s.onerror=()=>{$('listStatus').textContent='投稿一覧の読み込みに失敗しました。';};document.head.append(s);}else{$('listStatus').textContent='投稿受付・公開一覧は準備中です。';renderPosts();}
 try{if(location.hash.startsWith('#deck='))load(JSON.parse(decodeURIComponent(location.hash.slice(6))));else{const d=localStorage.getItem(key);if(d)load(JSON.parse(d));}}catch{}render();
 })();
