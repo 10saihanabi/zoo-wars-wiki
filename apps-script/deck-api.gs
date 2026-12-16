@@ -19,7 +19,6 @@ function validate_(d) {
   if (!d || !Array.isArray(d.cards) || d.cards.length!==6 || new Set(d.cards).size!==6 || !d.cards.every(x=>IDS.includes(x))) throw new Error('カードは異なる6枚を選んでください。');
   const out={cards:d.cards,roles:Array.from({length:6},(_,i)=>String(Array.isArray(d.roles)?d.roles[i]||'':'').slice(0,80))};
   for(const k of FIELDS) out[k]=String(d[k]||'').trim().slice(0,k==='title'?80:k==='author'?40:k==='version'?20:1200);
-  if(!out.title) throw new Error('デッキ名を入力してください。');
   return out;
 }
 function doPost(e) {
@@ -35,7 +34,7 @@ function doPost(e) {
     const dates=count?sh.getRange(last-count+1,3,count,1).getValues().flat():[];
     if(dates.filter(x=>x instanceof Date && now-x<60000).length>=10) throw new Error('投稿が集中しています。時間をおいて再試行してください。');
     sh.appendRow([Utilities.getUuid(),'pending',now,JSON.stringify(d)]);
-    return HtmlService.createHtmlOutput('<meta charset="utf-8"><h2>掲載申請を受け付けました</h2><p>管理人の承認後に公開一覧へ掲載されます。</p>');
+    return HtmlService.createHtmlOutput('<meta charset="utf-8"><h2>投稿を受け付けました</h2><p>管理人の承認後に公開一覧へ掲載されます。</p>');
   } catch(err) {
     const safe=String(err.message||'受付エラー').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     return HtmlService.createHtmlOutput('<meta charset="utf-8"><h2>投稿できませんでした</h2><p>'+safe+'</p>');
