@@ -45,7 +45,6 @@
         <li><a href="cpu.html">CPU攻略</a></li>
         <li><a href="decks.html">デッキ紹介</a></li>
         <li><a href="trivia.html">豆知識</a></li>
-        <li><a href="quiz.html">【クイズ】勝つのはどっち？</a></li>
       </ul>
 
       <hr>
@@ -82,7 +81,6 @@
     ['CPU攻略', 'cpu.html'],
     ['デッキ紹介', 'decks.html'],
     ['豆知識', 'trivia.html'],
-    ['【クイズ】勝つのはどっち？', 'quiz.html'],
     ['今日の1枚', 'index.html#today-post'],
     ['みんなの投稿', 'community.html'],
     ['投稿する', 'submit.html'],
