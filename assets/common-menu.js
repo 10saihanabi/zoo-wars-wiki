@@ -41,7 +41,7 @@
     <nav class="sidebox">
       <h2>メニュー</h2>
       <ul>
-        <li><a href="index.html">トップページ</a></li>
+        <li><a href="index.html">デッキメーカー</a></li>
       </ul>
 
       <hr>
@@ -90,11 +90,10 @@
   `;
 
   const items = [
-    ['トップページ', 'index.html'],
+    ['デッキメーカー', 'index.html'],
     ['初心者はこちら', 'beginner.html'],
     ['カード一覧', 'cards.html'],
     ['CPU攻略', 'cpu.html'],
-    ['デッキメーカー', 'index.html'],
     ['豆知識', 'trivia.html'],
     ['Discordに参加する', 'https://discord.gg/shvw73ctFb'],
     ['作者の他の作品', 'other-works.html'],
