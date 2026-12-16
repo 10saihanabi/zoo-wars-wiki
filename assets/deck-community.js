@@ -1,0 +1,34 @@
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const source=window.ZOO_WIKI.cards.map(c=>({...c}));
+source.find(c=>c.slug==='budou').cost=4;
+source.splice(source.findIndex(c=>c.slug==='lion'),0,{slug:'fukurou',name:'フクロウ',cost:4});
+source.splice(source.findIndex(c=>c.slug==='kirin'),0,{slug:'gorilla',name:'ゴリラ',cost:5});
+const cards=new Map(source.map(c=>[c.slug,c]));
+const initial=['nezumi','koumori','saru','usagi','shirokuma','ringo'];
+const fields=['title','author','version','concept','early','mid','late','combo','counter'];
+const labels={concept:'特徴・勝ち筋',early:'序盤',mid:'中盤',late:'終盤',combo:'コンボ',counter:'苦手な相手・対策'};
+const key='zoo-deck-draft-v1';
+let slots=initial.slice(),roles=Array(6).fill(''),active=0,posts=[];
+const form=$('deckForm'), status=$('deckStatus');
+const endpoint=window.ZOO_DECK_CONFIG?.endpoint||'';
+const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
+function icon(id){const c=cards.get(id),pos=window.CARD_SPRITE?.[id];if(!c)return make('span','deck-empty','＋');const el=make('span',pos?'deck-icon':'deck-missing',pos?undefined:c.name);el.setAttribute('role','img');el.setAttribute('aria-label',c.name);if(pos){el.style.setProperty('--col',pos[0]);el.style.setProperty('--row',pos[1]);}return el;}
+function choose(id,target=active){if(!cards.has(id))return;const old=slots.indexOf(id);if(old!==-1&&old!==target){[slots[old],slots[target]]=[slots[target],slots[old]];[roles[old],roles[target]]=[roles[target],roles[old]];}else if(old!==target){slots[target]=id;roles[target]='';}const empty=slots.indexOf(null);active=empty>=0?empty:(target+1)%6;render();}
+function render(){const root=$('deckSlots');root.replaceChildren();slots.forEach((id,i)=>{const wrap=make('div','deck-slot');const b=make('button',i===active?'active':'');b.type='button';b.setAttribute('aria-label',id?cards.get(id).name:'空の編成枠');b.setAttribute('aria-pressed',String(i===active));b.append(icon(id));b.draggable=Boolean(id);b.addEventListener('click',()=>{active=i;render();});b.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',id);});b.addEventListener('dragover',e=>e.preventDefault());b.addEventListener('drop',e=>{e.preventDefault();choose(e.dataTransfer.getData('text/plain'),i);});b.addEventListener('keydown',e=>{if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();slots[i]=null;roles[i]='';active=i;render();}});const inp=make('input');inp.type='text';inp.placeholder='役割';inp.maxLength=80;inp.value=roles[i];inp.setAttribute('aria-label','カードの役割');inp.addEventListener('input',()=>roles[i]=inp.value);wrap.append(b,inp);root.append(wrap);});$('deckHint').textContent='カードを選ぶと選択中の枠に配置します。';const list=$('deckCards');list.replaceChildren();source.forEach(c=>{const b=make('button','deck-card'+(slots.includes(c.slug)?' used':''));b.type='button';b.title=c.name;b.setAttribute('aria-label',c.name);b.append(icon(c.slug),make('span','deck-cost',String(c.cost)));b.draggable=true;b.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',c.slug));b.addEventListener('click',()=>choose(c.slug));list.append(b);});}
+function read(){const d={cards:slots.slice(),roles:roles.slice()};for(const f of fields)d[f]=form.elements[f].value.trim();return d;}
+function valid(d){return d&&Array.isArray(d.cards)&&d.cards.length===6&&d.cards.every(id=>cards.has(id))&&new Set(d.cards).size===6;}
+function load(d){if(!d||!Array.isArray(d.cards)||d.cards.length!==6)return;const seen=new Set();slots=d.cards.map(id=>{if(!cards.has(id)||seen.has(id))return null;seen.add(id);return id;});roles=slots.map((id,i)=>id?String(d.roles?.[i]||'').slice(0,80):'');for(const f of fields)form.elements[f].value=String(d[f]||'').slice(0,form.elements[f].maxLength);render();}
+function postView(d){const box=make('article','deck-post');box.append(make('h3','',d.title||'無題'),make('p','small',[d.author||'匿名',d.version?'Ver. '+d.version:'',d.publishedAt||''].filter(Boolean).join(' / ')));const row=make('div','deck-slots');d.cards.forEach((id,i)=>{const c=make('div','deck-slot');c.append(icon(id));const r=make('span','small',d.roles?.[i]||'');c.append(r);row.append(c);});box.append(row);for(const [f,label] of Object.entries(labels)){if(d[f]){box.append(make('h4','',label),make('p','',d[f]));}}return box;}
+function renderPosts(){const q=$('deckSearch').value.trim().toLowerCase(),root=$('deckPosts');root.replaceChildren();const found=posts.filter(d=>[d.title,d.author,d.concept,...d.cards.map(id=>cards.get(id)?.name)].join(' ').toLowerCase().includes(q));for(const d of found)root.append(postView(d));if(!found.length)root.append(make('p','small','該当する公開デッキはありません。'));}
+$('resetDeck').onclick=()=>{slots=initial.slice();roles=Array(6).fill('');active=0;render();};$('clearDeck').onclick=()=>{slots=Array(6).fill(null);roles=Array(6).fill('');active=0;render();};
+$('previewDeck').onclick=()=>{const d=read();$('previewContent').replaceChildren(postView(d));$('deckPreview').hidden=false;$('deckPreview').scrollIntoView({block:'nearest'});};
+$('saveDeck').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(read()));status.textContent='この端末に下書きを保存しました。';}catch{status.textContent='下書きの保存に失敗しました。';}};
+$('copyDeck').onclick=async()=>{const d=read();if(!valid(d)){status.textContent='異なるカードを6枚配置してください。';return;}const url=new URL(location.href);url.hash='deck='+encodeURIComponent(JSON.stringify(d));try{await navigator.clipboard.writeText(url.href);status.textContent='共有URLをコピーしました。公開一覧への掲載ではありません。';}catch{window.prompt('共有URLをコピーしてください',url.href);}};
+form.onsubmit=e=>{e.preventDefault();const d=read();if(!valid(d)){status.textContent='異なるカードを6枚配置してください。';return;}if(!endpoint){status.textContent='投稿受付は準備中です。共有URLまたは下書き保存をご利用ください。';return;}const f=make('form');f.method='POST';f.action=endpoint;f.target='_blank';const payload=make('input');payload.type='hidden';payload.name='payload';payload.value=JSON.stringify(d);f.append(payload);document.body.append(f);f.submit();f.remove();status.textContent='別タブの受付結果を確認してください。掲載には管理人の承認が必要です。';};
+$('deckSearch').oninput=renderPosts;
+window.zooDeckReceive=data=>{posts=Array.isArray(data)?data.filter(valid):[];$('listStatus').textContent='公開デッキ '+posts.length+'件';renderPosts();};
+if(endpoint){$('listStatus').textContent='公開デッキを読み込み中…';const s=make('script');s.src=endpoint+'?action=list';s.onerror=()=>{$('listStatus').textContent='投稿一覧の読み込みに失敗しました。';};document.head.append(s);}else{$('listStatus').textContent='投稿受付・公開一覧は準備中です。';renderPosts();}
+try{if(location.hash.startsWith('#deck='))load(JSON.parse(decodeURIComponent(location.hash.slice(6))));else{const d=localStorage.getItem(key);if(d)load(JSON.parse(d));}}catch{}render();
+})();
