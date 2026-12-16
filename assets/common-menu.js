@@ -1,3 +1,20 @@
+// GA4: asynchronous loading; do not transmit deck-sharing hashes or query strings.
+(() => {
+  if (window.__wikiAnalyticsLoaded || navigator.doNotTrack === '1') return;
+  window.__wikiAnalyticsLoaded = true;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
+  window.gtag('js', new Date());
+  window.gtag('config', 'G-5JH3MV1JNZ', {
+    page_location: location.origin + location.pathname,
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false
+  });
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://www.googletagmanager.com/gtag/js?id=G-5JH3MV1JNZ';
+  document.head.appendChild(script);
+})();
 (() => {
   const sidebar = document.querySelector('.sidebar');
 
@@ -68,6 +85,7 @@
       <ul>
         <li><a href="terms.html">用語・略称</a></li>
         <li><a href="updates.html">アップデート履歴</a></li>
+        <li><a href="privacy.html">プライバシーポリシー</a></li>
       </ul>
     </nav>
   `;
@@ -85,6 +103,7 @@
     ['note紹介', 'notes.html'],
     ['用語・略称', 'terms.html'],
     ['アップデート履歴', 'updates.html'],
+    ['プライバシーポリシー', 'privacy.html'],
     ['ネズミ', 'nezumi.html'],
     ['コウモリ', 'koumori.html'],
     ['ウサギ', 'usagi.html'],
