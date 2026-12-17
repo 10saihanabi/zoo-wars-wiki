@@ -61,7 +61,6 @@
       <h3>★攻略</h3>
       <ul>
         <li><a href="trivia.html">豆知識</a></li>
-        <li><a href="wiki-pages.html">みんなの攻略ページ</a></li>
       </ul>
 
       <hr>
@@ -97,7 +96,6 @@
     ['体験版プレイ', 'https://zoowars.studiogg.jp/?v=1.5.1'],
     ['カード一覧', 'cards.html'],
     ['豆知識', 'trivia.html'],
-    ['みんなの攻略ページ', 'wiki-pages.html'],
     ['Discordに参加する', 'https://discord.gg/shvw73ctFb'],
     ['作者の他の作品', 'other-works.html'],
     ['StudioGG', 'https://www.studiogg.jp/'],
@@ -211,7 +209,7 @@
     if (document.querySelector('script[data-wiki-editor]')) return;
     const script = document.createElement('script');
     script.dataset.wikiEditor = '1';
-    script.src = 'assets/wiki-edit.js?v=20261218-editor2';
+    script.src = 'assets/wiki-edit.js?v=20261218-editor3';
     document.head.append(script);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load, {once:true});
