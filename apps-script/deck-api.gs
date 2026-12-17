@@ -38,7 +38,7 @@ function doPost(e) {
   const raw=e&&e.parameter&&e.parameter.payload;
   if(!raw||raw.length>16000)throw new Error('投稿データが無効です。');
   const p=JSON.parse(raw),action=p.action||'create';
-  if(action==='wikiEdit')wikiPageForError=wikiPage_(p.page);
+  if(action==='wikiEdit'||action==='wikiCreate')wikiPageForError=wikiPage_(p.page);
   lock=LockService.getScriptLock();
   if(!lock.tryLock(5000))throw new Error('混雑しています。時間をおいて再試行してください。');
   const sh=sheet_(),now=new Date(),last=sh.getLastRow();
@@ -46,6 +46,7 @@ function doPost(e) {
   if(n>=10)throw new Error('投稿が集中しています。時間をおいて再試行してください。');
   cache.put(rate,String(n+1),120);
   if(action==='wikiEdit')return wikiSubmit_(p,now);
+  if(action==='wikiCreate')return wikiCreatePage_(p,now);
   if(action==='deleteRequest'||action==='edit'){
    const id=String(p.id||'');if(!/^[0-9a-f-]{36}$/i.test(id))throw new Error('デッキIDが無効です。');
    const found=last>1?sh.getRange(2,1,last-1,1).createTextFinder(id).matchEntireCell(true).findNext():null;
@@ -95,7 +96,7 @@ function doGet(e) {
 /* Wiki page edits: pending edits are never served publicly. */
 function wikiPage_(value) {
   const page=String(value||'');
-  if(!/^[a-z0-9][a-z0-9_-]{0,70}\.html$/.test(page))throw new Error('ページを確認できませんでした。');
+  if(!/^[a-z0-9][a-z0-9_-]{0,70}\.html$/.test(page)&&!/^wiki-page\.html\?id=[a-f0-9-]{36}$/.test(page))throw new Error('ページを確認できませんでした。');
   return page;
 }
 function wikiEditSheet_(create) {
@@ -110,9 +111,9 @@ function wikiEditSheet_(create) {
 }
 function wikiEditData_(p) {
   const key=String(p.key||'');
-  if(!/^(?:extra|[a-f0-9]{8}-[0-9]{1,4})$/.test(key))throw new Error('編集箇所を確認できませんでした。');
+  if(!/^(?:extra|article-title|[a-f0-9]{8}-[0-9]{1,4})$/.test(key))throw new Error('編集箇所を確認できませんでした。');
   const base=String(p.base||''),before=String(p.before||''),after=String(p.after||'').trim(),reason=String(p.reason||'').trim();
-  if(base.length>4000||before.length>4000||after.length>4000||reason.length>500||!after||after===before)throw new Error('変更内容をご確認ください。');
+  if(base.length>4000||before.length>4000||after.length>4000||reason.length>500||!after||after===before||(key==='article-title'&&after.length>100))throw new Error('変更内容をご確認ください。');
   if(key==='extra'&&base!=='')throw new Error('追加情報の形式をご確認ください。');
   return {key,base,before,after,reason};
 }
@@ -126,18 +127,53 @@ function wikiResult_(page,title,msg) {
   const esc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   return HtmlService.createHtmlOutput('<!doctype html><html lang="ja"><head><meta charset="utf-8"><base target="_top"><style>body{background:#f4f7ed;color:#284333;font:16px/1.7 system-ui,sans-serif;margin:0}.card{max-width:480px;margin:8vh auto;background:white;border:2px solid #d5e3bd;border-radius:24px;padding:28px;text-align:center}a{display:block;background:#487b52;color:white;padding:12px;border-radius:12px;text-decoration:none}</style></head><body><main class="card"><h1>'+esc(title)+'</h1><p>'+esc(msg)+'</p><a href="https://10saihanabi.github.io/zoo-wars-wiki/'+wikiPage_(page)+'">元のページへ戻る</a></main></body></html>').addMetaTag('viewport','width=device-width, initial-scale=1');
 }
+
+function wikiArticleData_(p) {
+  const title=String(p.title||'').trim(),body=String(p.body||'').trim(),version=String(p.version||'').trim(),source=String(p.source||'').trim(),category=String(p.category||'');
+  if(!title||title.length>100||!body||body.length>4000||version.length>30||source.length>500||!['trivia','guide'].includes(category))throw new Error('タイトルと本文をご確認ください。');
+  return {kind:'article',title,body,version,source,category};
+}
+function wikiCreatePage_(p,now) {
+  const d=wikiArticleData_(p),sh=wikiEditSheet_(true),page=d.category==='trivia'?'trivia.html':'wiki-pages.html';
+  sh.appendRow([Utilities.getUuid(),'pending',now,page,JSON.stringify(d)]);
+  return wikiResult_(page,'ページの投稿ありがとうございます！','新しいページを受け付けました。確認後に公開されます。');
+}
+
 function wikiRead_(e) {
   const page=wikiPage_(e.parameter.page);
   const sh=wikiEditSheet_(false),last=sh?sh.getLastRow():0;
   const rows=last>1?sh.getRange(2,1,last-1,5).getValues():[];
-  const edits=[];
+  const edits=[],articles=[];
+  let article=null;
+  const id=page.startsWith('wiki-page.html?id=')?page.slice('wiki-page.html?id='.length):'';
   for(const row of rows) {
-    if(String(row[1]).trim()!=='approved'||String(row[3])!==page)continue;
+    if(String(row[1]).trim()!=='approved')continue;
     try {
-      const d=wikiEditData_(JSON.parse(row[4]));
-      edits.push({...d,id:String(row[0]),date:Utilities.formatDate(new Date(row[2]),'Asia/Tokyo','yyyy-MM-dd HH:mm')});
+      const parsed=JSON.parse(row[4]),rowId=String(row[0]),date=Utilities.formatDate(new Date(row[2]),'Asia/Tokyo','yyyy-MM-dd HH:mm');
+      if(parsed.kind==='article'){
+        if(!/^[a-f0-9-]{36}$/.test(rowId))continue;
+        const d=wikiArticleData_(parsed);
+        if(id===rowId)article={...d,id:rowId,date};
+        if(page==='wiki-pages.html'||(page==='trivia.html'&&d.category==='trivia'))articles.push({id:rowId,title:d.title,version:d.version,category:d.category,date});
+      }else if(String(row[3])===page){
+        const d=wikiEditData_(parsed);
+        edits.push({...d,id:rowId,date});
+      }
     }catch(err){}
   }
-  const json=JSON.stringify({page,edits}).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+  // Reflect approved title edits in the published article directory.
+  if(articles.length){
+    const byId=new Map(articles.map(a=>[a.id,a]));
+    for(const row of rows){
+      if(String(row[1]).trim()!=='approved')continue;
+      const target=String(row[3]);if(!target.startsWith('wiki-page.html?id='))continue;
+      const a=byId.get(target.slice('wiki-page.html?id='.length));if(!a)continue;
+      try{
+        const d=wikiEditData_(JSON.parse(row[4]));
+        if(d.key==='article-title'&&d.before===a.title)a.title=d.after;
+      }catch(err){}
+    }
+  }
+  const json=JSON.stringify({page,edits,articles:articles.reverse(),article,canCreate:true}).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
   return ContentService.createTextOutput('window.zooWikiReceive('+json+');').setMimeType(ContentService.MimeType.JAVASCRIPT);
 }
