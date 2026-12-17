@@ -215,3 +215,17 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load, {once:true});
   else load();
 })();
+
+// Related public decks: only load on the 23 card detail pages.
+(() => {
+  const load = () => {
+    const slug = document.body.dataset.slug || location.pathname.split('/').pop().replace(/\.html$/, '');
+    if (!/^(nezumi|koumori|usagi|mogura|saru|shirokuma|taka|koala|niwatori|inoshishi|panda|tora|fukurou|lion|gorilla|kirin|zou|ringo|lemon|melon|pine|budou|suika)$/.test(slug)) return;
+    if (document.querySelector('script[data-card-related-decks]')) return;
+    const script=document.createElement('script');
+    script.dataset.cardRelatedDecks='1';
+    script.src='assets/card-related-decks.js?v=20261218-1';
+    document.head.append(script);
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load,{once:true});else load();
+})();
