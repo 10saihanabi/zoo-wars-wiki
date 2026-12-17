@@ -83,6 +83,7 @@
       <h3>★その他</h3>
       <ul>
         <li><a href="terms.html">用語・略称</a></li>
+        <li><a href="ringo-zan.html">リンゴ算とは？</a></li>
         <li><a href="updates.html">アップデート履歴</a></li>
         <li><a href="privacy.html">プライバシーポリシー</a></li>
       </ul>
@@ -100,6 +101,7 @@
     ['StudioGG', 'https://www.studiogg.jp/'],
     ['note紹介', 'notes.html'],
     ['用語・略称', 'terms.html'],
+    ['リンゴ算とは？', 'ringo-zan.html'],
     ['アップデート履歴', 'updates.html'],
     ['プライバシーポリシー', 'privacy.html'],
     ['ネズミ', 'nezumi.html'],
