@@ -27,7 +27,7 @@
     // Preserve existing links, images, controls and card/deck mechanics.
     const selector = 'p,li,td,h2,h3';
     for (const n of main.querySelectorAll(selector)) {
-      if (n.closest('form,nav,button,select,textarea,#deckPosts,#deckPreview,.deck-panel,.wiki-edit-panel,svg') ||
+      if (n.closest('form,nav,button,select,textarea,#deckPosts,#cardRelatedDecks,#deckPreview,.deck-panel,.wiki-edit-panel,svg') ||
           n.matches('.small[role="status"],[role="status"]') || n.querySelector('a,button,input,select,textarea,img,svg,table,ul,ol,p,div,script,style')) continue;
       const base = n.textContent.trim();
       if (!base || base.length > 4000) continue;
