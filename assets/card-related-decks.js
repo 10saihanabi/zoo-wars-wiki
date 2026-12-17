@@ -59,7 +59,8 @@
     };
     script.src=endpoint+'?action=list&ts='+Date.now();script.onerror=()=>{clearTimeout(timer);fail();};document.head.append(script);
   };
-  if(window.ZOO_DECK_CONFIG?.endpoint)start();else{
+  const load=()=>{if(window.ZOO_DECK_CONFIG?.endpoint)start();else{
     const config=el('script');config.src='data/deck-config.js';config.onload=start;config.onerror=()=>{status.textContent='公開デッキを読み込めませんでした。';};document.head.append(config);
-  }
+  }};
+  if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();load();}},{rootMargin:'400px'});observer.observe(section);}else load();
 })();
