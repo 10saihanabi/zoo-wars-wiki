@@ -134,7 +134,9 @@ function wikiArticleData_(p) {
   return {kind:'article',title,body,version,source,category};
 }
 function wikiCreatePage_(p,now) {
-  const d=wikiArticleData_(p),sh=wikiEditSheet_(true),page=d.category==='trivia'?'trivia.html':'wiki-pages.html';
+  const d=wikiArticleData_(p);
+  if(d.category!=='trivia')throw new Error('新規投稿は豆知識から受け付けています。');
+  const sh=wikiEditSheet_(true),page='trivia.html';
   sh.appendRow([Utilities.getUuid(),'pending',now,page,JSON.stringify(d)]);
   return wikiResult_(page,'ページの投稿ありがとうございます！','新しいページを受け付けました。確認後に公開されます。');
 }
@@ -154,7 +156,7 @@ function wikiRead_(e) {
         if(!/^[a-f0-9-]{36}$/.test(rowId))continue;
         const d=wikiArticleData_(parsed);
         if(id===rowId)article={...d,id:rowId,date};
-        if(page==='wiki-pages.html'||(page==='trivia.html'&&d.category==='trivia'))articles.push({id:rowId,title:d.title,version:d.version,category:d.category,date});
+        if(page==='trivia.html'&&d.category==='trivia')articles.push({id:rowId,title:d.title,version:d.version,category:d.category,date});
       }else if(String(row[3])===page){
         const d=wikiEditData_(parsed);
         edits.push({...d,id:rowId,date});
