@@ -107,6 +107,7 @@ $('copyDeck').onclick=async()=>{const d=read();if(!valid(d)){status.textContent=
 let editing=null;
 function sendDeck(d){
  if(!endpoint){status.textContent='投稿受付は準備中です。';return;}
+ try{sessionStorage.removeItem('zoo-public-decks-cache-v1');}catch{}
  const f=make('form');f.method='POST';f.action=endpoint;f.target='_blank';const payload=make('input');payload.type='hidden';payload.name='payload';payload.value=JSON.stringify(d);f.append(payload);document.body.append(f);f.submit();f.remove();status.textContent='別タブの処理結果を確認してください。公開一覧は再読み込みすると更新されます。';
 }
 const cancel=make('button','','編集を終了');cancel.type='button';cancel.id='cancelDeckEdit';cancel.hidden=true;$('submitDeck').after(cancel);
@@ -114,7 +115,7 @@ cancel.onclick=()=>{editing=null;$('submitDeck').textContent='投稿する';canc
 form.onsubmit=e=>{e.preventDefault();const d=read();if(!valid(d)){status.textContent='異なるカードを6枚配置してください。';return;}if(!endpoint){status.textContent='投稿受付は準備中です。';return;}if(editing){if(!canEdit(editing)){status.textContent='編集可能期間（投稿から1時間）が終了しました。編集を終了してください。';return;}sendDeck({...d,action:'edit',id:editing.id});return;}sendDeck({...d,action:'create'});};
 $('deckSearch').oninput=()=>{postLimit=10;renderPosts();};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleExpiry();});
-window.zooDeckReceive=data=>{posts=Array.isArray(data)?data.filter(valid).sort((a,b)=>String(b.publishedAt||'').localeCompare(String(a.publishedAt||''))):[];updateVersions();renderPosts();};
+window.zooDeckReceive=data=>{if(Array.isArray(data)){try{sessionStorage.setItem('zoo-public-decks-cache-v1',JSON.stringify({time:Date.now(),data}));}catch{}}posts=Array.isArray(data)?data.filter(valid).sort((a,b)=>String(b.publishedAt||'').localeCompare(String(a.publishedAt||''))):[];updateVersions();renderPosts();};
 if(endpoint){$('listStatus').textContent='公開デッキを読み込み中…';const s=make('script');s.src=endpoint+'?action=list&ts='+Date.now();s.onerror=()=>{$('listStatus').textContent='投稿一覧の読み込みに失敗しました。';};document.head.append(s);}else{$('listStatus').textContent='投稿受付・公開一覧は準備中です。';renderPosts();}
 try{if(location.hash.startsWith('#deck='))load(JSON.parse(decodeURIComponent(location.hash.slice(6))));else{const d=localStorage.getItem(key);if(d)load(JSON.parse(d));}}catch{}render();
 })();
