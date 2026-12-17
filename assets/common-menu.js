@@ -158,3 +158,47 @@
 
   window.__wikiMenuLoaded = true;
 })();
+
+// External links: make the destination and new-tab behavior clear before navigation.
+(() => {
+  if (window.__wikiExternalLinksLoaded) return;
+  window.__wikiExternalLinksLoaded = true;
+  const rootPath = '/zoo-wars-wiki/';
+  const isExternal = (link) => {
+    try {
+      const url = new URL(link.getAttribute('href'), document.baseURI);
+      if (!['http:', 'https:'].includes(url.protocol)) return false;
+      if (url.origin !== location.origin) return true;
+      return location.pathname.startsWith(rootPath) && !url.pathname.startsWith(rootPath);
+    } catch { return false; }
+  };
+  const decorate = (link) => {
+    if (!link.hasAttribute('href') || !isExternal(link)) return;
+    link.target = '_blank';
+    link.relList.remove('opener');
+    link.relList.add('noopener');
+    link.relList.add('noreferrer');
+    if (link.querySelector('[data-wiki-external-note]')) return;
+    const note = document.createElement('span');
+    note.dataset.wikiExternalNote = '1';
+    note.textContent = '（外部サイト・別タブ）';
+    note.style.cssText = 'font-size:0.8em;font-weight:normal;display:inline-block;text-decoration:none;';
+    link.append(note);
+  };
+  const scan = (root) => {
+    if (root.nodeType !== 1 && root.nodeType !== 9) return;
+    if (root.matches?.('a[href]')) decorate(root);
+    root.querySelectorAll('a[href]').forEach(decorate);
+  };
+  const start = () => {
+    scan(document);
+    new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'attributes') decorate(record.target);
+        else record.addedNodes.forEach(scan);
+      }
+    }).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['href']});
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
+  else start();
+})();
