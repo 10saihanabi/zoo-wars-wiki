@@ -209,7 +209,7 @@
     if (document.querySelector('script[data-wiki-editor]')) return;
     const script = document.createElement('script');
     script.dataset.wikiEditor = '1';
-    script.src = 'assets/wiki-edit.js?v=20261218-1';
+    script.src = 'assets/wiki-edit.js?v=20261218-fast';
     document.head.append(script);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load, {once:true});
@@ -224,7 +224,7 @@
     if (document.querySelector('script[data-card-related-decks]')) return;
     const script=document.createElement('script');
     script.dataset.cardRelatedDecks='1';
-    script.src='assets/card-related-decks.js?v=20261218-1';
+    script.src='assets/card-related-decks.js?v=20261218-fast';
     document.head.append(script);
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load,{once:true});else load();
