@@ -48,6 +48,7 @@
       <h3>★はじめに</h3>
       <ul>
         <li><a href="beginner.html">初心者はこちら</a></li>
+        <li><a href="https://zoowars.studiogg.jp/?v=1.5.1" target="_blank" rel="noopener noreferrer">体験版プレイ</a></li>
       </ul>
 
       <hr>
@@ -94,6 +95,7 @@
   const items = [
     ['デッキメーカー', 'index.html'],
     ['初心者はこちら', 'beginner.html'],
+    ['体験版プレイ', 'https://zoowars.studiogg.jp/?v=1.5.1'],
     ['カード一覧', 'cards.html'],
     ['CPU攻略', 'cpu.html'],
     ['豆知識', 'trivia.html'],
@@ -181,7 +183,7 @@
     if (link.querySelector('[data-wiki-external-note]')) return;
     const note = document.createElement('span');
     note.dataset.wikiExternalNote = '1';
-    note.textContent = '（外部サイト・別タブ）';
+    note.textContent = '（外部サイト）';
     note.style.cssText = 'font-size:0.8em;font-weight:normal;display:inline-block;text-decoration:none;';
     link.append(note);
   };
