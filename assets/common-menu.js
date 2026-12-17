@@ -200,3 +200,16 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
   else start();
 })();
+
+// Shared page editor, loaded after existing page renderers.
+(() => {
+  const load = () => {
+    if (document.querySelector('script[data-wiki-editor]')) return;
+    const script = document.createElement('script');
+    script.dataset.wikiEditor = '1';
+    script.src = 'assets/wiki-edit.js?v=20261218-1';
+    document.head.append(script);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load, {once:true});
+  else load();
+})();
