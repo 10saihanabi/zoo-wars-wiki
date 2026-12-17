@@ -35,6 +35,7 @@ function render(){const root=$('deckSlots');root.replaceChildren();slots.forEach
 function read(){const d={cards:slots.slice(),roles:roles.slice()};for(const f of fields)d[f]=form.elements[f].value.trim();return d;}
 function valid(d){return d&&Array.isArray(d.cards)&&d.cards.length===6&&d.cards.every(id=>cards.has(id))&&new Set(d.cards).size===6;}
 function load(d){if(!d||!Array.isArray(d.cards)||d.cards.length!==6)return;const seen=new Set();slots=d.cards.map(id=>{if(!cards.has(id)||seen.has(id))return null;seen.add(id);return id;});roles=slots.map((id,i)=>id?String(d.roles?.[i]||'').slice(0,80):'');for(const f of fields)form.elements[f].value=String(d[f]||'').slice(0,form.elements[f].maxLength);render();}
+function canEdit(d){return typeof d.editableUntil==='number'&&Number.isFinite(d.editableUntil)&&Date.now()<d.editableUntil;}
 function postView(d,expanded=false){
  const box=make('article','deck-post');
  box.append(make('h3','',d.title||'無題'),make('p','deck-meta',[d.author||'匿名',d.version?'Ver. '+d.version:'',d.publishedAt||''].filter(Boolean).join(' / ')));
@@ -48,15 +49,17 @@ function postView(d,expanded=false){
  if(d.id&&!expanded){
  const actions=make('div','deck-post-tools');
  const edit=make('button','','編集');edit.type='button';edit.onclick=()=>{
-  if(!window.confirm('編集は原則として投稿者本人が行ってください。編集履歴は管理人に記録されます。編集しますか？'))return;
-  load(d);editing={id:d.id};$('submitDeck').textContent='変更を保存する';$('cancelDeckEdit').hidden=false;status.textContent='編集中：'+(d.title||'無題');form.scrollIntoView({behavior:'smooth',block:'start'});
+  if(!canEdit(d)){edit.hidden=true;window.alert('編集可能期間（投稿から1時間）が終了しました。');return;}
+  if(!window.confirm('投稿から1時間以内のみ編集できます。編集は原則として投稿者本人が行ってください。編集履歴は管理人に記録されます。編集しますか？'))return;
+  load(d);editing={id:d.id,editableUntil:d.editableUntil};$('submitDeck').textContent='変更を保存する';$('cancelDeckEdit').hidden=false;status.textContent='編集中：'+(d.title||'無題');form.scrollIntoView({behavior:'smooth',block:'start'});
  };
  const del=make('button','','削除申請');del.type='button';del.onclick=()=>{
   const reason=window.prompt('削除を希望する理由を入力してください。管理人が確認します。');
   if(!reason||!reason.trim())return;
   sendDeck({action:'deleteRequest',id:d.id,reason:reason.trim().slice(0,1000)});
  };
- actions.append(edit,del);detail.append(actions);
+ if(canEdit(d)){edit.dataset.editUntil=String(d.editableUntil);actions.append(edit);}
+ actions.append(del);detail.append(actions);
  }
  box.append(detail);return box;
 }
@@ -96,8 +99,9 @@ function sendDeck(d){
 }
 const cancel=make('button','','編集を終了');cancel.type='button';cancel.id='cancelDeckEdit';cancel.hidden=true;$('submitDeck').after(cancel);
 cancel.onclick=()=>{editing=null;$('submitDeck').textContent='投稿する';cancel.hidden=true;status.textContent='編集モードを終了しました。入力内容は残っています。';};
-form.onsubmit=e=>{e.preventDefault();const d=read();if(!valid(d)){status.textContent='異なるカードを6枚配置してください。';return;}if(!endpoint){status.textContent='投稿受付は準備中です。';return;}if(editing){sendDeck({...d,action:'edit',id:editing.id});return;}sendDeck({...d,action:'create'});};
+form.onsubmit=e=>{e.preventDefault();const d=read();if(!valid(d)){status.textContent='異なるカードを6枚配置してください。';return;}if(!endpoint){status.textContent='投稿受付は準備中です。';return;}if(editing){if(!canEdit(editing)){status.textContent='編集可能期間（投稿から1時間）が終了しました。編集を終了してください。';return;}sendDeck({...d,action:'edit',id:editing.id});return;}sendDeck({...d,action:'create'});};
 $('deckSearch').oninput=renderPosts;
+setInterval(()=>{document.querySelectorAll('[data-edit-until]').forEach(b=>{if(Date.now()>=Number(b.dataset.editUntil))b.remove();});},1000);
 window.zooDeckReceive=data=>{posts=Array.isArray(data)?data.filter(valid).sort((a,b)=>String(b.publishedAt||'').localeCompare(String(a.publishedAt||''))):[];updateVersions();renderPosts();};
 if(endpoint){$('listStatus').textContent='公開デッキを読み込み中…';const s=make('script');s.src=endpoint+'?action=list&ts='+Date.now();s.onerror=()=>{$('listStatus').textContent='投稿一覧の読み込みに失敗しました。';};document.head.append(s);}else{$('listStatus').textContent='投稿受付・公開一覧は準備中です。';renderPosts();}
 try{if(location.hash.startsWith('#deck='))load(JSON.parse(decodeURIComponent(location.hash.slice(6))));else{const d=localStorage.getItem(key);if(d)load(JSON.parse(d));}}catch{}render();
