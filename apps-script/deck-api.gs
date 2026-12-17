@@ -2,6 +2,11 @@
 const TAB = 'DeckPosts';
 // true に変更して再デプロイすると承認制に戻ります。
 const REQUIRE_APPROVAL = false;
+const EDIT_WINDOW_MS = 60 * 60 * 1000;
+function editDeadline_(value) {
+  const t = value instanceof Date ? value.getTime() : new Date(value).getTime();
+  return Number.isFinite(t) && t > 0 ? t + EDIT_WINDOW_MS : 0;
+}
 const IDS = 'nezumi koumori usagi mogura saru shirokuma taka koala niwatori inoshishi panda tora fukurou lion gorilla kirin zou ringo lemon melon pine budou suika'.split(' ');
 const FIELDS = ['title','author','version','concept','early','mid','late','combo','counter'];
 function setup() {
@@ -25,7 +30,7 @@ function validate_(d) {
 }
 function result_(title,msg){
  const esc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- return HtmlService.createHtmlOutput('<!doctype html><html lang="ja"><head><meta charset="utf-8"><base target="_top"><style>body{background:#f4f7ed;color:#284333;font:16px/1.7 system-ui,sans-serif;margin:0}.card{max-width:440px;margin:8vh auto;background:white;border:2px solid #d5e3bd;border-radius:24px;padding:32px;text-align:center}a{display:block;background:#487b52;color:white;padding:13px;border-radius:12px;text-decoration:none;font-weight:bold}</style></head><body><main class="card"><h1>'+esc(title)+'</h1><p>'+esc(msg)+'</p><a href="https://10saihanabi.github.io/zoo-wars-wiki/decks.html#deckPosts">みんなのデッキを見る</a></main></body></html>').addMetaTag('viewport','width=device-width, initial-scale=1');
+ return HtmlService.createHtmlOutput('<!doctype html><html lang="ja"><head><meta charset="utf-8"><base target="_top"><style>body{background:#f4f7ed;color:#284333;font:16px/1.7 system-ui,sans-serif;margin:0}.card{max-width:440px;margin:8vh auto;background:white;border:2px solid #d5e3bd;border-radius:24px;padding:32px;text-align:center}a{display:block;background:#487b52;color:white;padding:13px;border-radius:12px;text-decoration:none;font-weight:bold}</style></head><body><main class="card"><h1>'+esc(title)+'</h1><p>'+esc(msg)+'</p><a href="https://10saihanabi.github.io/zoo-wars-wiki/#deckPosts">みんなのデッキを見る</a></main></body></html>').addMetaTag('viewport','width=device-width, initial-scale=1');
 }
 function doPost(e) {
  let lock;
@@ -52,6 +57,9 @@ function doPost(e) {
     req.appendRow([Utilities.getUuid(),now,id,JSON.stringify({reason:reason}),'pending']);
     return result_('削除申請ありがとうございます！','管理人が内容を確認します。');
    }
+   const deadline=editDeadline_(record[2]);
+   const checkTime=Date.now();
+   if(!deadline || checkTime>=deadline || checkTime<deadline-EDIT_WINDOW_MS)throw new Error('編集可能期間（投稿から1時間）が終了しました。');
    const d=validate_(p);
    const ss=sh.getParent(),hist=ss.getSheetByName('EditHistory')||ss.insertSheet('EditHistory');
    if(!hist.getLastRow()){hist.appendRow(['履歴ID','編集日時','デッキID','編集前（JSON）','編集後（JSON）']);hist.setFrozenRows(1);}
@@ -64,7 +72,7 @@ function doPost(e) {
   const d=validate_(p);
   const id=Utilities.getUuid();
   sh.appendRow([id,REQUIRE_APPROVAL?'pending':'approved',now,JSON.stringify(d)]);
-  return HtmlService.createHtmlOutput(`<!doctype html><html lang="ja"><head><meta charset="utf-8"><base target="_top"><style>*{box-sizing:border-box}body{margin:0;background:#f4f7ed;color:#284333;font:16px/1.7 system-ui,sans-serif}.wrap{max-width:480px;margin:8vh auto;padding:20px}.card{background:white;border:2px solid #d5e3bd;border-radius:24px;padding:32px 24px;text-align:center;box-shadow:0 8px 24px #28433312}.mark{display:grid;place-items:center;width:70px;height:70px;margin:0 auto 16px;border-radius:50%;background:#e2f1cc;color:#467b42;font-size:36px;font-weight:bold}h1{font-size:25px;margin:0 0 12px}p{color:#59705c}a{display:block;text-decoration:none;background:#487b52;color:white;padding:13px;border-radius:12px;font-weight:700;margin-top:22px}.brand{font-size:12px;color:#71806b;letter-spacing:.1em;text-align:center;margin-top:18px}</style></head><body><main class="wrap"><section class="card"><div class="mark">✓</div><h1>投稿ありがとうございます！</h1><p>${REQUIRE_APPROVAL?'デッキを受け付けました。承認後に公開されます。':'あなたのデッキが公開されました。みんなのデッキから確認できます。'}</p><a href="https://10saihanabi.github.io/zoo-wars-wiki/decks.html#deckPosts">みんなのデッキを見る</a></section><p class="brand">動物園ウォーズ攻略Wiki</p></main></body></html>`).addMetaTag('viewport','width=device-width, initial-scale=1');
+  return HtmlService.createHtmlOutput(`<!doctype html><html lang="ja"><head><meta charset="utf-8"><base target="_top"><style>*{box-sizing:border-box}body{margin:0;background:#f4f7ed;color:#284333;font:16px/1.7 system-ui,sans-serif}.wrap{max-width:480px;margin:8vh auto;padding:20px}.card{background:white;border:2px solid #d5e3bd;border-radius:24px;padding:32px 24px;text-align:center;box-shadow:0 8px 24px #28433312}.mark{display:grid;place-items:center;width:70px;height:70px;margin:0 auto 16px;border-radius:50%;background:#e2f1cc;color:#467b42;font-size:36px;font-weight:bold}h1{font-size:25px;margin:0 0 12px}p{color:#59705c}a{display:block;text-decoration:none;background:#487b52;color:white;padding:13px;border-radius:12px;font-weight:700;margin-top:22px}.brand{font-size:12px;color:#71806b;letter-spacing:.1em;text-align:center;margin-top:18px}</style></head><body><main class="wrap"><section class="card"><div class="mark">✓</div><h1>投稿ありがとうございます！</h1><p>${REQUIRE_APPROVAL?'デッキを受け付けました。承認後に公開されます。':'あなたのデッキが公開されました。みんなのデッキから確認できます。'}</p><a href="https://10saihanabi.github.io/zoo-wars-wiki/#deckPosts">みんなのデッキを見る</a></section><p class="brand">動物園ウォーズ攻略Wiki</p></main></body></html>`).addMetaTag('viewport','width=device-width, initial-scale=1');
  }catch(err){return result_('処理できませんでした',err.message||'受付エラー');}
  finally{if(lock&&lock.hasLock())lock.releaseLock();}
 }
@@ -74,7 +82,7 @@ function doGet(e) {
   const result=[];
   for(const row of rows.reverse()) {
     if(String(row[1]).trim()!=='approved')continue;
-    try {const d=validate_(JSON.parse(row[3]));d.id=String(row[0]);d.publishedAt=Utilities.formatDate(new Date(row[2]),'Asia/Tokyo','yyyy-MM-dd');result.push(d);}catch(err){}
+    try {const d=validate_(JSON.parse(row[3]));d.id=String(row[0]);d.publishedAt=Utilities.formatDate(new Date(row[2]),'Asia/Tokyo','yyyy-MM-dd');d.editableUntil=editDeadline_(row[2]);result.push(d);}catch(err){}
     if(result.length>=200)break;
   }
   const json=JSON.stringify(result).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
