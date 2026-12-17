@@ -60,7 +60,6 @@
       <hr>
       <h3>★攻略</h3>
       <ul>
-        <li><a href="cpu.html">CPU攻略</a></li>
         <li><a href="trivia.html">豆知識</a></li>
       </ul>
 
@@ -83,7 +82,6 @@
       <hr>
       <h3>★その他</h3>
       <ul>
-        <li><a href="terms.html">用語・略称</a></li>
         <li><a href="ringo-zan.html">リンゴ算とは？</a></li>
         <li><a href="updates.html">アップデート履歴</a></li>
         <li><a href="wiki-history.html">Wiki更新履歴</a></li>
@@ -97,13 +95,11 @@
     ['初心者はこちら', 'beginner.html'],
     ['体験版プレイ', 'https://zoowars.studiogg.jp/?v=1.5.1'],
     ['カード一覧', 'cards.html'],
-    ['CPU攻略', 'cpu.html'],
     ['豆知識', 'trivia.html'],
     ['Discordに参加する', 'https://discord.gg/shvw73ctFb'],
     ['作者の他の作品', 'other-works.html'],
     ['StudioGG', 'https://www.studiogg.jp/'],
     ['note紹介', 'notes.html'],
-    ['用語・略称', 'terms.html'],
     ['リンゴ算とは？', 'ringo-zan.html'],
     ['アップデート履歴', 'updates.html'],
     ['Wiki更新履歴', 'wiki-history.html'],
