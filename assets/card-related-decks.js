@@ -48,6 +48,8 @@
   const start=()=>{
     const endpoint=window.ZOO_DECK_CONFIG?.endpoint;
     if(!endpoint){status.textContent='公開デッキの取得先を確認できませんでした。';return;}
+    const cacheKey='zoo-public-decks-cache-v1';
+    try{const cached=JSON.parse(sessionStorage.getItem(cacheKey)||'null');if(cached&&Date.now()-cached.time>=0&&Date.now()-cached.time<30000&&Array.isArray(cached.data)){decks=cached.data.filter(d=>valid(d)&&d.cards.includes(slug));render();return;}}catch{}
     let received=false;
     const script=el('script');
     const fail=()=>{if(!received)status.textContent='公開デッキを読み込めませんでした。';};
@@ -55,6 +57,7 @@
     window.zooDeckReceive=data=>{
       received=true;clearTimeout(timer);
       if(!Array.isArray(data)){status.textContent='公開デッキを読み込めませんでした。';return;}
+      try{sessionStorage.setItem(cacheKey,JSON.stringify({time:Date.now(),data}));}catch{}
       decks=data.filter(d=>valid(d)&&d.cards.includes(slug));render();
     };
     script.src=endpoint+'?action=list&ts='+Date.now();script.onerror=()=>{clearTimeout(timer);fail();};document.head.append(script);
