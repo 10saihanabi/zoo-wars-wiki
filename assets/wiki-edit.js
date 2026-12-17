@@ -43,12 +43,13 @@
     const extra = {base:'',current:'',node:null};
     items.set('extra',extra);
     const tools = el('div',undefined,'wiki-edit-tools');
-    const edit = el('button','ページを編集'), history = el('button','編集履歴'), create=el('button',page==='trivia.html'?'豆知識を追加':'ページを追加');
+    const edit = el('button','ページを編集'), history = el('button','編集履歴'), create=el('button','豆知識を追加');
     edit.type = history.type = create.type = 'button';
     const status = el('small','編集情報を読み込み中…');
     status.setAttribute('role','status');
     edit.disabled = history.disabled = create.disabled = true;
-    tools.append(status,edit,history,create);
+    tools.append(status,edit,history);
+    if(page==='trivia.html')tools.append(create);
     const panel = el('section',undefined,'wiki-edit-panel');
     panel.hidden = true;
     const heading = main.querySelector('h1');
@@ -85,7 +86,7 @@
       }
       status.textContent='';
       edit.disabled=history.disabled=false;
-      create.disabled=payload.canCreate!==true;
+      create.disabled=page!=='trivia.html'||payload.canCreate!==true;
       if(payload.canCreate!==true)create.title='新規ページの作成は準備中です。';
       if(Array.isArray(payload.articles))renderArticles(payload.articles);
       if(page==='trivia.html')addTriviaButtons();
@@ -152,13 +153,12 @@
       }
     };
     const renderArticles=articles=>{
-      const root=document.getElementById('wikiArticleList')||(page==='trivia.html'?main.querySelector('.trivia-list'):null);
+      const root=page==='trivia.html'?main.querySelector('.trivia-list'):null;
       if(!root)return;
       root.querySelector('.wiki-article-links')?.remove();
       const ul=el('ul',undefined,'wiki-article-links');
       for(const a of articles){if(!a||!(/^[a-f0-9-]{36}$/.test(a.id)))continue;const li=el('li'),link=el('a',a.title);link.href='wiki-page.html?id='+encodeURIComponent(a.id);li.append(link);if(a.version)li.append(el('span','（Ver. '+a.version+'）','small'));ul.append(li);}
-      if(ul.childElementCount)root.append(ul);else if(page==='wiki-pages.html')root.append(el('p','公開された攻略ページはまだありません。'));
-      if(page==='wiki-pages.html')document.getElementById('wikiArticleStatus')?.remove();
+      if(ul.childElementCount)root.append(ul);
     };
     edit.onclick=()=>{
       open('ページを編集');
@@ -174,20 +174,17 @@
       panel.append(box,button('閉じる',close));scrollPanel();
     };
     create.onclick=()=>{
-      open(page==='trivia.html'?'豆知識を追加':'新しい攻略ページを追加');
+      open('豆知識を追加');
       panel.append(el('p','タイトルと本文を入力してください。管理人が確認した後、独立したページとして公開されます。'));
-      const form=el('form'),category=el('select');
-      for(const [value,label] of [['guide','攻略・解説'],['trivia','豆知識']]){const o=el('option',label);o.value=value;category.append(o);}
-      category.value=page==='trivia.html'?'trivia':'guide';
+      const form=el('form');
       const input=(label,max,tag='input')=>{const n=el(tag);n.maxLength=max;if(tag==='textarea')n.rows=7;else n.type='text';const l=el('label',label);l.append(n);form.append(l);return n;};
-      const catLabel=el('label','カテゴリ');catLabel.append(category);form.append(catLabel);
       const title=input('タイトル',100),body=input('本文',4000,'textarea'),version=input('ゲームバージョン（任意）',30),source=input('出典・参考情報（任意）',500);
       title.required=body.required=true;
       const preview=el('div',undefined,'wiki-preview'),pt=el('strong',''),pb=el('p','','wiki-article-body');preview.append(pt,pb);
       const refresh=()=>{pt.textContent=title.value;pb.textContent=body.value;};title.oninput=body.oninput=refresh;
       const submit=el('button','ページを投稿','wiki-edit-submit');submit.type='submit';const actions=el('div',undefined,'wiki-edit-actions');actions.append(submit,button('閉じる',close));
       form.append(el('strong','プレビュー'),preview,actions);panel.append(form);
-      form.onsubmit=e=>{e.preventDefault();if(!title.value.trim()||!body.value.trim())return;submit.disabled=true;send({action:'wikiCreate',page,category:category.value,title:title.value.trim(),body:body.value.trim(),version:version.value.trim(),source:source.value.trim()});};scrollPanel();
+      form.onsubmit=e=>{e.preventDefault();if(!title.value.trim()||!body.value.trim())return;submit.disabled=true;send({action:'wikiCreate',page,category:'trivia',title:title.value.trim(),body:body.value.trim(),version:version.value.trim(),source:source.value.trim()});};scrollPanel();
     };
 
   };
