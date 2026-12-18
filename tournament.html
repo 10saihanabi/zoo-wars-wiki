@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>大会（仮） - 動物園ウォーズ攻略Wiki</title>
   <link rel="stylesheet" href="assets/style.css?v=20261218">
-  <link rel="stylesheet" href="assets/tournament.css?v=20261218-tournament-live">
+  <link rel="stylesheet" href="assets/tournament.css?v=20261218-tournament-sheet">
 </head>
 <body>
   <header class="header"><div class="header-inner"><a class="site-title" href="index.html">動物園ウォーズ攻略Wiki</a></div></header>
@@ -94,27 +94,6 @@
           <button id="tourDeckSave" type="submit" class="tour-btn tour-primary" disabled>使用デッキを登録する</button>
         </form>
       </section>
-      <details class="tour-admin" id="tourAdmin">
-        <summary>運営者用</summary>
-        <p class="small">運営者用のパスワードで操作できます。参加者の募集開始、組み合わせ、結果確認、大会終了を管理します。</p>
-        <label class="tour-admin-password">運営者パスワード<input type="password" id="tourPassword" autocomplete="current-password" placeholder="運営者のみ"></label>
-        <form id="tourMeta" class="tour-form" hidden>
-          <h3>大会情報</h3>
-          <div class="tour-fields"><label>大会名<input name="title" maxlength="80" required></label><label>開催日時<input name="date" maxlength="80" required></label><label>優勝特典<input name="prize" maxlength="80" required></label><label>追加ルール<input name="rules" maxlength="500" required></label></div>
-          <button type="submit" class="tour-btn tour-secondary">大会情報を保存</button>
-        </form>
-        <div class="tour-actions">
-          <button type="button" id="tourCreate" class="tour-btn tour-primary" disabled>次の大会を作成</button>
-          <button type="button" id="tourOpen" class="tour-btn tour-primary" disabled>参加受付を開始</button>
-          <button type="button" id="tourClose" class="tour-btn tour-secondary" disabled>参加受付を終了</button>
-          <button type="button" id="tourDraw" class="tour-btn tour-primary" disabled>組み合わせを確定</button>
-          <button type="button" id="tourFinish" class="tour-btn tour-primary" disabled>大会を終了して過去大会へ移動</button>
-        </div>
-        <h3>参加登録の確認</h3>
-        <div id="tourAdminRoster" class="tour-admin-list"></div>
-        <h3>対戦結果の確認・修正</h3>
-        <div id="tourAdminReports" class="tour-admin-list"></div>
-      </details>
       <section id="pastTournaments" aria-labelledby="pastTitle" class="tour-archives">
         <h2 id="pastTitle">過去大会</h2>
         <p class="small">開催された大会の詳細とトーナメント表を確認できます。</p>
@@ -128,6 +107,6 @@
   <footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
   <script src="assets/common-menu.js?v=20261218-tournament1"></script>
   <script src="data/deck-config.js"></script>
-  <script src="assets/tournament.js?v=20261218-tournament-live"></script>
+  <script src="assets/tournament.js?v=20261218-tournament-sheet"></script>
 </body>
 </html>

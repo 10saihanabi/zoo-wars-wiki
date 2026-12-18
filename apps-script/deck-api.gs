@@ -189,15 +189,30 @@ const TOUR_MAX=32;
 const TOUR_TAB='TournamentEvents';
 const TOUR_ORIGIN='https://10saihanabi.github.io/zoo-wars-wiki/tournament.html';
 
-function setupTournament() {
-  // Run once from the spreadsheet-bound editor. Existing DeckPosts is untouched.
-  const ss=sheet_().getParent();
-  tourSheet_(true);
+function setupTournamentAdmin_() {
   const props=PropertiesService.getScriptProperties();
-  if(!props.getProperty('TOURNAMENT_ADMIN_PASSWORD')){
-    props.setProperty('TOURNAMENT_ADMIN_PASSWORD', Utilities.getUuid()+Utilities.getUuid());
+  tourSheet_(true);
+  let adminId=props.getProperty('TOURNAMENT_ADMIN_SHEET_ID'),admin;
+  if(adminId){
+    admin=SpreadsheetApp.openById(adminId);
+  }else{
+    admin=SpreadsheetApp.create('動物園ウォーズ 大会管理');
+    admin.getSheets()[0].setName('大会管理');
+    props.setProperty('TOURNAMENT_ADMIN_SHEET_ID',admin.getId());
   }
-  // Read the generated password in Project Settings > Script properties. Do not publish it.
+  // A separate workbook is shared only with trusted tournament organizers.
+  // No credentials or edit links are exposed by the public API.
+  props.deleteProperty('TOURNAMENT_ADMIN_PASSWORD');
+  const handlers=ScriptApp.getProjectTriggers();
+  if(!handlers.some(t=>t.getHandlerFunction()==='tourAdminOnEdit_'&&t.getTriggerSourceId()===admin.getId())){
+    ScriptApp.newTrigger('tourAdminOnEdit_').forSpreadsheet(admin).onEdit().create();
+  }
+  if(!handlers.some(t=>t.getHandlerFunction()==='tourAdminPoll_')){
+    ScriptApp.newTrigger('tourAdminPoll_').timeBased().everyMinutes(1).create();
+  }
+  tourSyncAdmin_(true);
+  console.log('大会管理スプレッドシート：'+admin.getUrl());
+  return admin.getUrl();
 }
 function tourSheet_(create) {
   const ss=sheet_().getParent();
@@ -229,10 +244,6 @@ function tourUuid_(value){const s=String(value||'');if(!/^[a-f0-9]{8}-[a-f0-9]{4
 function tourToken_(t){const s=String(t||'');if(!/^[a-f0-9]{64}$/.test(s))throw new Error('この端末で登録した参加情報が必要です。');return s;}
 function tourHash_(s){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(s),Utilities.Charset.UTF_8).map(x=>('0'+((x+256)%256).toString(16)).slice(-2)).join('');}
 function tourEqual_(a,b){if(a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;}
-function tourAdmin_(p){
-  const correct=PropertiesService.getScriptProperties().getProperty('TOURNAMENT_ADMIN_PASSWORD');
-  if(!correct||correct.length<20||!tourEqual_(tourHash_(correct),tourHash_(String(p.password||''))))throw new Error('運営者用パスワードを確認してください。');
-}
 function tourPlayer_(event,p){
   const id=tourUuid_(p.playerId),token=tourToken_(p.token),player=event.players.find(x=>x.id===id);
   if(!player||!player.tokenHash||!tourEqual_(player.tokenHash,tourHash_(token)))throw new Error('この端末の参加登録を確認できませんでした。運営者へご相談ください。');
@@ -299,8 +310,12 @@ function tourResult_(title,msg){
   return HtmlService.createHtmlOutput('<!doctype html><html lang="ja"><head><meta charset="utf-8"><base target="_top"><style>body{background:#f4f7ed;color:#284333;font:16px/1.7 system-ui,sans-serif;margin:0}.card{max-width:440px;margin:8vh auto;background:white;border:2px solid #d5e3bd;border-radius:18px;padding:28px;text-align:center}a{display:block;background:#487b52;color:white;padding:12px;border-radius:10px;text-decoration:none}</style></head><body><main class="card"><h1>'+esc(title)+'</h1><p>'+esc(msg)+'</p><p>元の大会ページに戻ると表示が更新されます。</p><a href="'+TOUR_ORIGIN+'">大会ページへ</a></main></body></html>').addMetaTag('viewport','width=device-width, initial-scale=1');
 }
 function tourPost_(p){
+  return tourResult_('処理が完了しました',tourMutate_(p,false));
+}
+// The trusted flag is supplied only by a private server-side trigger; it is never read from payload.
+function tourMutate_(p,trusted){
   const action=String(p.action),admin=action.startsWith('tourAdmin');
-  if(admin)tourAdmin_(p);
+  if(admin&&!trusted)throw new Error('運営者の操作は大会管理スプレッドシートから行ってください。');
   // A separate low-volume public write limit protects the existing deck endpoint from tournament spam.
   const cache=CacheService.getScriptCache(),rate='tour_write_'+Math.floor(Date.now()/60000),n=Number(cache.get(rate)||0);
   if(!admin){if(n>=40)throw new Error('受付が集中しています。少し時間をおいてお試しください。');cache.put(rate,String(n+1),120);}
@@ -308,7 +323,7 @@ function tourPost_(p){
   if(action==='tourAdminCreate'){
     if(current||!rows.length)throw new Error('開催中・準備中の大会があります。');
     const event=tourNew_(Math.max(...rows.map(x=>x.event.number))+1);
-    tourSave_(null,event);return tourResult_('大会を作成しました','大会情報を編集してから参加受付を開始できます。');
+    tourSave_(null,event);tourTrySyncAdmin_(true,true);return '大会を作成しました。大会情報を編集してから参加受付を開始できます。';
   }
   const event=current?current.event:!rows.length?tourNew_(1,'first-tournament'):null;
   if(!event||p.eventId!==event.id)throw new Error('対象の大会が変わりました。ページを更新してください。');
@@ -321,7 +336,7 @@ function tourPost_(p){
     if(event.phase!=='open')throw new Error('現在は参加受付期間外です。');
     const id=tourUuid_(p.playerId),token=tourToken_(p.token),name=tourName_(p.name);
     const existing=event.players.find(x=>x.id===id);
-    if(existing&&tourEqual_(existing.tokenHash,tourHash_(token)))return tourResult_('登録済みです','すでに参加登録が完了しています。');
+    if(existing&&tourEqual_(existing.tokenHash,tourHash_(token)))return 'すでに参加登録が完了しています。';
     if(existing||event.players.some(x=>tourNormalize_(x.name)===tourNormalize_(name)))throw new Error('同じ園長名の登録があります。運営者へご相談ください。');
     if(event.players.length>=TOUR_MAX)throw new Error('参加人数の上限に達しました。');
     event.players.push({id,name,hideDeck:p.hideDeck===true,anonymous:p.anonymous===true,tokenHash:tourHash_(token)});
@@ -387,5 +402,178 @@ function tourPost_(p){
    }
    default:throw new Error('操作を確認できませんでした。');
   }
-  tourSave_(row,event);return tourResult_('処理が完了しました',msg);
+  tourSave_(row,event);tourTrySyncAdmin_(action==='tourAdminMeta'||action==='tourAdminFinish',admin);return msg;
+}
+
+
+
+/* Admin dashboard — private independent spreadsheet; no credential in public HTML/API. */
+const TOUR_ADMIN_TABS={overview:'大会管理',players:'参加者',matches:'対戦',history:'操作履歴'};
+const TOUR_ADMIN_ACTIONS={12:['tourAdminMeta','大会情報を保存'],14:['tourAdminOpen','参加受付を開始'],15:['tourAdminClose','参加受付を終了'],16:['tourAdminDraw','組み合わせを確定'],17:['tourAdminFinish','大会を終了して過去大会へ移動'],18:['tourAdminCreate','次の大会を作成'],21:['refresh','表示を更新']};
+const TOUR_MATCH_ACTIONS={'結果を承認':'tourAdminApprove','差し戻す':'tourAdminReject','結果を訂正':'tourAdminCorrect','代理報告':'tourAdminReport'};
+function tourAdminBook_(){
+  const id=PropertiesService.getScriptProperties().getProperty('TOURNAMENT_ADMIN_SHEET_ID');
+  return id?SpreadsheetApp.openById(id):null;
+}
+function tourAdminTab_(ss,name){return ss.getSheetByName(name)||ss.insertSheet(name);}
+function tourSheetText_(v){
+  // A malicious player name must remain literal, never become a spreadsheet formula.
+  const s=String(v??'');return /^[\s]*[=+\-@]/.test(s)?"'"+s:s;
+}
+function tourAdminHead_(sh,count){
+  sh.getRange(1,1,1,count).setBackground('#385e44').setFontColor('#ffffff').setFontWeight('bold');
+  sh.setFrozenRows(1);
+}
+function tourAdminResetTable_(sh,count){
+  const rows=sh.getMaxRows();
+  if(rows>1)sh.getRange(2,1,rows-1,count).clearContent().clearDataValidations();
+}
+function tourAdminStatus_(ss,msg,action,ok){
+  const overview=tourAdminTab_(ss,TOUR_ADMIN_TABS.overview),hist=tourAdminTab_(ss,TOUR_ADMIN_TABS.history);
+  if(!hist.getLastRow()){hist.appendRow(['日時','操作','結果']);tourAdminHead_(hist,3);hist.setColumnWidth(1,160);hist.setColumnWidth(2,190);hist.setColumnWidth(3,440);}
+  const when=Utilities.formatDate(new Date(),'Asia/Tokyo','yyyy-MM-dd HH:mm:ss');
+  overview.getRange('B20').setValue(tourSheetText_(msg)).setFontColor(ok?'#385e44':'#a23f34');
+  hist.appendRow([when,tourSheetText_(action),tourSheetText_((ok?'完了：':'確認：')+msg)]);
+}
+function tourAdminHasPending_(ss){
+  const overview=ss.getSheetByName(TOUR_ADMIN_TABS.overview);
+  if(overview&&Object.keys(TOUR_ADMIN_ACTIONS).some(r=>overview.getRange(Number(r),2).getValue()===true))return true;
+  for(const [tab,col,max] of [[TOUR_ADMIN_TABS.players,4,TOUR_MAX],[TOUR_ADMIN_TABS.matches,9,TOUR_MAX-1]]){
+    const s=ss.getSheetByName(tab);
+    if(s&&s.getLastRow()>1&&s.getRange(2,col,Math.min(max,s.getLastRow()-1),1).getValues().some(v=>v[0]===true))return true;
+  }
+  return false;
+}
+function tourTrySyncAdmin_(reset,admin){
+  try{
+    const ss=tourAdminBook_();
+    if(!ss||!admin&&tourAdminHasPending_(ss))return;
+    tourSyncAdmin_(reset);
+  }catch(e){console.warn('大会管理表の更新ができませんでした。'+e.message);}
+}
+function tourSyncAdmin_(reset){
+  const ss=tourAdminBook_();if(!ss)return;
+  const rows=tourEvents_(),current=tourCurrent_(rows),event=current?current.event:rows.length?null:tourNew_(1,'first-tournament');
+  const sh=tourAdminTab_(ss,TOUR_ADMIN_TABS.overview),p=tourAdminTab_(ss,TOUR_ADMIN_TABS.players),m=tourAdminTab_(ss,TOUR_ADMIN_TABS.matches),hist=tourAdminTab_(ss,TOUR_ADMIN_TABS.history);
+  const oldId=String(sh.getRange('B4').getValue()||'');
+  const first=!sh.getLastRow();
+  if(first){
+    sh.getRange('A1:D1').setValues([['動物園ウォーズ　大会管理','設定・操作','説明','確認']]);tourAdminHead_(sh,4);
+    sh.setColumnWidth(1,215);sh.setColumnWidth(2,410);sh.setColumnWidth(3,410);sh.setColumnWidth(4,110);
+    sh.getRange('A3:A21').setValues([['開催状態'],['大会ID'],['共有データの版'],[''],['大会名'],['開催日時'],['優勝特典'],['追加ルール'],[''],['大会情報を保存'],[''],['参加受付を開始'],['参加受付を終了'],['組み合わせを確定'],['大会を終了して過去大会へ移動'],['次の大会を作成'],[''],['直近の処理結果'],['表示を更新']]);
+    sh.getRange('C7:C10').setValues([['大会名（80文字まで）'],['日時は文字列で入力（例：2026/12/25 20:00）'],['検討中でも可'],['対戦本数・ランダム編成のタイミングなど']]);
+    sh.getRange('C12').setValue('上の大会情報を保存します。');
+    sh.getRange('C14:C18').setValues([['チェックするとWikiの参加受付が開始されます。'],['受付を終了します。'],['受付終了・2名以上で実行できます。'],['決勝確定後、D17に「終了」と入力してチェックすると過去大会へ移動。'],['前の大会終了後に次の大会を作成します。']]);
+    sh.getRange('C20').setValue('操作は1件ずつ、処理結果を確認してから次へ進んでください。');
+    sh.getRange('C21').setValue('大会情報が古い場合にチェックしてください。');
+    sh.getRange('B7:B10').setBackground('#fff4d9').setWrap(true).setNumberFormat('@');
+    sh.getRange('D17').setBackground('#fff4d9').setNumberFormat('@');sh.getRange('B20').setWrap(true);sh.hideRows(4,2);
+  }
+  const phaseNames={preparing:'開催準備中',open:'参加受付中',closed:'受付終了',running:'対戦進行中',finished:'大会終了'};
+  sh.getRange('B3').setValue(event?phaseNames[event.phase]:'次回大会の準備待ち');
+  sh.getRange('B4').setValue(event?event.id:'');sh.getRange('B5').setValue(event?event.rev:0);
+  if(reset||first||oldId!==(event?event.id:'')){
+    sh.getRange('D17').clearContent();
+    sh.getRange('B7:B10').setValues(event?[['title'],['date'],['prize'],['rules']].map(([k])=>[tourSheetText_(event[k])]):[[''],[''],[''],['']]);
+  }
+  for(const key of Object.keys(TOUR_ADMIN_ACTIONS)){
+    const cell=sh.getRange(Number(key),2);
+    cell.insertCheckboxes().setValue(false);
+  }
+  p.getRange('A1:E1').setValues([['園長名','終了後の名前','終了後のデッキ','参加取消（組合せ確定前）','登録ID']]);tourAdminHead_(p,5);
+  p.setColumnWidth(1,210);p.setColumnWidth(2,145);p.setColumnWidth(3,145);p.setColumnWidth(4,240);p.hideColumns(5);
+  tourAdminResetTable_(p,5);
+  if(event?.players.length){
+    const data=event.players.map(x=>[tourSheetText_(x.name),x.anonymous?'新米園長':'そのまま',x.hideDeck?'非表示':'表示',false,x.id]);
+    p.getRange(2,5,data.length,1).setNumberFormat('@');
+    p.getRange(2,1,data.length,5).setValues(data);
+    if(!event.slots.length)p.getRange(2,4,data.length,1).insertCheckboxes().setValues(data.map(()=>[false]));
+  }
+  m.getRange('A1:K1').setValues([['ラウンド','試合','園長A','園長B','報告／確定勝者','状態','代理報告する勝者','操作','実行','対戦ID','参加者ID']]);tourAdminHead_(m,11);
+  [105,70,155,155,175,115,160,150,75].forEach((w,i)=>m.setColumnWidth(i+1,w));m.hideColumns(10,2);
+  tourAdminResetTable_(m,11);
+  if(event?.slots.length){
+    const rr=tourRounds_(event),matches=rr.flat().filter(x=>x.playable),name=id=>event.players.find(x=>x.id===id)?.name||'未定';
+    const playerLabel=s=>tourSheetText_(s);
+    const data=matches.map(x=>[x.r===rr.length-1?'決勝':x.r===rr.length-2?'準決勝':(x.r+1)+'回戦',x.n+1,playerLabel(name(x.a.id)),playerLabel(name(x.b.id)),x.approved||x.reported?playerLabel(name(x.approved||x.reported)):'',x.approved?'確定':x.reported?'確認待ち':'報告待ち','','',false,x.id,JSON.stringify([x.a.id,x.b.id])]);
+    if(data.length){
+      m.getRange(2,10,data.length,2).setNumberFormat('@');
+      m.getRange(2,1,data.length,11).setValues(data);
+      m.getRange(2,9,data.length,1).insertCheckboxes().setValues(data.map(()=>[false]));
+      matches.forEach((x,i)=>{
+        const r=i+2,options=x.approved?['結果を訂正']:x.reported?['結果を承認','差し戻す']:['代理報告'];
+        const rule=SpreadsheetApp.newDataValidation().requireValueInList(options,true).setAllowInvalid(false).build();
+        m.getRange(r,8).setDataValidation(rule);
+        if(!x.approved&&!x.reported)m.getRange(r,7).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['A','B'],true).setAllowInvalid(false).build()).setNote('AまたはBを選択してください。園長名はC・D列をご確認ください。');
+      });
+    }
+  }
+  if(!hist.getLastRow()){hist.appendRow(['日時','操作','結果']);tourAdminHead_(hist,3);hist.setColumnWidth(1,160);hist.setColumnWidth(2,190);hist.setColumnWidth(3,440);}
+}
+function tourAdminCommand_(ss,range){
+  // The only accepted commands originate from actual checkboxes in the designated admin workbook.
+  const name=range.getSheet().getName(),r=range.getRow(),c=range.getColumn(),sh=range.getSheet();
+  if(range.getNumRows()!==1||range.getNumColumns()!==1||range.getValue()!==true)return null;
+  const control=ss.getSheetByName(TOUR_ADMIN_TABS.overview);
+  const base={eventId:String(control.getRange('B4').getValue()||''),rev:Number(control.getRange('B5').getValue()||0)};
+  if(name===TOUR_ADMIN_TABS.overview&&c===2&&TOUR_ADMIN_ACTIONS[r]){
+    const [action,label]=TOUR_ADMIN_ACTIONS[r],p={...base,action};
+    if(action==='tourAdminFinish'&&control.getRange('D17').getDisplayValue().trim()!=='終了')throw new Error('大会を終了する場合はD17に「終了」と入力してください。');
+    if(action==='tourAdminMeta'){
+      const values=control.getRange('B7:B10').getDisplayValues().map(x=>x[0]);
+      [p.title,p.date,p.prize,p.rules]=values;
+    }
+    return {p,label};
+  }
+  if(name===TOUR_ADMIN_TABS.players&&c===4&&r>=2&&r<=TOUR_MAX+1){
+    return {p:{...base,action:'tourAdminRemove',playerId:String(sh.getRange(r,5).getValue())},label:'参加登録を取り消す'};
+  }
+  if(name===TOUR_ADMIN_TABS.matches&&c===9&&r>=2&&r<=TOUR_MAX){
+    const data=sh.getRange(r,1,1,11).getValues()[0],label=String(data[7]||''),action=TOUR_MATCH_ACTIONS[label];
+    if(!action)throw new Error('H列で操作を選択してください。');
+    const p={...base,action,match:String(data[9]||'')};
+    if(action==='tourAdminReport'){
+      const ids=JSON.parse(data[10]||'[]'),which=String(data[6]||'');
+      if(!['A','B'].includes(which)||ids.length!==2)throw new Error('G列で代理報告する勝者（AまたはB）を選んでください。');
+      p.winner=ids[which==='A'?0:1];
+    }
+    return {p,label};
+  }
+  return null;
+}
+function tourRunAdminCell_(ss,range){
+  const lock=LockService.getScriptLock();
+  if(!lock.tryLock(10000))return; // the periodic fallback will process a still-checked control
+  try{
+    let command;
+    try{
+      command=tourAdminCommand_(ss,range);
+      if(!command)return;
+      range.setValue(false);
+      if(command.p.action==='refresh'){tourSyncAdmin_(false);tourAdminStatus_(ss,'表示を更新しました。',command.label,true);return;}
+      const msg=tourMutate_(command.p,true);
+      tourAdminStatus_(ss,msg,command.label,true);
+    }catch(err){
+      // Do not destroy unsaved settings when an operation is refused.
+      range.setValue(false);
+      tourAdminStatus_(ss,err.message||'操作を確認してください。',command?.label||'操作の確認',false);
+    }
+  }finally{lock.releaseLock();}
+}
+function tourAdminOnEdit_(e){
+  const ss=tourAdminBook_();
+  if(!ss||!e?.source||e.source.getId()!==ss.getId()||!e.range)return;
+  if(e.range.getNumRows()!==1||e.range.getNumColumns()!==1||e.value!=='TRUE')return;
+  tourRunAdminCell_(ss,e.range);
+}
+function tourAdminPoll_(){
+  // An independent owner-authorized fallback also works while the owner is offline.
+  const ss=tourAdminBook_();if(!ss)return;
+  const sh=ss.getSheetByName(TOUR_ADMIN_TABS.overview);
+  if(sh)for(const r of Object.keys(TOUR_ADMIN_ACTIONS)){const cell=sh.getRange(Number(r),2);if(cell.getValue()===true){tourRunAdminCell_(ss,cell);return;}}
+  for(const [tab,col,max] of [[TOUR_ADMIN_TABS.players,4,TOUR_MAX],[TOUR_ADMIN_TABS.matches,9,TOUR_MAX-1]]){
+    const t=ss.getSheetByName(tab);if(!t||t.getLastRow()<2)continue;
+    const vals=t.getRange(2,col,Math.min(max,t.getLastRow()-1),1).getValues();
+    const i=vals.findIndex(v=>v[0]===true);if(i>=0){tourRunAdminCell_(ss,t.getRange(i+2,col));return;}
+  }
 }

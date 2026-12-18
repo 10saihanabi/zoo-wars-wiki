@@ -41,7 +41,7 @@ const status=message=>{$('tourFeedback').textContent=message;};
 function option(select,value,label){const o=node('option',label);o.value=value;select.append(o);}
 const phaseLabels={preparing:'開催準備中',open:'参加受付中',closed:'参加受付終了',running:'対戦進行中',finished:'大会終了'};
 const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('');
-let state=empty,connected=false,hasCurrent=true,past=[],pendingRead=false,entryEvent='',metaKey='',archiveSignature='',hasRendered=false;
+let state=empty,connected=false,hasCurrent=true,past=[],pendingRead=false,entryEvent='',archiveSignature='',hasRendered=false;
 function key(){return 'zoo-tournament-participant-v2-'+state.id;}
 function identity(){try{return JSON.parse(localStorage.getItem(key())||'null');}catch{return null;}}
 function saveIdentity(user){localStorage.setItem(key(),JSON.stringify(user));}
@@ -73,15 +73,13 @@ async function refresh(force=false){
   }catch(e){
     connected=false;
     $('tourConnection').hidden=false;
-    $('tourConnection').textContent='大会受付の接続ができていません。時間をおいてから表示を更新してください。';
+    $('tourConnection').textContent='大会情報を取得できませんでした。受付状況はDiscordでもご確認ください。';
     if(!hasRendered||force){render();renderPast();}else disableWrites();
   }finally{pendingRead=false;}
 }
 function disableWrites(){
-  for(const id of ['tourEntry','tourReport','tourDeckForm','tourMeta'])$(id).querySelectorAll('input,button,select').forEach(e=>e.disabled=true);
-  for(const id of ['tourOpen','tourClose','tourDraw','tourFinish','tourCreate','tourWithdraw'])$(id).disabled=true;
-  $('tourAdminRoster').querySelectorAll('button').forEach(e=>e.disabled=true);
-  $('tourAdminReports').querySelectorAll('button,select').forEach(e=>e.disabled=true);
+  for(const id of ['tourEntry','tourReport','tourDeckForm'])$(id).querySelectorAll('input,button,select').forEach(e=>e.disabled=true);
+  $('tourWithdraw').disabled=true;
 }
 function post(payload){
   if(!connected){status('大会情報に接続されていません。表示を更新してください。');return false;}
@@ -89,11 +87,6 @@ function post(payload){
   const input=node('input');input.type='hidden';input.name='payload';input.value=JSON.stringify(payload);
   f.append(input);document.body.append(f);f.submit();f.remove();
   status('別タブの受付結果をご確認ください。大会ページに戻ると表示を更新します。');return true;
-}
-function admin(action,extra={}){
-  const password=$('tourPassword').value;
-  if(!password){status('運営者用パスワードを入力してください。');$('tourPassword').focus();return false;}
-  return post({action,eventId:state.id,rev:state.rev,password,...extra});
 }
 function participant(action,extra={}){
   const u=registered();if(!u){status('参加登録を行った端末から操作してください。');return false;}
@@ -183,35 +176,6 @@ function renderDeckForm(){
   if(matches.some(m=>m.id===prev))s.value=prev;else if(matches.length===1)s.value=matches[0].id;
   s.disabled=!matches.length;renderDeckChoices(s.value!==prev||!$('tourDeckCards').children.length);
 }
-function renderAdmin(){
-  const allowed=connected&&$('tourPassword').value.length>0;
-  const final=rounds(state).at(-1)?.[0],active=hasCurrent&&connected;
-  $('tourCreate').disabled=!allowed||hasCurrent;$('tourOpen').disabled=!allowed||!active||!['preparing','closed'].includes(state.phase);
-  $('tourClose').disabled=!allowed||!active||state.phase!=='open';
-  $('tourDraw').disabled=!allowed||!active||state.phase!=='closed'||state.players.length<2;
-  $('tourFinish').disabled=!allowed||!active||state.phase!=='running'||!final?.approved;
-  const meta=$('tourMeta');meta.hidden=!active||state.phase==='running';
-  if(metaKey!==state.id+':'+state.rev){metaKey=state.id+':'+state.rev;for(const k of ['title','date','prize','rules'])meta.elements[k].value=state[k]||'';}
-  meta.querySelectorAll('input,button').forEach(e=>e.disabled=!allowed);
-  const roster=clear($('tourAdminRoster'));
-  if(!state.players.length)roster.append(node('p','参加者はまだいません。','small'));
-  for(const p of state.players){const row=node('div',undefined,'tour-admin-row'),info=node('div');info.append(node('strong',p.name));row.append(info);
-    if(!state.slots.length){const b=btn('登録を取り消す',()=>{if(confirm(p.name+'さんの参加登録を取り消しますか？'))admin('tourAdminRemove',{playerId:p.id});});b.disabled=!allowed;row.append(b);}
-    roster.append(row);
-  }
-  const list=clear($('tourAdminReports')),matches=allMatches(state).filter(m=>m.playable),total=rounds(state).length;
-  if(!matches.length)list.append(node('p','対戦結果はまだありません。','small'));
-  for(const m of matches){
-    const row=node('div',undefined,'tour-admin-row'),info=node('div'),actions=node('div',undefined,'tour-actions');
-    info.append(node('strong',matchName(m,total)),node('small',m.reported?'報告された勝者：'+name(m.reported)+'（確認待ち）':m.approved?'確定した勝者：'+name(m.approved):'報告待ち'));
-    if(m.reported){actions.append(btn('結果を承認',()=>admin('tourAdminApprove',{match:m.id}),'tour-primary'),btn('差し戻す',()=>admin('tourAdminReject',{match:m.id})));}
-    else if(m.approved){actions.append(btn('結果を訂正する',()=>{if(confirm('この結果と影響を受ける後続の対戦結果・デッキ登録を取り消しますか？'))admin('tourAdminCorrect',{match:m.id});}));}
-    else{const select=node('select');select.setAttribute('aria-label','勝者');option(select,'','勝者を選択');for(const id of [m.a.id,m.b.id])option(select,id,name(id));
-      actions.append(select,btn('代理報告',()=>{if(select.value)admin('tourAdminReport',{match:m.id,winner:select.value});else status('勝者を選択してください。');}));
-    }
-    actions.querySelectorAll('button,select').forEach(e=>e.disabled=!allowed);row.append(info,actions);list.append(row);
-  }
-}
 function renderPast(){
   const signature=past.map(x=>x.id).join('|');
   $('tourPastStatus').textContent=!connected&&!past.length?'大会情報に接続後、過去大会を表示します。':past.length?'':'まだ過去大会はありません。';
@@ -241,7 +205,7 @@ function render(){
   $('tourDate').textContent=state.date;$('tourPrize').textContent=state.prize;$('tourExtraRules').textContent=state.rules;
   $('tourPhase').textContent=phaseLabels[state.phase]||'開催準備中';
   $('tourBracketNote').textContent=state.slots.length?'運営者が対戦結果を確認すると、次のラウンドに反映されます。':'組み合わせを確定すると表示されます。';
-  renderEntry();renderBracket($('tourBracket'),state);renderDecks($('tourDeckList'),state);renderReport();renderDeckForm();renderAdmin();
+  renderEntry();renderBracket($('tourBracket'),state);renderDecks($('tourDeckList'),state);renderReport();renderDeckForm();
   if(!connected)disableWrites();
 }
 $('tourEntry').addEventListener('submit',e=>{
@@ -256,13 +220,6 @@ $('tourMatch').addEventListener('change',()=>{$('tourWinner').value='';renderWin
 $('tourReport').addEventListener('submit',e=>{e.preventDefault();const m=playerMatches().find(x=>x.id===$('tourMatch').value&&!x.approved&&!x.reported);const winner=$('tourWinner').value;if(m&&[m.a.id,m.b.id].includes(winner))participant('tourReport',{match:m.id,winner});});
 $('tourDeckMatch').addEventListener('change',()=>renderDeckChoices(true));
 $('tourDeckForm').addEventListener('submit',e=>{e.preventDefault();const deck=[...$('tourDeckCards').querySelectorAll('select')].map(s=>s.value);if(deck.length===6&&new Set(deck).size===6&&deck.every(x=>cardNames.has(x)))participant('tourDeck',{match:$('tourDeckMatch').value,cards:deck});});
-$('tourPassword').addEventListener('input',renderAdmin);
-$('tourMeta').addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(e.currentTarget);admin('tourAdminMeta',Object.fromEntries(fd));});
-$('tourCreate').addEventListener('click',()=>admin('tourAdminCreate'));
-$('tourOpen').addEventListener('click',()=>admin('tourAdminOpen'));
-$('tourClose').addEventListener('click',()=>admin('tourAdminClose'));
-$('tourDraw').addEventListener('click',()=>{if(confirm('参加者一覧からランダムに組み合わせを確定しますか？'))admin('tourAdminDraw');});
-$('tourFinish').addEventListener('click',()=>{if(confirm('大会を終了し、希望者の名前・デッキの公開設定を反映して過去大会へ移動しますか？ 終了後の結果変更はできません。'))admin('tourAdminFinish');});
 window.addEventListener('focus',()=>refresh());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 setInterval(()=>{if(!document.hidden)refresh();},25000);
