@@ -301,7 +301,7 @@
     const style = document.createElement('style');
     style.textContent = `
       .header-inner.wiki-walk-ready{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0}
-      .wiki-walk-ready .site-title{font-size:clamp(20px,3.5vw,28px);white-space:nowrap;min-width:0;line-height:1.2;justify-self:start}
+      .wiki-walk-ready .site-title{font-size:clamp(20px,3vw,24px);white-space:nowrap;min-width:0;line-height:1.2;justify-self:start}
       .wiki-walk{display:flex;align-items:center;gap:4px;margin-left:auto;flex:0 0 auto;line-height:1;user-select:none}
       .wiki-walk-track{position:relative;width:168px;height:40px;isolation:isolate;overflow:hidden}
       .wiki-walk-track::before{content:"";position:absolute;left:14px;right:14px;bottom:6px;height:2px;background:#c6d4c7;border-radius:2px;z-index:0}
@@ -322,8 +322,8 @@
       .wiki-walk-cost{font-size:10px;font-weight:700;color:#41694b;font-variant-numeric:tabular-nums;white-space:nowrap}
       @media(max-width:600px){
         .header-inner.wiki-walk-ready{grid-template-columns:minmax(0,1fr) clamp(108px,32vw,174px);padding:8px 8px;gap:6px;min-height:60px}
-        .wiki-walk-ready .site-title{font-size:clamp(16px,5.04vw,25px);letter-spacing:-.02em}
-        .wiki-walk-ready .site-title::after{width:24px;height:25px;margin-left:2px}
+        .wiki-walk-ready .site-title{font-size:clamp(14px,4.32vw,21.5px);letter-spacing:-.02em}
+        .wiki-walk-ready .site-title::after{display:inline-block;width:clamp(32px,10.5vw,44px);height:34px;margin-left:2px}
         .wiki-walk{width:100%;min-width:0;margin-left:0;gap:3px}
         .wiki-walk-track{flex:1 1 0;min-width:0;width:0;height:32px}
         .wiki-walk-track::before{left:10px;right:10px;bottom:5px}
@@ -333,12 +333,13 @@
         .wiki-walk-launch{width:28px;height:28px}
         .wiki-walk-cost{font-size:9px}
       }
-      @media(max-width:420px){
-        .wiki-walk-ready .site-title::after{display:none}
+      @media(max-width:340px){
+        .wiki-walk-ready .site-title::after{width:30px;height:29px}
       }
       @media(max-width:319px){
         .header-inner.wiki-walk-ready{grid-template-columns:minmax(0,1fr) 97px;gap:4px;padding-inline:6px}
-        .wiki-walk-ready .site-title{font-size:clamp(13px,5vw,16px)}
+        .wiki-walk-ready .site-title{font-size:clamp(12px,4.3vw,14px)}
+        .wiki-walk-ready .site-title::after{width:24px;height:24px}
       }
     `;
     document.head.append(style);
