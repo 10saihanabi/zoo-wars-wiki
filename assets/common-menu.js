@@ -250,7 +250,7 @@
       .wiki-walk-castle::after{content:"";position:absolute;bottom:0;left:10px;width:10px;height:16px;background:#3d4b48;border-radius:6px 6px 0 0}
       .wiki-walk-castle.right::after{background:#394552}
       .wiki-walk-castle:disabled{cursor:default}
-      .wiki-walk-bear{position:absolute;left:4px;bottom:8px;width:22px;height:22px;object-fit:contain;z-index:1;pointer-events:none;border-radius:3px}
+      .wiki-walk-bear{position:absolute;left:4px;bottom:8px;width:28px;height:25px;object-fit:contain;z-index:1;pointer-events:none}
       .wiki-walk-controls{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
       .wiki-walk-launch{border:1px solid #a8b6a9;background:white;border-radius:5px;display:block;padding:1px;width:30px;height:30px;box-sizing:border-box;cursor:pointer}
       .wiki-walk-launch img{display:block;width:100%;height:100%;object-fit:contain;border-radius:3px}
@@ -293,7 +293,7 @@
       render();
       const bear = document.createElement('img');
       bear.className = 'wiki-walk-bear';
-      bear.src = bearImage;
+      bear.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFgAAABOCAMAAACTxCGAAAAAYFBMVEVoZWQsLxs5N0k5RxtDVh7x49b0q1/yyaBCPDvgvJuioJ+Bfn3ynTA/QFNAPkn+/v5rdKQiFxYtJyro6OdKR03xlgKop6bJyMgpJxk5MzPa2dgcGRm4t7aLiYhqZ2eZlpZNquwUAAAAIHRSTlP/////////////////////AP///////////////////3wvzbcAAAPNSURBVHjatZkJk6sgDICjtde+g01gkUv9///ygUertSpaXmZ2dlrLRwhJCBG+E0lORPnoM8QOJAySifdU7IX2gv0YLQBuZG0+f2qtBskYr4RXew9YINYlC2IqO9JqWIz9xVknpRjIUWAkyQYxgPRYeTCOt9HzKWPQTxwDRuVGI8/a4wQ00ksDfjHUjJ4yDphHggkrNhnajOdh5dfkKSsRI8F442yP1NHgkcLnFeD18vNz9f9lJDh77s31989lGf0T5BxskUeBEcuBG0ZeFhVuwfcj4Mug0wrY28JFggUO7nRfBbfzhvVU0ZtXDzv3e80UYffuflauI8GEMLjb+XK5bnpbHyERNlZmlxsz00bIJpioZDvlF/7ZBucPC+8QTdtgwnI/GHAbjLCfyxqfOmFLYXcA7LbBSPwAmHu/gMjg2Ll7W+D8yNZ1KRk2nJgfAsstMIpDXJ85BRxzNiPldC2uMRNwDusZUy6A/eEs+CQkkMwYTHBs70JFMQLzUBLIcR7KVsGkz4tB+0ymbzT2jgzH9o43zdTGsjJsBxiOOUUwDfyHuIsAVwfB3mtg1Snk/wEfy5kRYFQbmUIGUznDa7kTvOUUYEsmrZBUz9MbrNVW9w1w5W8mIQZttRMckXcRXTMNwk2w0hGFCudLIQ/LLvHFjsvy5uHx4AgLoQWwthbYJ+D3SSjPrHafcN+fIAK9Zxr2IXh+5pG/hnL2oTTzU9qfZYZ9LPOCJXvj7ClKLMSGJZD7a1GoEVJwfSGUT8Bk6yTcWeE9OcE/Ak+vCmRdGi4PXaceLMS3SGUI9oWiA4u2B2NTGYJRf8/LkSpXAqZSmPcXyL8Ipg2WMhG4bNtN8N3FsExm4aHD0ncNKE3MjXpCXZ+DYzJLcBrAputppVLYoRqBXaIs0RYbRQtWbYEm05lYYN+CpJoHsEvlbKQGMFUpNW7wNDRNieqy+SjuODdmOHjcQ2NfTOHL7Wo2sL88+eG9GGNKL7KB+tbWhaiGIxhIP7pYhbXPygegGux9lhXUQgjN+yGktb75P01E+CrC9X5Mk/YY3sphLW2zfTy0m7OymGVdMzrLTqdTUUyLSP+7VgFpszH49LjDetfOVJAwvPgusLtGSqvWexuFQn0dZbfnjH1F0WA2/v2pU9gpu9miU919FYJjwPjrW2clUvOmqY/5YrtbWfjjwnkrZ9PDNPMZ3zy6ng+w9Uq4Www3MBSBewUHK4XCTfY+PpzdnqsnX200shGzWd/NW4lgYuTCe7i/xERzg3rqTW+zaB3qNH1ps4u7/OYmU+plFdmBl1r/AAyWpWDJX/FiAAAAAElFTkSuQmCC";
       bear.alt = '';
       track.append(bear);
       const distance = track.clientWidth - 30;
