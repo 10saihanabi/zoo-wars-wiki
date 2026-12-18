@@ -66,6 +66,7 @@
       <hr>
       <h3>★コミュニティ</h3>
       <ul>
+        <li><a href="tournament.html">大会（仮）</a></li>
         <li><a href="https://discord.gg/shvw73ctFb" target="_blank" rel="noopener noreferrer">Discordに参加する</a></li>
       </ul>
 
@@ -96,6 +97,7 @@
     ['体験版プレイ', 'https://zoowars.studiogg.jp/?v=1.5.1'],
     ['カード一覧', 'cards.html'],
     ['豆知識', 'trivia.html'],
+    ['大会（仮）', 'tournament.html'],
     ['Discordに参加する', 'https://discord.gg/shvw73ctFb'],
     ['作者の他の作品', 'other-works.html'],
     ['StudioGG', 'https://www.studiogg.jp/'],
@@ -268,7 +270,7 @@
 // Shared page editor, loaded after existing page renderers.
 (() => {
   const load = () => {
-    if (document.querySelector('script[data-wiki-editor]')) return;
+    if (location.pathname.endsWith('/tournament.html') || document.querySelector('script[data-wiki-editor]')) return;
     const script = document.createElement('script');
     script.dataset.wikiEditor = '1';
     script.src = 'assets/wiki-edit.js?v=20261218-editor3';

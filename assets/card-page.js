@@ -1,7 +1,7 @@
 (() => {
   if (!window.__wikiMenuLoaded) {
     const menuScript = document.createElement('script');
-    menuScript.src = 'assets/common-menu.js?v=20261218-header-row4';
+    menuScript.src = 'assets/common-menu.js?v=20261218-tournament1';
     document.head.appendChild(menuScript);
   }
 
