@@ -51,7 +51,7 @@ function invalidate(state,id){
 }
 function sampleState(){
   const state=empty();state.demo=true;
-  state.players=Array.from({length:8},(_,i)=>({id:'sample'+i,name:'園長'+String.fromCharCode(65+i),discord:'test-'+String.fromCharCode(97+i)}));
+  state.players=Array.from({length:8},(_,i)=>({id:'sample'+i,name:'園長'+String.fromCharCode(65+i)}));
   state.slots=state.players.map(p=>p.id);state.phase='running';return state;
 }
 function roundName(index,total){if(index===total-1)return '決勝';if(index===total-2)return '準決勝';return (index+1)+'回戦';}
@@ -65,7 +65,7 @@ const status=message=>{$('tourFeedback').textContent=message;};
 let state=empty();
 try{
   const data=JSON.parse(localStorage.getItem(key)||'null');
-  if(data?.version===1&&['open','closed','running'].includes(data.phase)&&Array.isArray(data.players)&&data.players.length<=MAX&&Array.isArray(data.slots)&&data.results&&data.pending&&data.players.every(p=>typeof p.id==='string'&&typeof p.name==='string'&&typeof p.discord==='string')&&(!data.slots.length||[2,4,8,16,32].includes(data.slots.length)))state=data;
+  if(data?.version===1&&['open','closed','running'].includes(data.phase)&&Array.isArray(data.players)&&data.players.length<=MAX&&Array.isArray(data.slots)&&data.results&&data.pending&&data.players.every(p=>typeof p.id==='string'&&typeof p.name==='string')&&(!data.slots.length||[2,4,8,16,32].includes(data.slots.length))){state={...data,players:data.players.map(({id,name})=>({id,name}))};if(data.players.some(p=>'discord' in p))localStorage.setItem(key,JSON.stringify(state));}
 }catch{}
 function persist(){
   try{localStorage.setItem(key,JSON.stringify(state));return true;}catch{return false;}
@@ -115,7 +115,7 @@ function renderRoster(){
   const admin=clear($('tourAdminRoster'));
   if(!state.players.length)admin.append(node('p','テスト登録はまだありません。','small'));
   for(const p of state.players){
-    const row=node('div',undefined,'tour-admin-row'),info=node('div');info.append(node('strong',name(p.id)),node('small','Discord：'+p.discord));row.append(info);
+    const row=node('div',undefined,'tour-admin-row'),info=node('div');info.append(node('strong',name(p.id)));row.append(info);
     if(!state.slots.length)row.append(btn('登録を取り消す',()=>{state.players=state.players.filter(x=>x.id!==p.id);changed('テスト登録を取り消しました。');}));
     admin.append(row);
   }
@@ -162,11 +162,11 @@ function render(){
 $('tourEntry').addEventListener('submit',e=>{
   e.preventDefault();
   if(state.phase!=='open'||state.players.length>=MAX)return;
-  const fd=new FormData(e.currentTarget),name=String(fd.get('name')||'').trim(),discord=String(fd.get('discord')||'').trim();
-  if(!name||!discord){status('Discord名と園長名を入力してください。');return;}
-  if(state.players.some(p=>normalize(p.name)===normalize(name)&&normalize(p.discord)===normalize(discord))){status('同じ名前のテスト登録が見つかりました。');return;}
+  const fd=new FormData(e.currentTarget),name=String(fd.get('name')||'').trim();
+  if(!name){status('園長名を入力してください。');return;}
+  if(state.players.some(p=>normalize(p.name)===normalize(name))){status('同じ名前のテスト登録が見つかりました。');return;}
   const id=typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
-  state.players.push({id,name,discord});e.currentTarget.reset();changed('テスト登録を受け付けました。この端末のみ保存しています。');
+  state.players.push({id,name});e.currentTarget.reset();changed('テスト登録を受け付けました。この端末のみ保存しています。');
 });
 $('tourSample').addEventListener('click',()=>{
   if(state.players.length||state.slots.length)return;

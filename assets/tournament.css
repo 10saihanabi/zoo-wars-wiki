@@ -60,3 +60,5 @@
 .tour-feedback:not(:empty){position:sticky;bottom:8px;padding:11px 13px;background:#edf6eb;border:1px solid #a9bea8;border-radius:6px;color:#294d32;box-shadow:0 2px 8px #28433317;z-index:3}
 @media(max-width:600px){.tournament .tour-overview{padding:16px 13px}.tour-form .tour-fields{grid-template-columns:1fr;gap:10px}.tour-form{padding:12px}.tour-round{flex-basis:174px;min-width:174px}.tour-bracket-scroll{padding:12px}.tour-facts{font-size:13px}.tour-actions .tour-btn{flex:1 1 auto}.tour-roster ul{grid-template-columns:1fr}}
 @media(min-width:1000px){.tournament .tour-scroll-tip{display:none}}
+
+#tourEntry .tour-fields{grid-template-columns:minmax(0,360px);margin-bottom:12px}
