@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>大会（仮） - 動物園ウォーズ攻略Wiki</title>
   <link rel="stylesheet" href="assets/style.css?v=20261218">
-  <link rel="stylesheet" href="assets/tournament.css?v=20261218-tournament2">
+  <link rel="stylesheet" href="assets/tournament.css?v=20261218-tournament-live">
 </head>
 <body>
   <header class="header"><div class="header-inner"><a class="site-title" href="index.html">動物園ウォーズ攻略Wiki</a></div></header>
@@ -15,42 +15,49 @@
       <nav class="crumb"><a href="index.html">トップ</a> &gt; 大会（仮）</nav>
       <h1>大会（仮）</h1>
       <section class="tour-overview" aria-labelledby="eventTitle">
-        <div class="tour-event-top"><span class="tour-event-status">開催準備中</span><span class="tour-type">コミュニティ大会</span></div>
+        <div class="tour-event-top"><span class="tour-event-status" id="tourEventStatus">開催準備中</span><span class="tour-type">コミュニティ大会</span></div>
         <h2 id="eventTitle">第1回 ランダムデッキ杯（仮）</h2>
         <p>いつもとは違うデッキで、気軽に対戦を楽しむ大会です。</p>
         <dl class="tour-facts">
-          <div><dt>開催日時</dt><dd>調整中</dd></div>
+          <div><dt>開催日時</dt><dd id="tourDate">調整中</dd></div>
           <div><dt>対戦形式</dt><dd>トーナメント</dd></div>
           <div><dt>デッキ</dt><dd>ゲーム内のランダム編成</dd></div>
-          <div><dt>優勝特典</dt><dd>検討中</dd></div>
+          <div><dt>優勝特典</dt><dd id="tourPrize">検討中</dd></div>
         </dl>
-        <a class="tour-btn tour-secondary" href="https://discord.gg/shvw73ctFb">Discordコミュニティ</a>
+        <a class="tour-btn tour-secondary" href="https://discord.gg/shvw73ctFb" target="_blank" rel="noopener noreferrer">Discordコミュニティ</a>
       </section>
-      <div class="tour-notice" role="note"><strong>試作ページです。</strong> まだ正式な参加受付は行っていません。入力や結果の変更は、このブラウザ内だけに保存されます。テストには架空の名前をご利用ください。</div>
+      <div class="tour-notice" id="tourConnection" role="status">大会情報を読み込み中です。</div>
 
       <section aria-labelledby="ruleTitle">
-        <h2 id="ruleTitle">大会ルール（案）</h2>
+        <h2 id="ruleTitle">大会ルール</h2>
         <ul class="tour-rules">
           <li>1対1のトーナメント形式で対戦します。</li>
           <li>デッキはゲーム内のランダム編成機能を使います。</li>
           <li>対戦の連絡や進行はDiscordで行い、対戦結果は大会ページで報告します。</li>
         </ul>
-        <p class="small">対戦本数・ランダム編成のタイミング・参加人数上限・3位決定戦の有無は調整中です。</p>
+        <p id="tourExtraRules" class="small">対戦本数・ランダム編成のタイミングなどはDiscordでご案内します。</p>
       </section>
 
       <section aria-labelledby="entryTitle">
-        <h2 id="entryTitle">参加登録（テスト）</h2>
+        <h2 id="entryTitle">参加登録</h2>
         <div class="tour-section-top"><span id="tourPhase" class="tour-state"></span><span id="tourCount" class="small"></span></div>
         <form id="tourEntry" class="tour-form">
-          <div class="tour-fields">
-            <label>園長名<input type="text" name="name" maxlength="40" required autocomplete="off" placeholder="ゲーム内の園長名"></label>
+          <div class="tour-entry-grid">
+            <label>園長名<input type="text" name="name" maxlength="40" required autocomplete="off" placeholder="ゲーム内の園長名" disabled></label>
+            <fieldset class="tour-privacy-options">
+              <legend>大会終了後（任意）</legend>
+              <label class="tour-check"><input type="checkbox" name="hideDeck" disabled> デッキを非表示にする</label>
+              <label class="tour-check"><input type="checkbox" name="anonymous" disabled> 名前を新米園長にする</label>
+            </fieldset>
           </div>
-          <button class="tour-btn tour-primary" type="submit">テスト登録する</button>
+          <p class="small">大会中は園長名・登録した使用デッキを表示します。大会終了後は選んだ表示設定を反映します。</p>
+          <div class="tour-actions"><button id="tourEntryButton" class="tour-btn tour-primary" type="submit" disabled>参加登録する</button><button id="tourWithdraw" class="tour-btn tour-secondary" type="button" hidden>参加を取り消す</button></div>
+          <p id="tourEntryHint" class="small"></p>
         </form>
         <details class="tour-roster">
           <summary>参加者一覧 <span id="tourRosterCount"></span></summary>
           <ul id="tourRoster"></ul>
-          <p id="tourRosterEmpty" class="small">まだテスト参加者はいません。</p>
+          <p id="tourRosterEmpty" class="small">まだ参加者はいません。</p>
         </details>
       </section>
 
@@ -58,46 +65,69 @@
         <h2 id="bracketTitle">トーナメント表</h2>
         <div class="tour-section-top">
           <p id="tourBracketNote" class="small"></p>
-          <button type="button" class="tour-btn tour-secondary" id="tourSample">8人のサンプルで試す</button>
+          <button type="button" class="tour-btn tour-secondary" id="tourRefresh">表示を更新</button>
         </div>
         <div class="tour-bracket-scroll" tabindex="0" role="region" aria-label="トーナメント表。左右にスクロールできます">
           <div class="tour-bracket" id="tourBracket"></div>
         </div>
-        <p class="tour-scroll-tip small">スマホでは表を左右にスクロールできます。</p>
+        <p class="tour-scroll-tip small">スマホでは表を左右にスクロールできます。</p><div id="tourDeckList"></div>
       </section>
 
       <section aria-labelledby="reportTitle">
-        <h2 id="reportTitle">対戦結果の報告（テスト）</h2>
-        <p class="small">対戦の勝者を選んで報告します。運営側で確認した後、次のラウンドに進みます。</p>
+        <h2 id="reportTitle">対戦結果の報告</h2>
+        <p class="small">参加した端末から対戦の勝者を選んで報告します。運営者が確認した後、次のラウンドに進みます。</p>
         <form id="tourReport" class="tour-form">
           <div class="tour-fields">
-            <label>対戦<select id="tourMatch" name="match" required></select></label>
-            <label>勝者<select id="tourWinner" name="winner" required></select></label>
+            <label>対戦<select id="tourMatch" name="match" required disabled></select></label>
+            <label>勝者<select id="tourWinner" name="winner" required disabled></select></label>
           </div>
-          <button class="tour-btn tour-primary" type="submit">結果を報告する</button>
+          <button class="tour-btn tour-primary" type="submit" disabled>結果を報告する</button>
           <p id="tourReportHint" class="small"></p>
         </form>
       </section>
+      <section aria-labelledby="deckTitle">
+        <h2 id="deckTitle">使用デッキの登録（任意）</h2>
+        <p class="small">対戦で実際に使ったランダムデッキを登録できます。登録したデッキは大会詳細で確認でき、非表示を選んだ場合は大会終了後に公開されなくなります。</p>
+        <form id="tourDeckForm" class="tour-form">
+          <label>対戦<select id="tourDeckMatch" name="match" required disabled></select></label>
+          <div id="tourDeckCards" class="tour-deck-fields"></div>
+          <button id="tourDeckSave" type="submit" class="tour-btn tour-primary" disabled>使用デッキを登録する</button>
+        </form>
+      </section>
       <details class="tour-admin" id="tourAdmin">
-        <summary>運営用テスト操作</summary>
-        <p class="small">動作確認用の管理画面です。正式版では運営者だけが操作できる形に変更します。</p>
+        <summary>運営者用</summary>
+        <p class="small">運営者用のパスワードで操作できます。参加者の募集開始、組み合わせ、結果確認、大会終了を管理します。</p>
+        <label class="tour-admin-password">運営者パスワード<input type="password" id="tourPassword" autocomplete="current-password" placeholder="運営者のみ"></label>
+        <form id="tourMeta" class="tour-form" hidden>
+          <h3>大会情報</h3>
+          <div class="tour-fields"><label>大会名<input name="title" maxlength="80" required></label><label>開催日時<input name="date" maxlength="80" required></label><label>優勝特典<input name="prize" maxlength="80" required></label><label>追加ルール<input name="rules" maxlength="500" required></label></div>
+          <button type="submit" class="tour-btn tour-secondary">大会情報を保存</button>
+        </form>
         <div class="tour-actions">
-          <button type="button" id="tourClose" class="tour-btn tour-secondary">テスト受付を終了</button>
-          <button type="button" id="tourOpen" class="tour-btn tour-secondary">テスト受付を再開</button>
-          <button type="button" id="tourDraw" class="tour-btn tour-primary">組み合わせを生成</button>
+          <button type="button" id="tourCreate" class="tour-btn tour-primary" disabled>次の大会を作成</button>
+          <button type="button" id="tourOpen" class="tour-btn tour-primary" disabled>参加受付を開始</button>
+          <button type="button" id="tourClose" class="tour-btn tour-secondary" disabled>参加受付を終了</button>
+          <button type="button" id="tourDraw" class="tour-btn tour-primary" disabled>組み合わせを確定</button>
+          <button type="button" id="tourFinish" class="tour-btn tour-primary" disabled>大会を終了して過去大会へ移動</button>
         </div>
         <h3>参加登録の確認</h3>
         <div id="tourAdminRoster" class="tour-admin-list"></div>
         <h3>対戦結果の確認・修正</h3>
         <div id="tourAdminReports" class="tour-admin-list"></div>
-        <button type="button" class="tour-btn tour-secondary" id="tourReset">テストデータをリセット</button>
       </details>
+      <section id="pastTournaments" aria-labelledby="pastTitle" class="tour-archives">
+        <h2 id="pastTitle">過去大会</h2>
+        <p class="small">開催された大会の詳細とトーナメント表を確認できます。</p>
+        <p id="tourPastStatus" class="small">読み込み中です。</p>
+        <div id="tourPastList"></div>
+      </section>
       <p id="tourFeedback" class="tour-feedback" aria-live="polite"></p>
-      <noscript><p>テスト登録やトーナメント表の操作にはJavaScriptが必要です。</p></noscript>
+      <noscript><p>大会情報の表示と参加登録にはJavaScriptが必要です。</p></noscript>
     </main>
   </div>
   <footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
   <script src="assets/common-menu.js?v=20261218-tournament1"></script>
-  <script src="assets/tournament.js?v=20261218-tournament2"></script>
+  <script src="data/deck-config.js"></script>
+  <script src="assets/tournament.js?v=20261218-tournament-live"></script>
 </body>
 </html>

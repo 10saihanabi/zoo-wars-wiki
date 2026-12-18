@@ -62,3 +62,24 @@
 @media(min-width:1000px){.tournament .tour-scroll-tip{display:none}}
 
 #tourEntry .tour-fields{grid-template-columns:minmax(0,360px);margin-bottom:12px}
+
+.tournament [hidden]{display:none!important}
+.tour-entry-grid{display:grid;grid-template-columns:minmax(160px,1fr) minmax(220px,1fr);align-items:start;gap:18px}
+.tour-privacy-options{margin:0;border:1px solid #d4ddd3;border-radius:6px;padding:8px 12px;min-width:0}
+.tour-privacy-options legend{font-size:13px;font-weight:600;color:#46574b;padding:0 5px}
+.tour-form .tour-check{display:flex;align-items:center;gap:8px;line-height:1.5;font-weight:400;margin:5px 0}
+.tour-form .tour-check input{appearance:auto;display:inline-block;width:18px;height:18px;min-height:18px;flex:0 0 18px;margin:0;accent-color:#385e44}
+.tour-deck-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.tour-deck-fields label{font-size:13px}
+.tour-admin-password{display:block;font-size:14px;font-weight:600;margin:9px 0 13px}
+.tour-admin-password input{display:block;max-width:100%;width:320px;border:1px solid #b5c0b5;border-radius:5px;padding:8px;margin-top:5px;font:inherit}
+#tourMeta{margin:10px 0}#tourMeta .tour-fields{margin-bottom:10px}
+.tour-archives{margin-top:32px}
+.tour-archive{margin:10px 0;padding:12px 14px;border:1px solid #d4ddd3;background:#fafbf9;border-radius:7px}
+.tour-archive summary{font-weight:700;color:#385e44;cursor:pointer}
+.tour-archive-meta{font-size:13px;color:#627061;margin-left:8px;font-weight:400}
+.tour-archive .tour-bracket-scroll{margin:10px 0}
+.tour-deck-list-title{font-size:15px;margin:15px 0 5px}
+.tour-deck-record{font-size:14px;padding:7px 0;border-bottom:1px solid #e3e9df;overflow-wrap:anywhere}
+.tour-empty-bracket{padding:18px;color:#637063;min-width:0;margin:0}
+@media(max-width:700px){.tour-entry-grid{grid-template-columns:1fr;gap:10px}.tour-deck-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.tour-archive-meta{display:block;margin:4px 0 0}}
