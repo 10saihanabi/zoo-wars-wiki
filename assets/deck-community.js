@@ -2,9 +2,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const source=window.ZOO_WIKI.cards.map(c=>({...c}));
-source.find(c=>c.slug==='budou').cost=4;
-source.splice(source.findIndex(c=>c.slug==='lion'),0,{slug:'fukurou',name:'フクロウ',cost:4});
-source.splice(source.findIndex(c=>c.slug==='kirin'),0,{slug:'gorilla',name:'ゴリラ',cost:5});
 const cards=new Map(source.map(c=>[c.slug,c]));
 const initial=['nezumi','koumori','saru','usagi','shirokuma','ringo'];
 const fields=['title','author','version','concept','early','mid','late','combo','counter'];

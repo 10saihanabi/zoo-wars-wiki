@@ -6,8 +6,6 @@
   }
 
   const D = window.ZOO_WIKI;
-  D.currentVersion = '1.3.1';
-  D.lastChecked = '2026-09-14';
 
   const slug =
     document.body.dataset.slug ||
@@ -30,21 +28,6 @@
     '現時点で、公式公開テキストから個別の調整履歴は確認できていません。',
   ];
 
-  if (slug === 'budou') {
-    card.extra = 'ターゲット：動物 / 粒ダメージ：80×4';
-
-    guide = [
-      '3コストで対象へ300ダメージ。命中後に80ダメージの粒が4つ飛び散る。Ver.1.3.1で粒の数が5から4へ減少した。',
-      '最初の対象だけでなく後方の敵へ追加価値を出せる点は同じだが、Ver.1.3.0より総ダメージ期待値は低下している。並び方と4粒の当たり方を前提に再検証が必要。',
-    ];
-
-    history = [
-      ...history.filter((item) => !item.includes('Ver.1.3.1')),
-      'Ver.1.3.1：粒の数を5→4に変更。',
-    ];
-  }
-
-  const position = window.CARD_SPRITE[slug] || [0, 0];
 
   const value = (item) => (
     item === undefined || item === null ? '—' : item
@@ -76,8 +59,8 @@
         </div>
         <p class="card-lead">${card.desc}</p>
         <p class="small">
-          基本数値は2026-09-10のゲーム内表示から確認。
-          Ver.1.3.1ではブドウの粒数のみ5→4に変更。
+          ${['fukurou','gorilla'].includes(slug) ? '基本数値は2026-12-18提供のゲーム内画像から確認。' : '2026-09-10のゲーム内表示に、以降の公式調整を反映。'}
+          公式情報の確認日：${D.lastChecked}。
         </p>
       </div>
     </div>
@@ -137,11 +120,11 @@
     <ul>
       <li>
         基本ステータス：ゲーム内カード詳細画面
-        （2026-09-10確認）
+        （${['fukurou','gorilla'].includes(slug) ? '2026-12-18提供画像' : '2026-09-10確認'}）
       </li>
       <li>
-        Ver.1.3.1調整：Studio GG公式アップデート
-        （2026-09-13）
+        <a href="https://studiogg.jp/zoowars/updates" target="_blank" rel="noopener noreferrer">Studio GG公式アップデート</a>
+        （Ver.1.5.1まで・${D.lastChecked}確認）
       </li>
     </ul>
 

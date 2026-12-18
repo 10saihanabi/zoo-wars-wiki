@@ -39,6 +39,7 @@
         掲載時のバージョンも参考にしてみてください。
       </p>
 
+      <p class="small">公式情報の確認日：2026.12.18（更新日は公式日本語ページに準拠）</p>
       <div id="updatesContent"></div>
 
       <h2>出典</h2>
@@ -70,45 +71,9 @@
   </footer>
 
   <script src="assets/common-menu.js?v=20261218-tournament1"></script>
-  <script src="data/wiki-data.js?v=20260914-1"></script>
+  <script src="data/wiki-data.js?v=20261218-weekly"></script>
   <script>
     const D = window.ZOO_WIKI;
-
-    D.currentVersion = '1.5.1';
-    D.lastChecked = '2026-12-16';
-    const recent = [
-  {
-    "id": "1.5.1",
-    "label": "Ver.1.5.1（現行）",
-    "date": "2026-12-11",
-    "text": "一部カードのバランス調整、ブラウザ版ゲストとの対戦後の履歴表示不具合修正、マッチング取消時の意図しない対戦開始を軽減。無料ブラウザ体験版を公開。カード調整の詳細は公式告知を参照。"
-  },
-  {
-    "id": "1.5.0",
-    "label": "Ver.1.5.0",
-    "date": "2026-11-13",
-    "text": "ゴリラ追加。ニワトリのダメージ100→80、ゾウ200→250、ブドウのコスト3→4・ダメージ200→300・粒4→5。場外に押し出された動物の後退挙動を変更、不具合修正。"
-  },
-  {
-    "id": "1.4.1",
-    "label": "Ver.1.4.1",
-    "date": "2026-10-09",
-    "text": "通信同期とリプレイの不具合を修正。"
-  },
-  {
-    "id": "1.4.0",
-    "label": "Ver.1.4.0",
-    "date": "2026-10-07",
-    "text": "フクロウ追加。ブドウのダメージ300→200、イノシシの加速度6→8。"
-  },
-  {
-    "id": "1.3.1",
-    "label": "Ver.1.3.1",
-    "date": "2026-09-13",
-    "text": "ブドウの粒の数5→4。"
-  }
-];
-    D.versions = [...recent, ...D.versions.filter(v => !recent.some(r => r.id === v.id)).map(v => ({...v, label: v.label.replace('（現行）','')}))];
 
     document.getElementById('updatesContent').innerHTML =
       D.versions.map((version) => `
