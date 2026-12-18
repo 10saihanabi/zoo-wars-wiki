@@ -159,6 +159,68 @@
   window.__wikiMenuLoaded = true;
 })();
 
+
+// Desktop footer navigation: reuse the sidebar menu so both stay in sync.
+(() => {
+  const mount = () => {
+    const footer = document.querySelector('footer.footer');
+    const source = document.querySelector('.sidebar nav.sidebox');
+    if (!footer || !source || footer.querySelector('.wiki-footer-menu')) return;
+    const groups = [
+      {title:'はじめに',sections:['メニュー','はじめに'],links:[]},
+      {title:'カード・攻略',sections:['カード','攻略'],links:[]},
+      {title:'コミュニティ・応援',sections:['コミュニティ','応援'],links:[]},
+      {title:'その他',sections:['その他'],links:[]}
+    ];
+    let section = 'メニュー';
+    for (const child of source.children) {
+      if (/^H[23]$/.test(child.tagName)) {
+        section = child.textContent.trim().replace(/^★\s*/, '');
+      } else if (child.tagName === 'UL') {
+        const group = groups.find(g => g.sections.includes(section)) || groups[groups.length - 1];
+        group.links.push(...child.querySelectorAll('a[href]'));
+      }
+    }
+    const nav = document.createElement('nav');
+    nav.className = 'wiki-footer-menu';
+    nav.setAttribute('aria-label','フッターメニュー');
+    const pagePath = path => path.replace(/\/$/, '/index.html');
+    for (const group of groups) {
+      if (!group.links.length) continue;
+      const col = document.createElement('div');
+      const heading = document.createElement('h2');
+      heading.textContent = group.title;
+      const list = document.createElement('ul');
+      for (const original of group.links) {
+        const item = document.createElement('li');
+        const link = original.cloneNode(true);
+        if (link.origin === location.origin && pagePath(link.pathname) === pagePath(location.pathname)) {
+          link.setAttribute('aria-current','page');
+        }
+        item.append(link);
+        list.append(item);
+      }
+      col.append(heading,list);
+      nav.append(col);
+    }
+    if (!nav.children.length) return;
+    const style = document.createElement('style');
+    style.textContent = `
+      .wiki-footer-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px;padding:0 0 18px;margin:0 0 14px;border-bottom:1px solid var(--border,#c9c9c9);font-size:13px;line-height:1.6}
+      .wiki-footer-menu h2{font-size:13px;line-height:1.5;color:var(--text,#222);margin:0 0 7px;font-weight:700}
+      .wiki-footer-menu ul{list-style:none;margin:0;padding:0}
+      .wiki-footer-menu li{margin:0 0 5px;overflow-wrap:anywhere}
+      .wiki-footer-menu a[aria-current="page"]{font-weight:700}
+      @media(min-width:761px) and (max-width:950px){.wiki-footer-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      @media(max-width:760px){.wiki-footer-menu{display:none}}
+    `;
+    document.head.append(style);
+    footer.prepend(nav);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, {once:true});
+  else mount();
+})();
+
 // External links: make the destination and new-tab behavior clear before navigation.
 (() => {
   if (window.__wikiExternalLinksLoaded) return;
