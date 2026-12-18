@@ -71,8 +71,6 @@
 .tour-form .tour-check input{appearance:auto;display:inline-block;width:18px;height:18px;min-height:18px;flex:0 0 18px;margin:0;accent-color:#385e44}
 .tour-deck-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
 .tour-deck-fields label{font-size:13px}
-.tour-admin-password{display:block;font-size:14px;font-weight:600;margin:9px 0 13px}
-.tour-admin-password input{display:block;max-width:100%;width:320px;border:1px solid #b5c0b5;border-radius:5px;padding:8px;margin-top:5px;font:inherit}
 #tourMeta{margin:10px 0}#tourMeta .tour-fields{margin-bottom:10px}
 .tour-archives{margin-top:32px}
 .tour-archive{margin:10px 0;padding:12px 14px;border:1px solid #d4ddd3;background:#fafbf9;border-radius:7px}
@@ -83,3 +81,10 @@
 .tour-deck-record{font-size:14px;padding:7px 0;border-bottom:1px solid #e3e9df;overflow-wrap:anywhere}
 .tour-empty-bracket{padding:18px;color:#637063;min-width:0;margin:0}
 @media(max-width:700px){.tour-entry-grid{grid-template-columns:1fr;gap:10px}.tour-deck-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.tour-archive-meta{display:block;margin:4px 0 0}}
+
+#tourAdminControls{margin-top:14px}
+#tourAdminControls h3{font-size:15px}
+#tourMeta h3{margin-top:0}
+.tour-admin-row select{max-width:100%;min-height:35px;border:1px solid #b5c0b5;background:white;border-radius:5px;padding:5px 7px;color:inherit}
+.tour-admin-action-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+@media(max-width:600px){.tour-admin-row>div:first-child{flex-basis:100%}.tour-admin-action-group{width:100%}.tour-admin-action-group .tour-btn{flex:1 1 auto}}

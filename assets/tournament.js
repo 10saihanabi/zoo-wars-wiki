@@ -41,7 +41,7 @@ const status=message=>{$('tourFeedback').textContent=message;};
 function option(select,value,label){const o=node('option',label);o.value=value;select.append(o);}
 const phaseLabels={preparing:'開催準備中',open:'参加受付中',closed:'参加受付終了',running:'対戦進行中',finished:'大会終了'};
 const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('');
-let state=empty,connected=false,hasCurrent=true,past=[],pendingRead=false,entryEvent='',archiveSignature='',hasRendered=false;
+let state=empty,connected=false,hasCurrent=true,past=[],pendingRead=false,entryEvent='',archiveSignature='',hasRendered=false,webAdmin=false,receiptApi=false,busy=false,metaSignature='',writeEpoch=0;
 function key(){return 'zoo-tournament-participant-v2-'+state.id;}
 function identity(){try{return JSON.parse(localStorage.getItem(key())||'null');}catch{return null;}}
 function saveIdentity(user){localStorage.setItem(key(),JSON.stringify(user));}
@@ -49,44 +49,63 @@ function registered(){const u=identity();return u&&state.players.some(p=>p.id===
 function name(id,source=state){return source.players.find(p=>p.id===id)?.name||'未定';}
 function roundName(index,total){if(index===total-1)return '決勝';if(index===total-2)return '準決勝';return (index+1)+'回戦';}
 function matchName(m,total,source=state){return roundName(m.r,total)+'・第'+(m.n+1)+'試合：'+name(m.a.id,source)+' / '+name(m.b.id,source);}
-function jsonp(archive=''){
+function jsonp(archive='',receipt=''){
   return new Promise((resolve,reject)=>{
     if(!endpoint){reject(Error('API未設定'));return;}
     const callback='zooTourReceive_'+hex(12),script=document.createElement('script'),url=new URL(endpoint);
     let settled=false,timer;
     const done=(error,data)=>{if(settled)return;settled=true;clearTimeout(timer);delete window[callback];script.remove();error?reject(error):resolve(data);};
     url.searchParams.set('action','tourRead');url.searchParams.set('callback',callback);url.searchParams.set('ts',Date.now());
-    if(archive)url.searchParams.set('archive',archive);
+    if(archive)url.searchParams.set('archive',archive);if(receipt)url.searchParams.set('receipt',receipt);
     window[callback]=data=>data?.api===1&&Array.isArray(data.past)?done(null,data):done(Error('大会API未設定'));
     script.src=url.toString();script.onerror=()=>done(Error('通信エラー'));script.onload=()=>{if(!settled)done(Error('大会API未設定'));};
     timer=setTimeout(()=>done(Error('通信タイムアウト')),12000);document.head.append(script);
   });
 }
+function applyData(d,force=false){
+  const old=state.id+':'+state.rev+':'+connected+':'+webAdmin;
+  state=d.current||{...empty,title:'次回大会は準備中'};hasCurrent=Boolean(d.current);connected=true;past=d.past;
+  webAdmin=d.webAdmin===true;receiptApi=d.receiptApi===1;
+  if(force||!hasRendered||old!==state.id+':'+state.rev+':'+connected+':'+webAdmin)render();
+  renderPast();$('tourConnection').hidden=true;
+}
 async function refresh(force=false){
-  if(pendingRead)return;pendingRead=true;
-  try{
-    const d=await jsonp(),old=state.id+':'+state.rev+':'+connected,next=d.current||{...empty,title:'次回大会は準備中'};
-    hasCurrent=Boolean(d.current);state=next;connected=true;past=d.past;
-    if(force||!hasRendered||old!==state.id+':'+state.rev+':'+connected)render();
-    renderPast();
-    $('tourConnection').hidden=true;
-  }catch(e){
-    connected=false;
-    $('tourConnection').hidden=false;
+  if(pendingRead||busy)return;pendingRead=true;const epoch=writeEpoch;
+  try{const d=await jsonp();if(!busy&&epoch===writeEpoch)applyData(d,force);}
+  catch(e){
+    if(busy||epoch!==writeEpoch)return;
+    connected=false;$('tourConnection').hidden=false;
     $('tourConnection').textContent='大会情報を取得できませんでした。受付状況はDiscordでもご確認ください。';
-    if(!hasRendered||force){render();renderPast();}else disableWrites();
+    if(!hasRendered||force){render();renderPast();}else{disableWrites();renderAdmin();}
   }finally{pendingRead=false;}
 }
 function disableWrites(){
-  for(const id of ['tourEntry','tourReport','tourDeckForm'])$(id).querySelectorAll('input,button,select').forEach(e=>e.disabled=true);
+  for(const id of ['tourEntry','tourReport','tourDeckForm','tourAdminControls'])$(id).querySelectorAll('input,button,select').forEach(e=>e.disabled=true);
   $('tourWithdraw').disabled=true;
 }
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function post(payload){
-  if(!connected){status('大会情報に接続されていません。表示を更新してください。');return false;}
-  const f=node('form');f.method='POST';f.action=endpoint;f.target='_blank';f.hidden=true;
-  const input=node('input');input.type='hidden';input.name='payload';input.value=JSON.stringify(payload);
-  f.append(input);document.body.append(f);f.submit();f.remove();
-  status('別タブの受付結果をご確認ください。大会ページに戻ると表示を更新します。');return true;
+  if(!connected||busy){status('大会情報の更新中です。少しお待ちください。');return false;}
+  if(!receiptApi){status('大会の受付機能は準備中です。');return false;}
+  const receipt=hex(16);
+  busy=true;writeEpoch++;disableWrites();status('処理中です。少しお待ちください。');
+  // The endpoint may redirect across origins; the random receipt is checked through
+  // the read API rather than attempting to read the opaque POST response.
+  fetch(endpoint,{method:'POST',mode:'no-cors',credentials:'omit',body:new URLSearchParams({payload:JSON.stringify({...payload,receipt})})}).catch(()=>{});
+  (async()=>{
+    let latest=null,result=null;
+    try{
+      for(let i=0;i<8;i++){
+        await pause(i===0?1000:2000);
+        try{latest=await jsonp('',receipt);if(latest.receipt){result=latest.receipt;break;}}catch(e){}
+      }
+    }finally{
+      busy=false;
+      if(latest)applyData(latest,true);else{connected=false;render();refresh(true);}
+      status(result?result.message:'処理結果を確認できませんでした。表示を更新してからご確認ください。');
+    }
+  })();
+  return true;
 }
 function participant(action,extra={}){
   const u=registered();if(!u){status('参加登録を行った端末から操作してください。');return false;}
@@ -206,8 +225,71 @@ function render(){
   $('tourPhase').textContent=phaseLabels[state.phase]||'開催準備中';
   $('tourBracketNote').textContent=state.slots.length?'運営者が対戦結果を確認すると、次のラウンドに反映されます。':'組み合わせを確定すると表示されます。';
   renderEntry();renderBracket($('tourBracket'),state);renderDecks($('tourDeckList'),state);renderReport();renderDeckForm();
-  if(!connected)disableWrites();
+  renderAdmin();if(!connected||busy)disableWrites();
 }
+function admin(action,extra,question){
+  if(!connected||!webAdmin||busy)return false;
+  if(!confirm(question))return false;
+  return post({action,eventId:state.id,rev:state.rev,confirmed:true,...extra});
+}
+function renderAdmin(){
+  const hint=$('tourAdminHint'),controls=$('tourAdminControls'),meta=$('tourMeta');
+  const enabled=connected&&webAdmin&&receiptApi&&!busy;
+  controls.hidden=!enabled;
+  hint.textContent=enabled?'操作内容を確認してから、大会に反映できます。':busy?'処理中です。':connected?'現在、運営メニューは準備中です。':'大会情報に接続後、運営メニューを利用できます。';
+  if(!enabled)return;
+  const phase=$('tourAdminPhase'),players=$('tourAdminPlayers'),matches=$('tourAdminMatches');
+  clear(phase);clear($('tourAdminRoster'));clear($('tourAdminMatchList'));
+  meta.hidden=!hasCurrent||state.phase==='running';
+  const sig=JSON.stringify([state.id,state.title,state.date,state.prize,state.rules]);
+  if(sig!==metaSignature){metaSignature=sig;for(const k of ['title','date','prize','rules'])meta.elements[k].value=state[k];}
+  for(const e of meta.querySelectorAll('input,button'))e.disabled=meta.hidden;
+  function phaseButton(label,action,question,disabled=false){
+    const b=btn(label,()=>admin(action,{},question),'tour-primary');b.disabled=disabled;phase.append(b);
+  }
+  if(!hasCurrent){phaseButton('次の大会を作成','tourAdminCreate','次の大会を作成しますか？');}
+  else if(['preparing','closed'].includes(state.phase)){
+    phaseButton('参加受付を開始','tourAdminOpen','参加受付を開始しますか？');
+    if(state.phase==='closed')phaseButton('組み合わせを確定','tourAdminDraw','ランダムに組み合わせを確定しますか？確定後は参加者を取り消せません。',state.players.length<2);
+  }else if(state.phase==='open')phaseButton('参加受付を終了','tourAdminClose','参加受付を終了しますか？');
+  else if(state.phase==='running'){
+    const final=rounds(state).at(-1)?.[0];
+    phaseButton('大会を終了','tourAdminFinish','大会を終了しますか？終了後は結果を変更できません。希望者の名前・デッキの表示設定を反映し、過去大会へ移動します。',!final?.approved);
+    if(!final?.approved)phase.append(node('span','決勝結果の確定後に大会を終了できます。','small'));
+  }
+  players.hidden=!hasCurrent||state.phase==='running';
+  if(!players.hidden){
+    const root=$('tourAdminRoster');
+    if(!state.players.length)root.append(node('p','参加者はまだいません。','small'));
+    for(const p of state.players){
+      const row=node('div',undefined,'tour-admin-row'),label=node('div');label.append(node('strong',p.name));
+      row.append(label,btn('参加取消',()=>admin('tourAdminRemove',{playerId:p.id},p.name+'さんの参加登録を取り消しますか？')));root.append(row);
+    }
+  }
+  matches.hidden=!hasCurrent||state.phase!=='running';
+  if(!matches.hidden){
+    const rr=rounds(state),root=$('tourAdminMatchList');
+    const playable=rr.flat().filter(m=>m.playable);
+    if(!playable.length)root.append(node('p','表示できる対戦はまだありません。','small'));
+    for(const m of playable){
+      const row=node('div',undefined,'tour-admin-row'),label=node('div'),actions=node('div',undefined,'tour-admin-action-group');
+      label.append(node('strong',matchName(m,rr.length)),node('small',m.approved?'確定：'+name(m.approved):m.reported?'確認待ち：'+name(m.reported):'報告待ち'));
+      if(m.approved)actions.append(btn('結果を訂正',()=>admin('tourAdminCorrect',{match:m.id},'この対戦と影響を受ける後続対戦の結果・登録デッキを取り消しますか？')));
+      else if(m.reported)actions.append(btn('承認',()=>admin('tourAdminApprove',{match:m.id},name(m.reported)+'さんの勝利を承認しますか？'),'tour-primary'),btn('差し戻す',()=>admin('tourAdminReject',{match:m.id},'この対戦結果を差し戻しますか？')));
+      else{
+        const s=node('select');s.setAttribute('aria-label',matchName(m,rr.length)+'の勝者');option(s,'','勝者を選択');
+        for(const id of [m.a.id,m.b.id])option(s,id,name(id));
+        const b=btn('代理報告',()=>{if(s.value)admin('tourAdminReport',{match:m.id,winner:s.value},name(s.value)+'さんの勝利を代理報告しますか？');});b.disabled=true;
+        s.addEventListener('change',()=>{b.disabled=!s.value;});actions.append(s,b);
+      }
+      row.append(label,actions);root.append(row);
+    }
+  }
+}
+$('tourMeta').addEventListener('submit',e=>{
+  e.preventDefault();const form=e.currentTarget,values={};for(const k of ['title','date','prize','rules'])values[k]=form.elements[k].value.trim();
+  if(Object.values(values).every(Boolean))admin('tourAdminMeta',values,'大会情報を更新しますか？');
+});
 $('tourEntry').addEventListener('submit',e=>{
   e.preventDefault();const form=e.currentTarget,hideDeck=form.elements.hideDeck.checked,anonymous=form.elements.anonymous.checked,old=identity(),active=registered();
   if(active){try{saveIdentity({...active,hideDeck,anonymous});}catch{};participant('tourPreferences',{hideDeck,anonymous});return;}
