@@ -315,7 +315,8 @@
       .wiki-walk-castle::after{content:"";position:absolute;bottom:0;left:10px;width:10px;height:16px;background:#3d4b48;border-radius:6px 6px 0 0}
       .wiki-walk-castle.right::after{background:#394552}
       .wiki-walk-castle:disabled{cursor:default}
-      .wiki-walk-bear{position:absolute;left:4px;bottom:8px;width:28px;height:25px;object-fit:contain;z-index:1;pointer-events:none}
+      @keyframes wiki-bear-walk{from{transform:translateX(0)}to{transform:translateX(var(--walk-distance))}}
+      .wiki-walk-bear{animation:wiki-bear-walk 3.6s linear forwards;position:absolute;left:4px;bottom:8px;width:28px;height:25px;object-fit:contain;z-index:1;pointer-events:none}
       .wiki-walk-controls{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
       .wiki-walk-launch{border:1px solid #a8b6a9;background:white;border-radius:5px;display:block;padding:1px;width:30px;height:30px;box-sizing:border-box;cursor:pointer}
       .wiki-walk-launch img{display:block;width:100%;height:100%;object-fit:contain;border-radius:3px}
@@ -371,7 +372,7 @@
       cost = Math.min(maxCost, cost + ticks);
       render();
     };
-    const send = (event) => {
+    const send = () => {
       recover();
       if (cost < price) return;
       cost -= price;
@@ -382,26 +383,8 @@
       bear.alt = '';
       track.append(bear);
       const distance = Math.max(0, track.clientWidth - castle.offsetWidth - 2);
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-      // Keep the bear visible without continuous motion when motion is reduced.
-      if (reduced || typeof bear.animate !== 'function') {
-        bear.style.transform = 'translateX(' + distance / 2 + 'px)';
-        window.setTimeout(() => {
-          bear.style.transform = 'translateX(' + Math.max(0, distance - bear.offsetWidth) + 'px)';
-        }, 1400);
-        window.setTimeout(() => bear.remove(), 2800);
-      } else {
-        const animation = bear.animate([
-          {transform:'translateX(0px)'},
-          {transform:'translateX(' + distance + 'px)'}
-        ], {duration:3600,easing:'linear',fill:'forwards'});
-        animation.finished.then(() => bear.remove(), () => bear.remove());
-      }
-      // Separate names keep both controls visible in GA4 without custom dimensions.
-      if (window.__wikiAnalyticsLoaded && navigator.doNotTrack !== '1') {
-        const name = event.currentTarget === launch ? 'shirokuma_walk_icon' : 'shirokuma_walk_castle';
-        window.gtag?.('event', name, {page_location: location.origin + location.pathname});
-      }
+      bear.style.setProperty('--walk-distance', distance + 'px');
+      bear.addEventListener('animationend', () => bear.remove(), {once:true});
     };
     launch.addEventListener('click', send);
     castle.addEventListener('click', send);
