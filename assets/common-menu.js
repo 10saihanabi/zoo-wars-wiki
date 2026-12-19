@@ -382,12 +382,21 @@
       bear.alt = '';
       track.append(bear);
       const distance = Math.max(0, track.clientWidth - castle.offsetWidth - 2);
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const animation = bear.animate([
-        {transform:'translateX(0px)'},
-        {transform:'translateX(' + distance + 'px)'}
-      ], {duration:reduced ? 1 : 3600,easing:'linear',fill:'forwards'});
-      animation.finished.then(() => bear.remove(), () => bear.remove());
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      // Keep the bear visible without continuous motion when motion is reduced.
+      if (reduced || typeof bear.animate !== 'function') {
+        bear.style.transform = 'translateX(' + distance / 2 + 'px)';
+        window.setTimeout(() => {
+          bear.style.transform = 'translateX(' + Math.max(0, distance - bear.offsetWidth) + 'px)';
+        }, 1400);
+        window.setTimeout(() => bear.remove(), 2800);
+      } else {
+        const animation = bear.animate([
+          {transform:'translateX(0px)'},
+          {transform:'translateX(' + distance + 'px)'}
+        ], {duration:3600,easing:'linear',fill:'forwards'});
+        animation.finished.then(() => bear.remove(), () => bear.remove());
+      }
       // Separate names keep both controls visible in GA4 without custom dimensions.
       if (window.__wikiAnalyticsLoaded && navigator.doNotTrack !== '1') {
         const name = event.currentTarget === launch ? 'shirokuma_walk_icon' : 'shirokuma_walk_castle';
