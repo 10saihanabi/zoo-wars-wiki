@@ -371,7 +371,7 @@
       cost = Math.min(maxCost, cost + ticks);
       render();
     };
-    const send = () => {
+    const send = (event) => {
       recover();
       if (cost < price) return;
       cost -= price;
@@ -388,6 +388,11 @@
         {transform:'translateX(' + distance + 'px)'}
       ], {duration:reduced ? 1 : 3600,easing:'linear',fill:'forwards'});
       animation.finished.then(() => bear.remove(), () => bear.remove());
+      // Separate names keep both controls visible in GA4 without custom dimensions.
+      if (window.__wikiAnalyticsLoaded && navigator.doNotTrack !== '1') {
+        const name = event.currentTarget === launch ? 'shirokuma_walk_icon' : 'shirokuma_walk_castle';
+        window.gtag?.('event', name, {page_location: location.origin + location.pathname});
+      }
     };
     launch.addEventListener('click', send);
     castle.addEventListener('click', send);
