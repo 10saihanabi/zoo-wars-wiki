@@ -10,13 +10,15 @@
     .tier-row {display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px;margin:.25rem 0;border:1px solid var(--border);border-radius:6px;overflow:hidden;cursor:pointer}
     .tier-rank {display:grid;place-items:center;margin:0;border:0;min-height:36px;font:inherit;font-size:17px;font-weight:bold;color:#25251f;background:var(--rank-color);cursor:pointer}
     .tier-entries {display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:2px 4px 2px 0}
-    .tier-entry {display:grid;flex:none;justify-items:center;align-content:center;gap:4px;width:80px;max-width:100%;aspect-ratio:1/1;border:1px solid var(--border);border-radius:5px;padding:2px;box-sizing:border-box}
-    .tier-summary {display:flex;align-items:center;justify-content:center;gap:3px;min-height:24px}
-    button.tier-summary {padding:0;border:0;border-radius:3px;background:transparent;color:inherit;font:inherit;cursor:inherit}
+    .tier-entry {flex:none;max-width:100%;border:1px solid var(--border);border-radius:5px;box-sizing:border-box}
+    .tier-entry[open] {border-color:#719470}
+    .tier-summary {display:flex;align-items:center;justify-content:center;gap:3px;min-height:30px;padding:2px 5px;box-sizing:border-box;list-style:none;cursor:pointer}
+    .tier-summary::-webkit-details-marker {display:none}
+    .tier-summary::marker {content:""}
     .tier-cost {font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
     .tier-icons {display:flex;align-items:center}
     .tier-icons img {width:24px;height:24px;object-fit:contain}
-    .tier-entry .tier-votes {flex-wrap:nowrap;justify-content:center;gap:1px}
+    .tier-entry .tier-votes {flex-wrap:nowrap;justify-content:center;gap:2px;padding:0 3px 3px}
     .tier-card img {width:38px;height:38px;object-fit:contain}
     .tier-votes,.tier-controls {display:flex;flex-wrap:wrap;align-items:center;gap:6px}
     .tier-controls {margin:12px 0}
@@ -48,7 +50,7 @@
     <aside class="sidebar"></aside>
     <main class="content">
       <h1>組み合わせTier表</h1>
-      <p>合計コストに対する強さを評価します。隔日集計で、↑か↓が単独最多ならTierが1段階動きます。</p>
+      <p>合計コストに対する強さを評価します。コンボをタップして投票できます。隔日集計で、↑か↓が単独最多ならTierが1段階動きます。</p>
       <details class="tier-guide">
         <summary>S〜Dの評価の目安</summary>
         <dl>
@@ -81,6 +83,6 @@
   <script src="data/wiki-data.js?v=20261218-weekly"></script>
   <script src="assets/card-sprite.js"></script>
   <script src="data/deck-config.js"></script>
-  <script src="assets/combo-tier.js?v=20261221-tier-click-edit"></script>
+  <script src="assets/combo-tier.js?v=20261221-tier-disclosure"></script>
 </body>
 </html>

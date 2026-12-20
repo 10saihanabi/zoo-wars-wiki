@@ -105,23 +105,25 @@
     }
   }
   function render() {
+    const openId = board.querySelector('.tier-entry[open]')?.id;
     board.replaceChildren(...ranks.map((rank, index) => {
       const row = el('section', '', 'tier-row');
       row.style.setProperty('--rank-color', colors[index]);
       row.dataset.rank = rank;
       row.onclick = event => {
-        if (!event.target.closest('button, a')) chooseRank(rank);
+        if (!event.target.closest('.tier-entry, button, a')) chooseRank(rank);
       };
       const rankButton = button(rank, () => chooseRank(rank), busy);
       rankButton.className = 'tier-rank';
       rankButton.setAttribute('aria-label', rank + 'に配置');
       const group = el('div', '', 'tier-entries');
       for (const entry of entries.filter(item => item.rank === rank)) {
-        const item = el('article', '', 'tier-entry');
+        const item = el('details', '', 'tier-entry');
         item.id = 'combo-' + key(entry);
+        item.setAttribute('name', 'tier-combos');
+        item.open = item.id === openId;
         const total = cost(entry);
-        item.setAttribute('aria-label', name(entry) + '、合計コスト ' + total);
-        const icons = el('div', '', 'tier-icons');
+        const icons = el('span', '', 'tier-icons');
         entry.cards.forEach((id, index) => {
           const wrapped = el('span', '', 'tier-icon');
           const image = icon(id);
@@ -134,7 +136,7 @@
         const amount = el('span', String(total), 'tier-cost');
         amount.title = '合計コスト ' + total;
         const votes = el('div', '', 'tier-votes');
-        for (const [vote, symbol, label] of [['up', '↑', '上へ'], ['stay', '＝', '妥当'], ['down', '↓', '下へ']]) {
+        for (const [vote, symbol, label] of [['up', '↑', '上へ'], ['down', '↓', '下へ']]) {
           if ((rank === 'S' && vote === 'up') || (rank === 'D' && vote === 'down')) continue;
           const control = button(symbol, () => voteFor(entry, vote), !ready || busy);
           const description = label + '（' + entry.votes[vote] + '票）';
@@ -142,19 +144,15 @@
           control.title = description;
           votes.append(control);
         }
-        const editable = canEdit(entry);
-        const summary = editable ? button('', () => startEdit(entry), !ready || busy) : el('div');
-        summary.className = 'tier-summary';
+        if (canEdit(entry)) {
+          const edit = button('✎', () => startEdit(entry), !ready || busy);
+          edit.setAttribute('aria-label', name(entry) + 'を編集');
+          votes.append(edit);
+        }
+        const summary = el('summary', '', 'tier-summary');
+        summary.setAttribute('aria-label', name(entry) + '、合計コスト ' + total);
         summary.append(icons, amount);
         item.append(summary, votes);
-        if (editable) {
-          summary.setAttribute('aria-label', name(entry) + 'を編集');
-          item.onclick = event => {
-            if (event.target.closest('button, a')) return;
-            event.stopPropagation();
-            startEdit(entry);
-          };
-        }
         group.append(item);
       }
       if (!group.children.length) group.append(el('span', '登録なし', 'small'));
