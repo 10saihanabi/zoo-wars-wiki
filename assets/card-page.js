@@ -1,7 +1,7 @@
 (() => {
   if (!window.__wikiMenuLoaded) {
     const menuScript = document.createElement('script');
-    menuScript.src = 'assets/common-menu.js?v=20261220-menu-all';
+    menuScript.src = 'assets/common-menu.js?v=20261221-tier-new';
     document.head.appendChild(menuScript);
   }
 

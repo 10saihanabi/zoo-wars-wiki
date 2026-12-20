@@ -55,7 +55,7 @@
       <h3>カード・攻略</h3>
       <ul>
         <li><a href="cards.html">カード一覧</a></li>
-        <li><a href="tier.html">組み合わせTier表</a></li>
+        <li><a href="tier.html">組み合わせTier表 <small style="display:inline-block;padding:0 4px;border-radius:4px;background:#fae3aa;color:#524012;font-weight:700">NEW</small></a></li>
         <li><a href="ringo-zan.html">リンゴ算とは？</a></li>
         <li><a href="trivia.html">豆知識</a></li>
       </ul>

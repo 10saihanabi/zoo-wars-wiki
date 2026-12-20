@@ -13,13 +13,23 @@
     .tier-entry p {margin:0;line-height:1.3;overflow-wrap:anywhere}
     .tier-icons {display:flex;align-items:center}
     .tier-icons img {width:29px;height:29px;object-fit:contain}
-    .tier-icons img + img {margin-left:-8px}
     .tier-entry .tier-votes {grid-column:1/-1;gap:4px}
     .tier-card img {width:38px;height:38px;object-fit:contain}
     .tier-votes,.tier-controls {display:flex;flex-wrap:wrap;align-items:center;gap:6px}
     .tier-controls {margin:12px 0}
-    .tier-cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px}
+    .tier-picks,.tier-pick {display:inline-flex;align-items:center;gap:5px}
+    .tier-pick img {width:34px;height:34px;object-fit:contain}
+    .tier-pick input {width:3.5em;min-height:35px;font:inherit}
+    .tier-icons .tier-icon {position:relative;display:inline-flex}
+    .tier-icons .tier-icon + .tier-icon {margin-left:-8px}
+    .tier-icon small {position:absolute;bottom:0;right:0;background:#fff;color:#222;border-radius:3px;padding:0 2px;font-size:10px}
+    .tier-guide {margin:8px 0}
+    .tier-guide summary {cursor:pointer}
+    .tier-guide dl {display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0}
+    .tier-guide dd {margin:0}
+    .tier-cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:7px}
     .tier-card {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px;overflow-wrap:anywhere}
+    .tier-card > span {font-size:12px;white-space:nowrap}
     .tier-card[data-selected="true"] {border-color:#487b52;background:#e2f1cc}
     .tier-cards button,.tier-controls button,.tier-controls select,.tier-votes button {min-height:38px;color:#263a28;border:1px solid #98ad93;border-radius:6px;background-color:#fff;font:inherit;cursor:pointer}
     .tier-controls button:disabled,.tier-votes button:disabled {opacity:.55;cursor:default}
@@ -33,14 +43,26 @@
     <main class="content">
       <h1>組み合わせTier表</h1>
       <p>カード2枚の合計コストに対して、どれだけ有利を取れるかを評価します。隔日で投票を集計し、「上へ」か「下へ」が単独最多なら1段階移動します。</p>
+      <details class="tier-guide">
+        <summary>S〜Dの評価の目安</summary>
+        <dl>
+          <dt>S</dt><dd>合計コストに対して非常に強く、多くの場面で大きな有利を取れる。</dd>
+          <dt>A</dt><dd>コスト効率が良く、実戦で安定して有利を取れる。</dd>
+          <dt>B</dt><dd>コストに見合う強さがあり、使う場面を選べば有利を取れる。</dd>
+          <dt>C</dt><dd>刺さる場面はあるが、同じコストで他の組み合わせを選ぶことが多い。</dd>
+          <dt>D</dt><dd>コストに見合う有利を取りにくい。</dd>
+        </dl>
+      </details>
       <p id="tier-mode" class="small" role="status">共有データを確認中…</p>
       <div id="tier-board"></div>
-      <h2>組み合わせを追加</h2>
-      <p>使う順番に2枚選んでください。順番が逆なら別の組み合わせとして登録できます。同じカードも2回選べます。</p>
-      <div class="tier-controls">
-        <span id="tier-picks" aria-live="polite"></span>
+      <h2 id="tier-form-title">組み合わせを追加</h2>
+      <p>使う順に異なるカードを2種類選び、それぞれの枚数を指定してください。</p>
+      <div class="tier-controls" id="tier-control">
+        <span id="tier-picks" class="tier-picks"></span>
+        <span id="tier-pick-cost" class="small" aria-live="polite"></span>
         <button id="tier-clear" type="button">選び直す</button>
-        <label>配置先 <select id="tier-rank"><option>S</option><option>A</option><option selected>B</option><option>C</option><option>D</option></select></label>
+        <button id="tier-cancel" type="button" hidden>編集をやめる</button>
+        <label id="tier-placement">配置先 <select id="tier-rank"><option>S</option><option>A</option><option selected>B</option><option>C</option><option>D</option></select></label>
         <button id="tier-add" type="button" disabled>Tier表に配置</button>
       </div>
       <p id="tier-status" class="small" role="status"></p>
@@ -48,10 +70,10 @@
     </main>
   </div>
   <footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
-  <script src="assets/common-menu.js?v=20261221-combo-tier"></script>
+  <script src="assets/common-menu.js?v=20261221-tier-new"></script>
   <script src="data/wiki-data.js?v=20261218-weekly"></script>
   <script src="assets/card-sprite.js"></script>
   <script src="data/deck-config.js"></script>
-  <script src="assets/combo-tier.js?v=20261221-compact"></script>
+  <script src="assets/combo-tier.js?v=20261221-quantities"></script>
 </body>
 </html>

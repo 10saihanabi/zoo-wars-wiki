@@ -10,11 +10,18 @@
   const selection = [];
   const storageKey = 'zoo-combo-tier-preview-v1';
   const emptyVotes = () => ({up: 0, stay: 0, down: 0});
-  const key = pair => pair.join('+');
-  const name = pair => pair[0] === pair[1]
-    ? cards.get(pair[0]).name + '×2'
-    : pair.map(id => cards.get(id).name).join(' → ');
-  const cost = pair => pair.reduce((sum, id) => sum + cards.get(id).cost, 0);
+  const countsOf = entry => entry.counts || [1, 1];
+  const key = entry => entry.cards.map((id, index) => {
+    const count = countsOf(entry)[index];
+    return count === 1 ? id : id + '*' + count;
+  }).join('+');
+  const name = entry => entry.cards.map((id, index) => {
+    const count = countsOf(entry)[index];
+    return cards.get(id).name + (count > 1 ? '×' + count : '');
+  }).join(' → ');
+  const cost = entry => entry.cards.reduce((sum, id, index) => sum + cards.get(id).cost * countsOf(entry)[index], 0);
+  let quantities = [1, 1];
+  let editing = null;
   let shared = false;
   let ready = false;
   let busy = false;
@@ -42,13 +49,34 @@
     node.onclick = click;
     return node;
   }
+  function updateCost() {
+    const valid = quantities.every(n => Number.isInteger(n) && n >= 1 && n <= 99);
+    $('tier-pick-cost').textContent = selection.length && valid ? cost({cards: selection, counts: quantities}) + 'コスト' : '';
+    add.disabled = !ready || busy || selection.length !== 2 || !valid;
+  }
   function updateSelection() {
-    $('tier-picks').textContent = selection.length === 2
-      ? name(selection) + '（合計コスト ' + cost(selection) + '）'
-      : selection.length === 1 ? cards.get(selection[0]).name + ' ＋ あと1枚' : 'カード未選択';
-    add.disabled = !ready || busy || selection.length !== 2;
+    $('tier-picks').replaceChildren(...selection.map((id, index) => {
+      const pick = el('label', '', 'tier-pick');
+      const image = icon(id);
+      image.alt = cards.get(id).name;
+      const count = el('input');
+      count.type = 'number';
+      count.min = '1';
+      count.max = '99';
+      count.step = '1';
+      count.value = quantities[index];
+      count.setAttribute('aria-label', cards.get(id).name + 'の枚数');
+      count.oninput = () => {
+        quantities[index] = count.valueAsNumber;
+        updateCost();
+      };
+      pick.append(image, count);
+      return pick;
+    }));
+    updateCost();
     for (const card of $('tier-cards').children) {
       const selected = selection.includes(card.dataset.card);
+      card.disabled = selected || busy;
       card.dataset.selected = selected;
       card.setAttribute('aria-pressed', String(selected));
     }
@@ -60,16 +88,25 @@
       const group = el('div', '', 'tier-entries');
       for (const entry of entries.filter(item => item.rank === rank)) {
         const item = el('article', '', 'tier-entry');
-        item.id = 'combo-' + key(entry.cards);
+        item.id = 'combo-' + key(entry);
+        item.setAttribute('aria-label', name(entry));
         const icons = el('div', '', 'tier-icons');
-        icons.append(icon(entry.cards[0]), icon(entry.cards[1]));
-        const description = el('div');
-        description.append(el('p', name(entry.cards)), el('p', '合計コスト ' + cost(entry.cards), 'small'));
+        entry.cards.forEach((id, index) => {
+          const wrapped = el('span', '', 'tier-icon');
+          const image = icon(id);
+          image.alt = cards.get(id).name;
+          wrapped.append(image);
+          const count = countsOf(entry)[index];
+          if (count > 1) wrapped.append(el('small', '×' + count));
+          icons.append(wrapped);
+        });
+        const description = el('p', cost(entry) + 'コスト', 'small');
         const votes = el('div', '', 'tier-votes');
         for (const [vote, label] of [['up', '↑ 上へ'], ['stay', '＝ 妥当'], ['down', '↓ 下へ']]) {
           if ((rank === 'S' && vote === 'up') || (rank === 'D' && vote === 'down')) continue;
           votes.append(button(label + ' ' + entry.votes[vote], () => voteFor(entry, vote), !ready || busy));
         }
+        votes.append(button('編集', () => startEdit(entry), !ready || busy));
         item.append(icons, description, votes);
         group.append(item);
       }
@@ -133,7 +170,7 @@
         return;
       }
     }
-    submit({action: 'tierVote', cards: entry.cards, vote, voter}, () => {
+    submit({action: 'tierVote', cards: entry.cards, counts: countsOf(entry), vote, voter}, () => {
       entry.votes = emptyVotes();
       entry.votes[vote] = 1;
     }, '投票を反映しました。');
@@ -141,7 +178,8 @@
 
   for (const [id, card] of cards) {
     const control = button('', () => {
-      if (selection.length === 2) selection.length = 0;
+      if (selection.includes(id)) return;
+      if (selection.length === 2) { selection.length = 0; quantities = [1, 1]; }
       selection.push(id);
       status.textContent = '';
       updateSelection();
@@ -151,22 +189,53 @@
     control.append(icon(id), el('span', card.name), el('small', 'コスト ' + card.cost));
     $('tier-cards').append(control);
   }
-  $('tier-clear').onclick = () => { selection.length = 0; status.textContent = ''; updateSelection(); };
+  function syncForm() {
+    $('tier-form-title').textContent = editing ? '組み合わせを編集' : '組み合わせを追加';
+    $('tier-placement').hidden = Boolean(editing);
+    $('tier-cancel').hidden = !editing;
+    add.textContent = editing ? '変更を保存' : 'Tier表に配置';
+    updateSelection();
+  }
+  function startEdit(entry) {
+    editing = entry;
+    selection.splice(0, selection.length, ...new Set(entry.cards));
+    quantities = entry.cards[0] === entry.cards[1] ? [2, 1] : [...countsOf(entry)];
+    status.textContent = 'カードと枚数を変更できます。Tierは投票で変わります。';
+    syncForm();
+    $('tier-form-title').scrollIntoView({block: 'start'});
+  }
+  $('tier-clear').onclick = () => {
+    selection.length = 0;
+    quantities = [1, 1];
+    status.textContent = '';
+    updateSelection();
+  };
+  $('tier-cancel').onclick = () => {
+    editing = null;
+    $('tier-clear').onclick();
+    syncForm();
+  };
   add.onclick = async () => {
-    if (selection.length !== 2) return;
-    const pair = [...selection];
-    const existing = entries.find(entry => key(entry.cards) === key(pair));
+    if (add.disabled) return;
+    const entry = {cards: [...selection], counts: [...quantities], rank: editing?.rank || $('tier-rank').value};
+    const existing = entries.find(item => key(item) === key(entry));
     if (existing) {
-      status.textContent = '登録済みです。表から評価できます。';
-      document.getElementById('combo-' + key(pair))?.scrollIntoView({block: 'nearest'});
+      status.textContent = existing === editing ? 'カードや枚数を変更してください。' : 'この組み合わせは登録済みです。';
+      if (!editing) document.getElementById('combo-' + key(entry))?.scrollIntoView({block: 'nearest'});
       return;
     }
-    const rank = $('tier-rank').value;
-    if (await submit({action: 'tierCreate', cards: pair, rank}, () => {
-      entries.push({cards: pair, rank, votes: emptyVotes()});
-    }, 'Tier表に配置しました。')) {
+    const original = editing;
+    const payload = original ? {action: 'tierEdit', ...entry, previousCards: original.cards, previousCounts: countsOf(original)}
+      : {action: 'tierCreate', ...entry};
+    if (await submit(payload, () => {
+      entry.votes = emptyVotes();
+      if (original) entries[entries.indexOf(original)] = entry;
+      else entries.push(entry);
+    }, original ? '変更を保存しました。' : 'Tier表に配置しました。')) {
+      editing = null;
       selection.length = 0;
-      updateSelection();
+      quantities = [1, 1];
+      syncForm();
     }
   };
   render();
@@ -180,12 +249,12 @@
       if (Array.isArray(saved)) {
         entries = saved;
         if (localStorage.getItem(storageKey + '-ordered') !== '1') {
-          entries = entries.filter(entry => key(entry.cards) !== 'usagi+usagi');
+          entries = entries.filter(entry => key(entry) !== 'usagi+usagi');
           savePreview();
         }
       }
     } catch {}
-    $('tier-mode').textContent = 'お試し版。配置と投票はこのブラウザに保存されます。共有・隔日集計は準備中です。';
+    $('tier-mode').textContent = 'お試し版。配置・編集・投票はこのブラウザに保存されます。共有・隔日集計は準備中です。';
   }).finally(() => {
     ready = true;
     render();

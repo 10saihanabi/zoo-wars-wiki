@@ -38,7 +38,7 @@ function doPost(e) {
   const raw=e&&e.parameter&&e.parameter.payload;
   if(!raw||raw.length>16000)throw new Error('投稿データが無効です。');
   p=JSON.parse(raw);const action=p.action||'create';
-  tierAction=action==='tierCreate'||action==='tierVote';
+  tierAction=action==='tierCreate'||action==='tierVote'||action==='tierEdit';
   tourAction=typeof action==='string'&&action.startsWith('tour');
   if(action==='wikiEdit'||action==='wikiCreate')wikiPageForError=wikiPage_(p.page);
   lock=LockService.getScriptLock();
@@ -419,11 +419,14 @@ function tierJson_(value) {
 function tierRound_(now) {
   return Math.max(0, Math.floor((now - TIER_START) / TIER_INTERVAL));
 }
-function tierKey_(cards) {
+function tierKey_(cards, counts = [1, 1]) {
   if (!Array.isArray(cards) || cards.length !== 2 || !cards.every(card => IDS.includes(card))) {
     throw new Error('カードを2枚選んでください。');
   }
-  return cards.join('+');
+  if (!Array.isArray(counts) || counts.length !== 2 || !counts.every(count => Number.isInteger(count) && count >= 1 && count <= 99)) {
+    throw new Error('枚数は1〜99の整数で入力してください。');
+  }
+  return cards.map((card, index) => counts[index] === 1 ? card : card + '*' + counts[index]).join('+');
 }
 function tierCounts_(votes) {
   const counts = {up: 0, stay: 0, down: 0};
@@ -440,13 +443,17 @@ function tierAdvance_(record, round) {
 }
 function tierRecords_(sheet, round) {
   const records = new Map([
-    ['gorilla+fukurou', {rank:'S', round, votes:{}}]
+    ['gorilla+fukurou', {cards:['gorilla','fukurou'], counts:[1,1], rank:'S', round, votes:{}}]
   ]);
   if (sheet && sheet.getLastRow() > 1) {
     const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues();
-    rows.forEach(([key, value], index) => {
+    for (const [originalKey] of rows) records.delete(originalKey);
+    rows.forEach(([originalKey, value], index) => {
       const record = tierAdvance_(JSON.parse(value), round);
-      records.set(key, {...record, row: index + 2});
+      const parts = originalKey.split('+').map(part => part.split('*'));
+      const cards = record.cards || parts.map(([card]) => card);
+      const counts = record.counts || parts.map(([, count]) => Number(count || 1));
+      records.set(tierKey_(cards, counts), {...record, cards, counts, row: index + 2});
     });
   }
   return records;
@@ -454,8 +461,8 @@ function tierRecords_(sheet, round) {
 function tierBoard_(records, round) {
   return {
     nextReview: new Date(TIER_START + (round + 1) * TIER_INTERVAL).toISOString(),
-    entries: Array.from(records, ([key, record]) => ({
-      cards: key.split('+'), rank: record.rank, votes: tierCounts_(record.votes)
+    entries: Array.from(records.values(), record => ({
+      cards: record.cards, counts: record.counts, rank: record.rank, votes: tierCounts_(record.votes)
     }))
   };
 }
@@ -465,17 +472,26 @@ function tierRead_() {
   return tierJson_(tierBoard_(tierRecords_(sheet, round), round));
 }
 function tierWrite_(payload) {
-  const key = tierKey_(payload.cards);
+  const cards = payload.cards;
+  const counts = payload.counts || [1, 1];
+  const key = tierKey_(cards, counts);
+  const isEdit = payload.action === 'tierEdit';
+  const previousKey = isEdit ? tierKey_(payload.previousCards, payload.previousCounts) : key;
+  if (payload.action !== 'tierVote' && cards[0] === cards[1]) throw new Error('異なるカードを2種類選んでください。');
   const round = tierRound_(Date.now());
   const book = sheet_().getParent();
   const sheet = book.getSheetByName(TIER_TAB) || book.insertSheet(TIER_TAB);
   if (!sheet.getLastRow()) sheet.appendRow(['組み合わせ', 'Tier・投票（JSON）']);
   const records = tierRecords_(sheet, round);
-  let record = records.get(key);
+  let record = records.get(previousKey);
   if (payload.action === 'tierCreate') {
     if (record) throw new Error('この組み合わせは登録済みです。');
     if (!TIER_RANKS.split('').includes(payload.rank)) throw new Error('Tierを選んでください。');
-    record = {rank: payload.rank, round, votes: {}};
+    record = {cards, counts, rank: payload.rank, round, votes: {}};
+  } else if (isEdit) {
+    if (!record) throw new Error('編集中に組み合わせが変更されました。再読み込みしてください。');
+    if (previousKey === key || records.has(key)) throw new Error('この組み合わせは登録済みです。');
+    record = {...record, cards, counts, votes: {}};
   } else {
     if (!record) throw new Error('組み合わせが見つかりません。');
     const {voter, vote} = payload;
@@ -486,8 +502,9 @@ function tierWrite_(payload) {
   }
   const {row, ...saved} = record;
   if (row) sheet.getRange(row, 2).setValue(JSON.stringify(saved));
-  else sheet.appendRow([key, JSON.stringify(saved)]);
+  else sheet.appendRow([previousKey, JSON.stringify(saved)]);
   SpreadsheetApp.flush();
+  if (isEdit) records.delete(previousKey);
   records.set(key, saved);
   return tierJson_(tierBoard_(records, round));
 }
