@@ -142,8 +142,14 @@
           control.title = description;
           votes.append(control);
         }
-        if (canEdit(entry)) votes.append(button('編集', () => startEdit(entry), !ready || busy));
-        item.append(icons, amount, votes);
+        const summary = el('div', '', 'tier-summary');
+        summary.append(icons, amount);
+        item.append(summary, votes);
+        if (canEdit(entry)) {
+          const edit = button('編集', () => startEdit(entry), !ready || busy);
+          edit.className = 'tier-edit';
+          item.append(edit);
+        }
         group.append(item);
       }
       if (!group.children.length) group.append(el('span', '登録なし', 'small'));
