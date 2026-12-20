@@ -1,7 +1,7 @@
 (() => {
   if (!window.__wikiMenuLoaded) {
     const menuScript = document.createElement('script');
-    menuScript.src = 'assets/common-menu.js?v=20261218-tournament1';
+    menuScript.src = 'assets/common-menu.js?v=20261220-deck-url';
     document.head.appendChild(menuScript);
   }
 
@@ -41,7 +41,7 @@
 
   document.getElementById('content').innerHTML = `
     <nav class="crumb">
-      <a href="index.html">トップ</a>
+      <a href="./">トップ</a>
       &gt;
       <a href="cards.html">カード一覧</a>
       &gt;

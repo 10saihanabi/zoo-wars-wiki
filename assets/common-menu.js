@@ -41,7 +41,7 @@
     <nav class="sidebox">
       <h2>メニュー</h2>
       <ul>
-        <li><a href="index.html">デッキメーカー</a></li>
+        <li><a href="./">デッキメーカー</a></li>
       </ul>
 
       <hr>
@@ -93,7 +93,7 @@
   `;
 
   const items = [
-    ['デッキメーカー', 'index.html'],
+    ['デッキメーカー', './'],
     ['初心者はこちら', 'beginner.html'],
     ['体験版プレイ', 'https://zoowars.studiogg.jp/?v=1.5.1'],
     ['カード一覧', 'cards.html'],
@@ -290,7 +290,7 @@
     if (document.querySelector('script[data-card-related-decks]')) return;
     const script=document.createElement('script');
     script.dataset.cardRelatedDecks='1';
-    script.src='assets/card-related-decks.js?v=20261218-fast';
+    script.src='assets/card-related-decks.js?v=20261220-deck-url';
     document.head.append(script);
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load,{once:true});else load();

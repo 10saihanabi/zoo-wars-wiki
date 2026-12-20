@@ -11,7 +11,7 @@
   const status=el('p','公開デッキを読み込み中…','small');status.setAttribute('role','status');
   const list=el('div');
   const more=el('button','すべて表示');more.type='button';more.hidden=true;more.style.cssText='font:inherit;padding:8px 14px;border:1px solid #9ab494;border-radius:6px;background:white;color:#365c3b;cursor:pointer;margin:8px 0';
-  const link=el('a','デッキメーカーを見る');link.href='index.html#deckPosts';
+  const link=el('a','デッキメーカーを見る');link.href='./#deckPosts';
   const foot=el('p');foot.append(link);
   section.append(title,status,list,more,foot);
   const sourceHeading=[...main.querySelectorAll('h2')].find(n=>n.textContent.trim()==='出典・確認状況');
