@@ -55,7 +55,7 @@
       <h3>カード・攻略</h3>
       <ul>
         <li><a href="cards.html">カード一覧</a></li>
-        <li><a href="tier.html">組み合わせTier表 <small style="display:inline-block;padding:0 4px;border-radius:4px;background:#fae3aa;color:#524012;font-weight:700">NEW</small></a></li>
+        <li><a href="tier.html">組み合わせTier表 <small data-menu-new style="display:inline-block;font-size:10px;padding:0 3px;border-radius:4px;background:#fae3aa;color:#524012;font-weight:700">NEW</small></a></li>
         <li><a href="ringo-zan.html">リンゴ算とは？</a></li>
         <li><a href="trivia.html">豆知識</a></li>
       </ul>
@@ -152,6 +152,84 @@
 
       results.hidden = false;
     });
+  }
+
+  const main = document.querySelector('main');
+  const sidebarMenu = sidebar.querySelector('nav.sidebox');
+  if (main && sidebarMenu) {
+    const menu = document.createElement('nav');
+    menu.className = 'deck-wiki-menu';
+    menu.setAttribute('aria-label', '攻略Wikiメニュー');
+    const style = document.createElement('style');
+    style.textContent = `
+  .deck-wiki-menu { display: none; }
+  @media (max-width: 760px) {
+    .deck-wiki-menu:not(:empty) {
+      display: block;
+      margin: 0 0 16px;
+      border: 1px solid var(--border, #c9c9c9);
+      border-radius: 8px;
+    }
+    .deck-wiki-headings {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(max-content, 1fr));
+      overflow-x: auto;
+    }
+    .deck-wiki-headings button {
+      white-space: nowrap;
+      min-height: 44px;
+      padding: 8px 4px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .deck-wiki-headings button[aria-expanded="true"] {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .deck-wiki-headings button:focus-visible { outline-offset: -3px; }
+    .deck-wiki-menu ul { margin: 0; padding: 0 12px 8px 32px; }
+    .deck-wiki-menu a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+    `;
+    document.head.append(style);
+      const headings = sidebarMenu.querySelectorAll(':scope > h3');
+      const row = document.createElement('div');
+      row.className = 'deck-wiki-headings';
+      const panel = document.createElement('div');
+      panel.id = 'deck-wiki-links';
+      panel.hidden = true;
+      let activeButton;
+      for (const heading of headings) {
+        const links = heading.nextElementSibling;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = heading.textContent;
+        const badge = links.querySelector('[data-menu-new]');
+        if (badge) button.append(' ', badge.cloneNode(true));
+        button.append(' ▾');
+        button.setAttribute('aria-expanded', 'false');
+        button.setAttribute('aria-controls', panel.id);
+        button.addEventListener('click', () => {
+          const shouldOpen = activeButton !== button;
+          activeButton?.setAttribute('aria-expanded', 'false');
+          activeButton = shouldOpen ? button : undefined;
+          panel.hidden = !shouldOpen;
+          panel.replaceChildren(...(shouldOpen ? [links.cloneNode(true)] : []));
+          button.setAttribute('aria-expanded', String(shouldOpen));
+        });
+        row.append(button);
+      }
+      menu.append(row, panel);
+    main.prepend(menu);
   }
 
   window.__wikiMenuLoaded = true;
@@ -260,7 +338,7 @@
 // Shared page editor, loaded after existing page renderers.
 (() => {
   const load = () => {
-    if (location.pathname.endsWith('/tournament.html') || document.querySelector('script[data-wiki-editor]')) return;
+    if (/\/(tournament|kifu-001)\.html$/.test(location.pathname) || document.querySelector('script[data-wiki-editor]')) return;
     const script = document.createElement('script');
     script.dataset.wikiEditor = '1';
     script.src = 'assets/wiki-edit.js?v=20261218-editor3';

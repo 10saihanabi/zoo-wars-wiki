@@ -10,7 +10,6 @@
 <meta name="description" content="動物園ウォーズのデッキメーカーと攻略Wiki。6枚のカードでデッキを作成・共有し、みんなのデッキや攻略情報をチェックできます。">
 <link rel="stylesheet" href="assets/style.css?v=20261217-bear2"><link rel="stylesheet" href="assets/deck-community.css?v=20261216-edit1">
 <style>
-  .deck-wiki-menu { display: none; }
   main.content .wiki-edit-tools, main.content .wiki-edit-panel { display: none; }
   .wiki-recent-wrap { max-width: 1160px; margin: 0 auto; padding: 0 18px; }
   .wiki-recent { overflow-wrap: anywhere; }
@@ -21,12 +20,6 @@
   .wiki-recent-meta { display: block; font-size: 11px; color: #555; }
   .wiki-recent > p { margin: 0; padding: 8px 10px; border-top: 1px solid var(--border, #c9c9c9); }
   @media (max-width: 760px) {
-    .deck-wiki-menu:not(:empty) {
-      display: block;
-      margin: 0 0 16px;
-      border: 1px solid var(--border, #c9c9c9);
-      border-radius: 8px;
-    }
     .wiki-recent { margin-bottom: 8px; }
     .deck-desktop-tip { display: none; }
     .wiki-recent.sidebox > h2 { padding: 3px 8px; font-size: 12px; }
@@ -42,39 +35,10 @@
     .wiki-recent.sidebox li + li, .wiki-recent > p { display: none; }
     .wiki-recent li > a { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .wiki-recent li > .wiki-recent-meta:last-child { grid-column: 2; }
-    .deck-wiki-headings {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(max-content, 1fr));
-      overflow-x: auto;
-    }
-    .deck-wiki-headings button {
-      white-space: nowrap;
-      min-height: 44px;
-      padding: 8px 4px;
-      border: 0;
-      background: transparent;
-      color: inherit;
-      font: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .deck-wiki-headings button[aria-expanded="true"] {
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
-    .deck-wiki-headings button:focus-visible { outline-offset: -3px; }
-    .deck-wiki-menu ul { margin: 0; padding: 0 12px 8px 32px; }
-    .deck-wiki-menu a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-    }
   }
 </style>
 </head><body><header class="header"><div class="header-inner"><a class="site-title" href="./">動物園ウォーズ攻略Wiki</a></div></header>
 <div class="layout"><aside class="sidebar"></aside><main class="content">
-<nav class="deck-wiki-menu" aria-label="攻略Wikiメニュー"></nav>
 <h1>デッキメーカー</h1><p>枠を選び、カードをタップして配置します。<span class="deck-desktop-tip">PCではドラッグ＆ドロップも使えます。</span></p>
 <section class="deck-panel"><h2>編成</h2><div id="deckSlots" class="deck-slots"></div><p id="deckHint" role="status" class="small"></p><div class="deck-actions"><button id="resetDeck" type="button">初期編成に戻す</button><button id="clearDeck" type="button">全解除</button></div><h2>カード一覧</h2><div id="deckCards" class="deck-cards"></div></section>
 <form id="deckForm"><h2>デッキ紹介</h2><p class="small">投稿後1時間以内のみ編集できます。1時間経過後は削除申請をご利用ください。</p><div class="deck-fields"><label>デッキ名（任意）<input name="title" maxlength="80"></label><label>投稿者名（任意）<input name="author" maxlength="40"></label><label>ゲームバージョン（任意）<input name="version" maxlength="20" value="1.5.1" placeholder="例：1.5.1"></label><label>特徴・勝ち筋<textarea name="concept" maxlength="1200" rows="3"></textarea></label><label>序盤<textarea name="early" maxlength="1200" rows="3"></textarea></label><label>中盤<textarea name="mid" maxlength="1200" rows="3"></textarea></label><label>終盤<textarea name="late" maxlength="1200" rows="3"></textarea></label><label>コンボ<textarea name="combo" maxlength="1200" rows="3"></textarea></label><label>苦手な相手・対策<textarea name="counter" maxlength="1200" rows="3"></textarea></label></div>
@@ -92,10 +56,9 @@
 </section>
 </div>
 <footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
-<script src="assets/common-menu.js?v=20261221-tier-new"></script>
+<script src="assets/common-menu.js?v=20261221-mobile-all"></script>
 <script>
   (() => {
-    const menu = document.querySelector('.deck-wiki-menu');
     const sidebarMenu = document.querySelector('.sidebar nav.sidebox');
     if (!sidebarMenu) return;
     const recentBottom = document.querySelector('.wiki-recent-wrap');
@@ -107,31 +70,6 @@
     };
     placeRecent();
     mobile.addEventListener('change', placeRecent);
-    const headings = sidebarMenu.querySelectorAll(':scope > h3');
-    const row = document.createElement('div');
-    row.className = 'deck-wiki-headings';
-    const panel = document.createElement('div');
-    panel.id = 'deck-wiki-links';
-    panel.hidden = true;
-    let activeButton;
-    for (const heading of headings) {
-      const links = heading.nextElementSibling;
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = heading.textContent + ' ▾';
-      button.setAttribute('aria-expanded', 'false');
-      button.setAttribute('aria-controls', panel.id);
-      button.addEventListener('click', () => {
-        const shouldOpen = activeButton !== button;
-        activeButton?.setAttribute('aria-expanded', 'false');
-        activeButton = shouldOpen ? button : undefined;
-        panel.hidden = !shouldOpen;
-        panel.replaceChildren(...(shouldOpen ? [links.cloneNode(true)] : []));
-        button.setAttribute('aria-expanded', String(shouldOpen));
-      });
-      row.append(button);
-    }
-    menu.append(row, panel);
   })();
 </script>
 <script src="data/wiki-data.js?v=20261218-weekly"></script><script src="assets/card-sprite.js"></script><script src="data/deck-config.js"></script><script src="assets/deck-community.js?v=20261220-recent-layout"></script></body></html>
