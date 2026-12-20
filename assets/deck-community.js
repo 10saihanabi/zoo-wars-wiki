@@ -112,7 +112,59 @@ cancel.onclick=()=>{editing=null;$('submitDeck').textContent='投稿する';canc
 form.onsubmit=e=>{e.preventDefault();const d=read();if(!valid(d)){status.textContent='異なるカードを6枚配置してください。';return;}if(!endpoint){status.textContent='投稿受付は準備中です。';return;}if(editing){if(!canEdit(editing)){status.textContent='編集可能期間（投稿から1時間）が終了しました。編集を終了してください。';return;}sendDeck({...d,action:'edit',id:editing.id});return;}sendDeck({...d,action:'create'});};
 $('deckSearch').oninput=()=>{postLimit=10;renderPosts();};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleExpiry();});
-window.zooDeckReceive=data=>{if(Array.isArray(data)){try{sessionStorage.setItem('zoo-public-decks-cache-v1',JSON.stringify({time:Date.now(),data}));}catch{}}posts=Array.isArray(data)?data.filter(valid).sort((a,b)=>String(b.publishedAt||'').localeCompare(String(a.publishedAt||''))):[];updateVersions();renderPosts();};
+// Reuse the published deck response and read only public Wiki contributions.
+const recentList = $('wiki-recent-list');
+const recentClip = recentList?.firstElementChild;
+let recentWiki = [];
+function renderRecent() {
+ if (!recentList) return;
+ const decks = posts.slice(0, 3).map(deck => ({
+  date: deck.publishedAt || '',
+  label: 'デッキ投稿 · ' + (deck.title || '無題') + '（' + (deck.author || '匿名') + '）',
+  href: '#community-decks'
+ }));
+ const entries = [...recentWiki, ...decks].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 3);
+ const rows = entries.map(entry => {
+  const row = make('li');
+  if (entry.date) {
+   const date = make('time', '', entry.date.slice(5,10).replace('-', '/'));
+   date.dateTime = entry.date.slice(0,10);
+   row.append(date);
+  }
+  const link = make('a', '', entry.label);
+  link.href = entry.href;
+  row.append(link);
+  return row;
+ });
+ if (recentClip && rows.length < 3) rows.push(recentClip);
+ recentList.replaceChildren(...rows);
+}
+if (recentList && endpoint) {
+ const url = new URL(endpoint);
+ url.search = new URLSearchParams({action:'wikiRead', page:'trivia.html'});
+ fetch(url).then(response => {
+  if (!response.ok) throw new Error('公開データを取得できません');
+  return response.text();
+ }).then(body => {
+  const match = body.match(/^window\.zooWikiReceive\(([\s\S]*)\);\s*$/);
+  if (!match) return;
+  const {articles, edits} = JSON.parse(match[1]);
+  recentWiki = [
+   ...(Array.isArray(articles) ? articles.filter(article => /^[a-f0-9-]{36}$/.test(article.id)).map(article => ({
+    date: article.date || '',
+    label: '豆知識の投稿 · ' + article.title,
+    href: 'wiki-page.html?id=' + article.id
+   })) : []),
+   ...(Array.isArray(edits) ? edits.map(edit => ({
+    date: edit.date || '',
+    label: '豆知識の編集',
+    href: 'trivia.html'
+   })) : [])
+  ];
+  renderRecent();
+ }).catch(() => {});
+}
+window.zooDeckReceive=data=>{if(Array.isArray(data)){try{sessionStorage.setItem('zoo-public-decks-cache-v1',JSON.stringify({time:Date.now(),data}));}catch{}}posts=Array.isArray(data)?data.filter(valid).sort((a,b)=>String(b.publishedAt||'').localeCompare(String(a.publishedAt||''))):[];updateVersions();renderPosts();renderRecent();};
 if(endpoint){$('listStatus').textContent='公開デッキを読み込み中…';const s=make('script');s.src=endpoint+'?action=list&ts='+Date.now();s.onerror=()=>{$('listStatus').textContent='投稿一覧の読み込みに失敗しました。';};document.head.append(s);}else{$('listStatus').textContent='投稿受付・公開一覧は準備中です。';renderPosts();}
 try{if(location.hash.startsWith('#deck='))load(JSON.parse(decodeURIComponent(location.hash.slice(6))));else{const d=localStorage.getItem(key);if(d)load(JSON.parse(d));}}catch{}render();
 })();

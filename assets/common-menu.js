@@ -45,46 +45,38 @@
       </ul>
 
       <hr>
-      <h3>★はじめに</h3>
+      <h3>はじめに</h3>
       <ul>
         <li><a href="beginner.html">初心者はこちら</a></li>
         <li><a href="https://zoowars.studiogg.jp/?v=1.5.1" target="_blank" rel="noopener noreferrer">体験版プレイ</a></li>
       </ul>
 
       <hr>
-      <h3>★カード</h3>
+      <h3>カード・攻略</h3>
       <ul>
         <li><a href="cards.html">カード一覧</a></li>
-      </ul>
-
-      <hr>
-      <h3>★攻略</h3>
-      <ul>
+        <li><a href="ringo-zan.html">リンゴ算とは？</a></li>
         <li><a href="trivia.html">豆知識</a></li>
-        <li><a href="clips.html">小ネタ動画</a></li>
       </ul>
 
       <hr>
-      <h3>★コミュニティ</h3>
+      <h3>交流</h3>
       <ul>
         <li><a href="tournament.html">大会（仮）</a></li>
         <li><a href="https://discord.gg/shvw73ctFb" target="_blank" rel="noopener noreferrer">Discordに参加する</a></li>
       </ul>
 
       <hr>
-      <h3>★応援</h3>
+      <h3>読み物</h3>
       <ul>
-        <li><a href="other-works.html">作者の他の作品</a></li>
-        <li>
-          <a href="https://www.studiogg.jp/">StudioGG</a>
-        </li>
+        <li><a href="clips.html">小ネタ動画</a></li>
         <li><a href="notes.html">note紹介</a></li>
+        <li><a href="other-works.html">作者の他の作品</a></li>
       </ul>
 
       <hr>
-      <h3>★その他</h3>
-      <ul>
-        <li><a href="ringo-zan.html">リンゴ算とは？</a></li>
+      <ul class="wiki-menu-utility">
+        <li><a href="https://www.studiogg.jp/">StudioGG</a></li>
         <li><a href="updates.html">アップデート履歴</a></li>
         <li><a href="wiki-history.html">Wiki更新履歴</a></li>
         <li><a href="privacy.html">プライバシーポリシー</a></li>
@@ -170,21 +162,10 @@
     const footer = document.querySelector('footer.footer');
     const source = document.querySelector('.sidebar nav.sidebox');
     if (!footer || !source || footer.querySelector('.wiki-footer-menu')) return;
-    const groups = [
-      {title:'はじめに',sections:['メニュー','はじめに'],links:[]},
-      {title:'カード・攻略',sections:['カード','攻略'],links:[]},
-      {title:'コミュニティ・応援',sections:['コミュニティ','応援'],links:[]},
-      {title:'その他',sections:['その他'],links:[]}
-    ];
-    let section = 'メニュー';
-    for (const child of source.children) {
-      if (/^H[23]$/.test(child.tagName)) {
-        section = child.textContent.trim().replace(/^★\s*/, '');
-      } else if (child.tagName === 'UL') {
-        const group = groups.find(g => g.sections.includes(section)) || groups[groups.length - 1];
-        group.links.push(...child.querySelectorAll('a[href]'));
-      }
-    }
+    const groups = Array.from(source.querySelectorAll(':scope > h3'), heading => ({
+      title: heading.textContent,
+      links: heading.nextElementSibling.querySelectorAll('a[href]')
+    }));
     const nav = document.createElement('nav');
     nav.className = 'wiki-footer-menu';
     nav.setAttribute('aria-label','フッターメニュー');
@@ -208,11 +189,16 @@
       nav.append(col);
     }
     if (!nav.children.length) return;
+    const utilities = source.querySelector('.wiki-menu-utility').cloneNode(true);
+    const home = source.querySelector('ul > li').cloneNode(true);
+    utilities.prepend(home);
+    nav.append(utilities);
     const style = document.createElement('style');
     style.textContent = `
       .wiki-footer-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px;padding:0 0 18px;margin:0 0 14px;border-bottom:1px solid var(--border,#c9c9c9);font-size:13px;line-height:1.6}
       .wiki-footer-menu h2{font-size:13px;line-height:1.5;color:var(--text,#222);margin:0 0 7px;font-weight:700}
       .wiki-footer-menu ul{list-style:none;margin:0;padding:0}
+      .wiki-footer-menu .wiki-menu-utility{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px}
       .wiki-footer-menu li{margin:0 0 5px;overflow-wrap:anywhere}
       .wiki-footer-menu a[aria-current="page"]{font-weight:700}
       @media(min-width:761px) and (max-width:950px){.wiki-footer-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
