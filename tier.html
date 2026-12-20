@@ -6,13 +6,16 @@
   <title>組み合わせTier表 - 動物園ウォーズ攻略Wiki</title>
   <link rel="stylesheet" href="assets/style.css">
   <style>
-    .tier-row {display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;margin:.5rem 0;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+    .tier-row {display:grid;grid-template-columns:44px minmax(0,1fr);gap:7px;margin:.4rem 0;border:1px solid var(--border);border-radius:8px;overflow:hidden}
     .tier-rank {display:grid;place-items:center;margin:0;font-size:20px;color:#25251f;background:var(--rank-color)}
-    .tier-entries {display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;padding:8px 8px 8px 0}
-    .tier-entry {border:1px solid var(--border);border-radius:6px;padding:8px;max-width:100%}
-    .tier-entry p {margin:4px 0;overflow-wrap:anywhere}
-    .tier-icons {display:flex;align-items:center;gap:6px}
-    .tier-icons img,.tier-card img {width:38px;height:38px;object-fit:contain}
+    .tier-entries {display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;padding:5px 5px 5px 0}
+    .tier-entry {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 7px;border:1px solid var(--border);border-radius:6px;padding:4px 6px;max-width:100%;box-sizing:border-box}
+    .tier-entry p {margin:0;line-height:1.3;overflow-wrap:anywhere}
+    .tier-icons {display:flex;align-items:center}
+    .tier-icons img {width:29px;height:29px;object-fit:contain}
+    .tier-icons img + img {margin-left:-8px}
+    .tier-entry .tier-votes {grid-column:1/-1;gap:4px}
+    .tier-card img {width:38px;height:38px;object-fit:contain}
     .tier-votes,.tier-controls {display:flex;flex-wrap:wrap;align-items:center;gap:6px}
     .tier-controls {margin:12px 0}
     .tier-cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px}
@@ -20,7 +23,7 @@
     .tier-card[data-selected="true"] {border-color:#487b52;background:#e2f1cc}
     .tier-cards button,.tier-controls button,.tier-controls select,.tier-votes button {min-height:38px;color:#263a28;border:1px solid #98ad93;border-radius:6px;background-color:#fff;font:inherit;cursor:pointer}
     .tier-controls button:disabled,.tier-votes button:disabled {opacity:.55;cursor:default}
-    .tier-votes button {padding:4px 7px;font-size:.85em}
+    .tier-votes button {min-height:30px;padding:2px 6px;font-size:.8em}
   </style>
 </head>
 <body>
@@ -33,7 +36,7 @@
       <p id="tier-mode" class="small" role="status">共有データを確認中…</p>
       <div id="tier-board"></div>
       <h2>組み合わせを追加</h2>
-      <p>下から2枚選んでください。同じカードも2回選べます。</p>
+      <p>使う順番に2枚選んでください。順番が逆なら別の組み合わせとして登録できます。同じカードも2回選べます。</p>
       <div class="tier-controls">
         <span id="tier-picks" aria-live="polite"></span>
         <button id="tier-clear" type="button">選び直す</button>
@@ -49,6 +52,6 @@
   <script src="data/wiki-data.js?v=20261218-weekly"></script>
   <script src="assets/card-sprite.js"></script>
   <script src="data/deck-config.js"></script>
-  <script src="assets/combo-tier.js"></script>
+  <script src="assets/combo-tier.js?v=20261221-compact"></script>
 </body>
 </html>

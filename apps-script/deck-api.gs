@@ -423,7 +423,7 @@ function tierKey_(cards) {
   if (!Array.isArray(cards) || cards.length !== 2 || !cards.every(card => IDS.includes(card))) {
     throw new Error('カードを2枚選んでください。');
   }
-  return [...cards].sort().join('+');
+  return cards.join('+');
 }
 function tierCounts_(votes) {
   const counts = {up: 0, stay: 0, down: 0};
@@ -440,8 +440,7 @@ function tierAdvance_(record, round) {
 }
 function tierRecords_(sheet, round) {
   const records = new Map([
-    ['fukurou+gorilla', {rank:'S', round, votes:{}}],
-    ['usagi+usagi', {rank:'B', round, votes:{}}]
+    ['gorilla+fukurou', {rank:'S', round, votes:{}}]
   ]);
   if (sheet && sheet.getLastRow() > 1) {
     const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues();

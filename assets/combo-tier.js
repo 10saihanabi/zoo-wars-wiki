@@ -10,17 +10,16 @@
   const selection = [];
   const storageKey = 'zoo-combo-tier-preview-v1';
   const emptyVotes = () => ({up: 0, stay: 0, down: 0});
-  const key = pair => [...pair].sort().join('+');
+  const key = pair => pair.join('+');
   const name = pair => pair[0] === pair[1]
     ? cards.get(pair[0]).name + '×2'
-    : pair.map(id => cards.get(id).name).join('＋');
+    : pair.map(id => cards.get(id).name).join(' → ');
   const cost = pair => pair.reduce((sum, id) => sum + cards.get(id).cost, 0);
   let shared = false;
   let ready = false;
   let busy = false;
   let entries = [
-    {cards: ['gorilla', 'fukurou'], rank: 'S', votes: emptyVotes()},
-    {cards: ['usagi', 'usagi'], rank: 'B', votes: emptyVotes()}
+    {cards: ['gorilla', 'fukurou'], rank: 'S', votes: emptyVotes()}
   ];
 
   function el(tag, text, cls) {
@@ -63,13 +62,15 @@
         const item = el('article', '', 'tier-entry');
         item.id = 'combo-' + key(entry.cards);
         const icons = el('div', '', 'tier-icons');
-        icons.append(icon(entry.cards[0]), el('span', '＋'), icon(entry.cards[1]));
+        icons.append(icon(entry.cards[0]), icon(entry.cards[1]));
+        const description = el('div');
+        description.append(el('p', name(entry.cards)), el('p', '合計コスト ' + cost(entry.cards), 'small'));
         const votes = el('div', '', 'tier-votes');
         for (const [vote, label] of [['up', '↑ 上へ'], ['stay', '＝ 妥当'], ['down', '↓ 下へ']]) {
           if ((rank === 'S' && vote === 'up') || (rank === 'D' && vote === 'down')) continue;
           votes.append(button(label + ' ' + entry.votes[vote], () => voteFor(entry, vote), !ready || busy));
         }
-        item.append(icons, el('p', name(entry.cards)), el('p', '合計コスト ' + cost(entry.cards), 'small'), votes);
+        item.append(icons, description, votes);
         group.append(item);
       }
       if (!group.children.length) group.append(el('span', '登録なし', 'small'));
@@ -96,7 +97,10 @@
     return data;
   }
   function savePreview() {
-    try { localStorage.setItem(storageKey, JSON.stringify(entries)); } catch {}
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(entries));
+      localStorage.setItem(storageKey + '-ordered', '1');
+    } catch {}
   }
   async function submit(payload, localChange, message) {
     if (busy || !ready) return false;
@@ -173,7 +177,13 @@
   }).catch(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
-      if (Array.isArray(saved)) entries = saved;
+      if (Array.isArray(saved)) {
+        entries = saved;
+        if (localStorage.getItem(storageKey + '-ordered') !== '1') {
+          entries = entries.filter(entry => key(entry.cards) !== 'usagi+usagi');
+          savePreview();
+        }
+      }
     } catch {}
     $('tier-mode').textContent = 'お試し版。配置と投票はこのブラウザに保存されます。共有・隔日集計は準備中です。';
   }).finally(() => {
