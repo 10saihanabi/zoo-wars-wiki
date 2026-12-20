@@ -419,13 +419,15 @@ function tierJson_(value) {
 function tierRound_(now) {
   return Math.max(0, Math.floor((now - TIER_START) / TIER_INTERVAL));
 }
-function tierKey_(cards, counts = [1, 1]) {
-  if (!Array.isArray(cards) || cards.length !== 2 || !cards.every(card => IDS.includes(card))) {
-    throw new Error('カードを2枚選んでください。');
+function tierKey_(cards, counts) {
+  if (!Array.isArray(cards) || cards.length < 1 || cards.length > 2 || !cards.every(card => IDS.includes(card))) {
+    throw new Error('カードを1種類または2種類選んでください。');
   }
-  if (!Array.isArray(counts) || counts.length !== 2 || !counts.every(count => Number.isInteger(count) && count >= 1 && count <= 99)) {
+  counts = counts === undefined ? cards.map(() => 1) : counts;
+  if (!Array.isArray(counts) || counts.length !== cards.length || !counts.every(count => Number.isInteger(count) && count >= 1 && count <= 99)) {
     throw new Error('枚数は1〜99の整数で入力してください。');
   }
+  if (cards.length === 1 && counts[0] < 2) throw new Error('1種類だけの場合は2体以上を指定してください。');
   return cards.map((card, index) => counts[index] === 1 ? card : card + '*' + counts[index]).join('+');
 }
 function tierCounts_(votes) {
@@ -460,6 +462,7 @@ function tierRecords_(sheet, round) {
 }
 function tierBoard_(records, round) {
   return {
+    singleCardCombos: true,
     nextReview: new Date(TIER_START + (round + 1) * TIER_INTERVAL).toISOString(),
     entries: Array.from(records.values(), record => ({
       cards: record.cards, counts: record.counts, rank: record.rank, votes: tierCounts_(record.votes)
@@ -473,8 +476,8 @@ function tierRead_() {
 }
 function tierWrite_(payload) {
   const cards = payload.cards;
-  const counts = payload.counts || [1, 1];
-  const key = tierKey_(cards, counts);
+  const key = tierKey_(cards, payload.counts);
+  const counts = payload.counts === undefined ? cards.map(() => 1) : payload.counts;
   const isEdit = payload.action === 'tierEdit';
   const previousKey = isEdit ? tierKey_(payload.previousCards, payload.previousCounts) : key;
   if (payload.action !== 'tierVote' && cards[0] === cards[1]) throw new Error('異なるカードを2種類選んでください。');

@@ -42,7 +42,7 @@
     <aside class="sidebar"></aside>
     <main class="content">
       <h1>組み合わせTier表</h1>
-      <p>カード2枚の合計コストに対して、どれだけ有利を取れるかを評価します。隔日で投票を集計し、「上へ」か「下へ」が単独最多なら1段階移動します。</p>
+      <p>選んだカードの合計コストに対して、どれだけ有利を取れるかを評価します。隔日で投票を集計し、「上へ」か「下へ」が単独最多なら1段階移動します。</p>
       <details class="tier-guide">
         <summary>S〜Dの評価の目安</summary>
         <dl>
@@ -56,7 +56,7 @@
       <p id="tier-mode" class="small" role="status">共有データを確認中…</p>
       <div id="tier-board"></div>
       <h2 id="tier-form-title">組み合わせを追加</h2>
-      <p>使う順に異なるカードを2種類選び、それぞれの枚数を指定してください。</p>
+      <p>カードを1〜2種類選び、枚数を指定してください。1種類だけの場合は2体以上で登録できます。</p>
       <div class="tier-controls" id="tier-control">
         <span id="tier-picks" class="tier-picks"></span>
         <span id="tier-pick-cost" class="small" aria-live="polite"></span>
@@ -74,6 +74,6 @@
   <script src="data/wiki-data.js?v=20261218-weekly"></script>
   <script src="assets/card-sprite.js"></script>
   <script src="data/deck-config.js"></script>
-  <script src="assets/combo-tier.js?v=20261221-quantities"></script>
+  <script src="assets/combo-tier.js?v=20261221-single-card"></script>
 </body>
 </html>

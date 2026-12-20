@@ -10,7 +10,7 @@
   const selection = [];
   const storageKey = 'zoo-combo-tier-preview-v1';
   const emptyVotes = () => ({up: 0, stay: 0, down: 0});
-  const countsOf = entry => entry.counts || [1, 1];
+  const countsOf = entry => entry.counts || entry.cards.map(() => 1);
   const key = entry => entry.cards.map((id, index) => {
     const count = countsOf(entry)[index];
     return count === 1 ? id : id + '*' + count;
@@ -23,6 +23,7 @@
   let quantities = [1, 1];
   let editing = null;
   let shared = false;
+  let sharedSingles = false;
   let ready = false;
   let busy = false;
   let entries = [
@@ -50,9 +51,14 @@
     return node;
   }
   function updateCost() {
-    const valid = quantities.every(n => Number.isInteger(n) && n >= 1 && n <= 99);
-    $('tier-pick-cost').textContent = selection.length && valid ? cost({cards: selection, counts: quantities}) + 'コスト' : '';
-    add.disabled = !ready || busy || selection.length !== 2 || !valid;
+    const counts = quantities.slice(0, selection.length);
+    const valid = counts.every(n => Number.isInteger(n) && n >= 1 && n <= 99);
+    const single = selection.length === 1;
+    const singleBlocked = single && shared && !sharedSingles;
+    const total = selection.length && valid ? cost({cards: selection, counts}) + 'コスト' : '';
+    $('tier-pick-cost').textContent = singleBlocked ? total + ' · 1種類の共有登録は再デプロイ後に利用できます'
+      : single && counts[0] === 1 ? total + ' · 1種類なら2体以上' : total;
+    add.disabled = !ready || busy || !selection.length || !valid || singleBlocked || (single && counts[0] < 2);
   }
   function updateSelection() {
     $('tier-picks').replaceChildren(...selection.map((id, index) => {
@@ -217,7 +223,7 @@
   };
   add.onclick = async () => {
     if (add.disabled) return;
-    const entry = {cards: [...selection], counts: [...quantities], rank: editing?.rank || $('tier-rank').value};
+    const entry = {cards: [...selection], counts: quantities.slice(0, selection.length), rank: editing?.rank || $('tier-rank').value};
     const existing = entries.find(item => key(item) === key(entry));
     if (existing) {
       status.textContent = existing === editing ? 'カードや枚数を変更してください。' : 'この組み合わせは登録済みです。';
@@ -241,6 +247,7 @@
   render();
   request().then(data => {
     shared = true;
+    sharedSingles = data.singleCardCombos === true;
     entries = data.entries;
     $('tier-mode').textContent = '次回集計 ' + new Date(data.nextReview).toLocaleDateString('ja-JP', {timeZone: 'Asia/Tokyo'}) + ' 0:00（日本時間）';
   }).catch(() => {
