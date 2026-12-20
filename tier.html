@@ -6,8 +6,9 @@
   <title>組み合わせTier表 - 動物園ウォーズ攻略Wiki</title>
   <link rel="stylesheet" href="assets/style.css">
   <style>
+    .tier-row[data-selected="true"] {outline:2px solid #487b52;outline-offset:1px}
     .tier-row {display:grid;grid-template-columns:44px minmax(0,1fr);gap:7px;margin:.4rem 0;border:1px solid var(--border);border-radius:8px;overflow:hidden}
-    .tier-rank {display:grid;place-items:center;margin:0;font-size:20px;color:#25251f;background:var(--rank-color)}
+    .tier-rank {display:grid;place-items:center;margin:0;border:0;min-height:44px;font:inherit;font-size:20px;font-weight:bold;color:#25251f;background:var(--rank-color);cursor:pointer}
     .tier-entries {display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;padding:5px 5px 5px 0}
     .tier-entry {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 7px;border:1px solid var(--border);border-radius:6px;padding:4px 6px;max-width:100%;box-sizing:border-box}
     .tier-entry p {margin:0;line-height:1.3;overflow-wrap:anywhere}
@@ -19,7 +20,9 @@
     .tier-controls {margin:12px 0}
     .tier-picks,.tier-pick {display:inline-flex;align-items:center;gap:5px}
     .tier-pick img {width:34px;height:34px;object-fit:contain}
-    .tier-pick input {width:3.5em;min-height:35px;font:inherit}
+    .tier-pick {cursor:pointer}
+    .tier-pick small {font-size:12px}
+    .tier-card[data-selected="true"] small {font-weight:bold}
     .tier-icons .tier-icon {position:relative;display:inline-flex}
     .tier-icons .tier-icon + .tier-icon {margin-left:-8px}
     .tier-icon small {position:absolute;bottom:0;right:0;background:#fff;color:#222;border-radius:3px;padding:0 2px;font-size:10px}
@@ -56,13 +59,14 @@
       <p id="tier-mode" class="small" role="status">共有データを確認中…</p>
       <div id="tier-board"></div>
       <h2 id="tier-form-title">組み合わせを追加</h2>
-      <p>カードを1〜2種類選び、枚数を指定してください。1種類だけの場合は2体以上で登録できます。</p>
+      <p>① 表でTierを選ぶ　② カードを必要な回数タップ　③ 配置</p>
+      <p class="small">1〜2種類・合計2体以上。選んだアイコンをタップすると1体減らせます。配置・更新後は1時間編集できます。</p>
       <div class="tier-controls" id="tier-control">
         <span id="tier-picks" class="tier-picks"></span>
         <span id="tier-pick-cost" class="small" aria-live="polite"></span>
         <button id="tier-clear" type="button">選び直す</button>
         <button id="tier-cancel" type="button" hidden>編集をやめる</button>
-        <label id="tier-placement">配置先 <select id="tier-rank"><option>S</option><option>A</option><option selected>B</option><option>C</option><option>D</option></select></label>
+        <span id="tier-placement" aria-live="polite">Tier未選択</span>
         <button id="tier-add" type="button" disabled>Tier表に配置</button>
       </div>
       <p id="tier-status" class="small" role="status"></p>
@@ -74,6 +78,6 @@
   <script src="data/wiki-data.js?v=20261218-weekly"></script>
   <script src="assets/card-sprite.js"></script>
   <script src="data/deck-config.js"></script>
-  <script src="assets/combo-tier.js?v=20261221-single-card"></script>
+  <script src="assets/combo-tier.js?v=20261221-tier-tap"></script>
 </body>
 </html>

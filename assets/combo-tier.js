@@ -20,10 +20,14 @@
     return cards.get(id).name + (count > 1 ? '×' + count : '');
   }).join(' → ');
   const cost = entry => entry.cards.reduce((sum, id, index) => sum + cards.get(id).cost * countsOf(entry)[index], 0);
-  let quantities = [1, 1];
+  const quantities = [];
+  const editWindow = 60 * 60 * 1000;
+  let selectedRank = '';
+  let editTimer;
   let editing = null;
   let shared = false;
   let sharedSingles = false;
+  let sharedEditWindow = false;
   let ready = false;
   let busy = false;
   let entries = [
@@ -50,47 +54,67 @@
     node.onclick = click;
     return node;
   }
-  function updateCost() {
-    const counts = quantities.slice(0, selection.length);
-    const valid = counts.every(n => Number.isInteger(n) && n >= 1 && n <= 99);
-    const single = selection.length === 1;
-    const singleBlocked = single && shared && !sharedSingles;
-    const total = selection.length && valid ? cost({cards: selection, counts}) + 'コスト' : '';
-    $('tier-pick-cost').textContent = singleBlocked ? total + ' · 1種類の共有登録は再デプロイ後に利用できます'
-      : single && counts[0] === 1 ? total + ' · 1種類なら2体以上' : total;
-    add.disabled = !ready || busy || !selection.length || !valid || singleBlocked || (single && counts[0] < 2);
+  function canEdit(entry) {
+    return (!shared || sharedEditWindow) && Number(entry.editableUntil) > Date.now();
+  }
+  function chooseRank(rank) {
+    if (busy) return;
+    selectedRank = rank;
+    status.textContent = '';
+    updateSelection();
+    if (!editing) $('tier-form-title').scrollIntoView({block: 'start'});
   }
   function updateSelection() {
+    $('tier-placement').textContent = selectedRank ? '配置先 ' + selectedRank : 'Tier未選択';
+    for (const row of board.children) {
+      const active = row.dataset.rank === selectedRank;
+      row.dataset.selected = String(active);
+      row.firstElementChild.setAttribute('aria-pressed', String(active));
+    }
     $('tier-picks').replaceChildren(...selection.map((id, index) => {
-      const pick = el('label', '', 'tier-pick');
+      const pick = button('', () => {
+        if (busy) return;
+        quantities[index]--;
+        if (quantities[index] === 0) {
+          selection.splice(index, 1);
+          quantities.splice(index, 1);
+        }
+        status.textContent = '';
+        updateSelection();
+      }, busy);
+      pick.className = 'tier-pick';
+      const cardName = cards.get(id).name;
       const image = icon(id);
-      image.alt = cards.get(id).name;
-      const count = el('input');
-      count.type = 'number';
-      count.min = '1';
-      count.max = '99';
-      count.step = '1';
-      count.value = quantities[index];
-      count.setAttribute('aria-label', cards.get(id).name + 'の枚数');
-      count.oninput = () => {
-        quantities[index] = count.valueAsNumber;
-        updateCost();
-      };
-      pick.append(image, count);
+      image.alt = '';
+      pick.setAttribute('aria-label', cardName + '×' + quantities[index] + '、1体減らす');
+      pick.append(image, el('small', '×' + quantities[index]));
       return pick;
     }));
-    updateCost();
+    const total = selection.length ? cost({cards: selection, counts: quantities}) + 'コスト' : '';
+    const singleBlocked = selection.length === 1 && shared && !sharedSingles;
+    const units = quantities.reduce((sum, count) => sum + count, 0);
+    $('tier-pick-cost').textContent = singleBlocked ? total + ' · 1種類の共有登録は再デプロイ後に利用できます' : total;
+    add.disabled = !ready || busy || !selectedRank || units < 2 || singleBlocked || Boolean(editing && !canEdit(editing));
     for (const card of $('tier-cards').children) {
-      const selected = selection.includes(card.dataset.card);
-      card.disabled = selected || busy;
+      const index = selection.indexOf(card.dataset.card);
+      const selected = index !== -1;
+      card.disabled = !selectedRank || busy;
       card.dataset.selected = selected;
-      card.setAttribute('aria-pressed', String(selected));
+      const count = selected ? quantities[index] : 0;
+      card.lastElementChild.textContent = count ? '選択 ×' + count : 'コスト ' + cards.get(card.dataset.card).cost;
     }
   }
   function render() {
     board.replaceChildren(...ranks.map((rank, index) => {
       const row = el('section', '', 'tier-row');
       row.style.setProperty('--rank-color', colors[index]);
+      row.dataset.rank = rank;
+      row.onclick = event => {
+        if (!event.target.closest('button, a')) chooseRank(rank);
+      };
+      const rankButton = button(rank, () => chooseRank(rank), busy);
+      rankButton.className = 'tier-rank';
+      rankButton.setAttribute('aria-label', rank + 'に配置');
       const group = el('div', '', 'tier-entries');
       for (const entry of entries.filter(item => item.rank === rank)) {
         const item = el('article', '', 'tier-entry');
@@ -112,15 +136,18 @@
           if ((rank === 'S' && vote === 'up') || (rank === 'D' && vote === 'down')) continue;
           votes.append(button(label + ' ' + entry.votes[vote], () => voteFor(entry, vote), !ready || busy));
         }
-        votes.append(button('編集', () => startEdit(entry), !ready || busy));
+        if (canEdit(entry)) votes.append(button('編集', () => startEdit(entry), !ready || busy));
         item.append(icons, description, votes);
         group.append(item);
       }
       if (!group.children.length) group.append(el('span', '登録なし', 'small'));
-      row.append(el('h2', rank, 'tier-rank'), group);
+      row.append(rankButton, group);
       return row;
     }));
     updateSelection();
+    clearTimeout(editTimer);
+    const next = Math.min(...entries.filter(canEdit).map(entry => entry.editableUntil));
+    if (Number.isFinite(next)) editTimer = setTimeout(render, Math.max(50, next - Date.now() + 20));
   }
   async function request(payload) {
     const url = new URL(endpoint);
@@ -184,9 +211,19 @@
 
   for (const [id, card] of cards) {
     const control = button('', () => {
-      if (selection.includes(id)) return;
-      if (selection.length === 2) { selection.length = 0; quantities = [1, 1]; }
-      selection.push(id);
+      if (!selectedRank || busy) return;
+      const index = selection.indexOf(id);
+      if (index >= 0) {
+        if (quantities[index] >= 99) return;
+        quantities[index]++;
+      } else {
+        if (selection.length === 2) {
+          status.textContent = 'カードは2種類までです。選んだアイコンをタップすると1体減らせます。';
+          return;
+        }
+        selection.push(id);
+        quantities.push(1);
+      }
       status.textContent = '';
       updateSelection();
     });
@@ -197,50 +234,57 @@
   }
   function syncForm() {
     $('tier-form-title').textContent = editing ? '組み合わせを編集' : '組み合わせを追加';
-    $('tier-placement').hidden = Boolean(editing);
     $('tier-cancel').hidden = !editing;
     add.textContent = editing ? '変更を保存' : 'Tier表に配置';
     updateSelection();
   }
   function startEdit(entry) {
+    if (!canEdit(entry)) return;
     editing = entry;
-    selection.splice(0, selection.length, ...new Set(entry.cards));
-    quantities = entry.cards[0] === entry.cards[1] ? [2, 1] : [...countsOf(entry)];
-    status.textContent = 'カードと枚数を変更できます。Tierは投票で変わります。';
+    selectedRank = entry.rank;
+    selection.splice(0, selection.length, ...entry.cards);
+    quantities.splice(0, quantities.length, ...countsOf(entry));
+    status.textContent = '変更するTierやカードを選んでください。';
     syncForm();
     $('tier-form-title').scrollIntoView({block: 'start'});
   }
   $('tier-clear').onclick = () => {
     selection.length = 0;
-    quantities = [1, 1];
+    quantities.length = 0;
     status.textContent = '';
     updateSelection();
   };
   $('tier-cancel').onclick = () => {
     editing = null;
+    selectedRank = '';
     $('tier-clear').onclick();
     syncForm();
   };
   add.onclick = async () => {
     if (add.disabled) return;
-    const entry = {cards: [...selection], counts: quantities.slice(0, selection.length), rank: editing?.rank || $('tier-rank').value};
+    const original = editing;
+    const entry = {cards: [...selection], counts: [...quantities], rank: selectedRank};
     const existing = entries.find(item => key(item) === key(entry));
-    if (existing) {
-      status.textContent = existing === editing ? 'カードや枚数を変更してください。' : 'この組み合わせは登録済みです。';
-      if (!editing) document.getElementById('combo-' + key(entry))?.scrollIntoView({block: 'nearest'});
+    if (existing && (existing !== original || existing.rank === entry.rank)) {
+      status.textContent = existing === original ? '変更する内容がありません。' : 'この組み合わせは登録済みです。';
+      if (!original) document.getElementById('combo-' + key(entry))?.scrollIntoView({block: 'nearest'});
       return;
     }
-    const original = editing;
-    const payload = original ? {action: 'tierEdit', ...entry, previousCards: original.cards, previousCounts: countsOf(original)}
-      : {action: 'tierCreate', ...entry};
+    const payload = original ? {
+      action: 'tierEdit', ...entry, previousCards: original.cards,
+      previousCounts: countsOf(original), previousUpdatedAt: original.updatedAt
+    } : {action: 'tierCreate', ...entry};
     if (await submit(payload, () => {
       entry.votes = emptyVotes();
+      entry.updatedAt = Date.now();
+      entry.editableUntil = entry.updatedAt + editWindow;
       if (original) entries[entries.indexOf(original)] = entry;
       else entries.push(entry);
     }, original ? '変更を保存しました。' : 'Tier表に配置しました。')) {
       editing = null;
+      selectedRank = '';
       selection.length = 0;
-      quantities = [1, 1];
+      quantities.length = 0;
       syncForm();
     }
   };
@@ -248,8 +292,9 @@
   request().then(data => {
     shared = true;
     sharedSingles = data.singleCardCombos === true;
+    sharedEditWindow = data.editWindow === true;
     entries = data.entries;
-    $('tier-mode').textContent = '次回集計 ' + new Date(data.nextReview).toLocaleDateString('ja-JP', {timeZone: 'Asia/Tokyo'}) + ' 0:00（日本時間）';
+    $('tier-mode').textContent = '次回集計 ' + new Date(data.nextReview).toLocaleDateString('ja-JP', {timeZone: 'Asia/Tokyo'}) + ' 0:00（日本時間）' + (sharedEditWindow ? '' : ' · 編集は再デプロイ後に利用できます');
   }).catch(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));

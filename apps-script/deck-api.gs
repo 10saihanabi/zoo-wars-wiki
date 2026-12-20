@@ -463,9 +463,11 @@ function tierRecords_(sheet, round) {
 function tierBoard_(records, round) {
   return {
     singleCardCombos: true,
+    editWindow: true,
     nextReview: new Date(TIER_START + (round + 1) * TIER_INTERVAL).toISOString(),
     entries: Array.from(records.values(), record => ({
-      cards: record.cards, counts: record.counts, rank: record.rank, votes: tierCounts_(record.votes)
+      cards: record.cards, counts: record.counts, rank: record.rank, votes: tierCounts_(record.votes),
+      updatedAt: record.updatedAt || 0, editableUntil: record.updatedAt ? record.updatedAt + EDIT_WINDOW_MS : 0
     }))
   };
 }
@@ -481,20 +483,24 @@ function tierWrite_(payload) {
   const isEdit = payload.action === 'tierEdit';
   const previousKey = isEdit ? tierKey_(payload.previousCards, payload.previousCounts) : key;
   if (payload.action !== 'tierVote' && cards[0] === cards[1]) throw new Error('異なるカードを2種類選んでください。');
-  const round = tierRound_(Date.now());
+  const now = Date.now();
+  const round = tierRound_(now);
   const book = sheet_().getParent();
   const sheet = book.getSheetByName(TIER_TAB) || book.insertSheet(TIER_TAB);
   if (!sheet.getLastRow()) sheet.appendRow(['組み合わせ', 'Tier・投票（JSON）']);
   const records = tierRecords_(sheet, round);
   let record = records.get(previousKey);
+  if (payload.action !== 'tierVote' && !TIER_RANKS.split('').includes(payload.rank)) throw new Error('Tierを選んでください。');
   if (payload.action === 'tierCreate') {
     if (record) throw new Error('この組み合わせは登録済みです。');
-    if (!TIER_RANKS.split('').includes(payload.rank)) throw new Error('Tierを選んでください。');
-    record = {cards, counts, rank: payload.rank, round, votes: {}};
+    record = {cards, counts, rank: payload.rank, round, votes: {}, updatedAt: now};
   } else if (isEdit) {
     if (!record) throw new Error('編集中に組み合わせが変更されました。再読み込みしてください。');
-    if (previousKey === key || records.has(key)) throw new Error('この組み合わせは登録済みです。');
-    record = {...record, cards, counts, votes: {}};
+    if (!record.updatedAt || now >= record.updatedAt + EDIT_WINDOW_MS) throw new Error('編集できる1時間が過ぎました。');
+    if (record.updatedAt !== payload.previousUpdatedAt) throw new Error('編集中に更新されました。再読み込みしてください。');
+    if (previousKey !== key && records.has(key)) throw new Error('この組み合わせは登録済みです。');
+    if (previousKey === key && record.rank === payload.rank) throw new Error('変更する内容がありません。');
+    record = {...record, cards, counts, rank: payload.rank, votes: {}, updatedAt: Math.max(now, record.updatedAt + 1)};
   } else {
     if (!record) throw new Error('組み合わせが見つかりません。');
     const {voter, vote} = payload;
