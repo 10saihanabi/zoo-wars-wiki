@@ -98,6 +98,15 @@
     const menu = document.querySelector('.deck-wiki-menu');
     const sidebarMenu = document.querySelector('.sidebar nav.sidebox');
     if (!sidebarMenu) return;
+    const recentBottom = document.querySelector('.wiki-recent-wrap');
+    const recent = recentBottom.querySelector('.wiki-recent');
+    const mobile = matchMedia('(max-width: 760px)');
+    const placeRecent = () => {
+      if (mobile.matches) recentBottom.append(recent);
+      else sidebarMenu.after(recent);
+    };
+    placeRecent();
+    mobile.addEventListener('change', placeRecent);
     const headings = sidebarMenu.querySelectorAll(':scope > h3');
     const row = document.createElement('div');
     row.className = 'deck-wiki-headings';
