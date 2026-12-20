@@ -18,15 +18,27 @@
       border: 1px solid var(--border, #c9c9c9);
       border-radius: 8px;
     }
-    .deck-wiki-menu details + details { border-top: 1px solid var(--border, #c9c9c9); }
-    .deck-wiki-menu summary {
-      display: list-item;
-      padding: 10px 12px;
+    .deck-wiki-headings {
+      display: flex;
+      overflow-x: auto;
+    }
+    .deck-wiki-headings button {
+      flex: 0 0 auto;
+      white-space: nowrap;
       min-height: 44px;
-      box-sizing: border-box;
+      padding: 8px 10px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
       font-weight: 700;
       cursor: pointer;
     }
+    .deck-wiki-headings button[aria-expanded="true"] {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .deck-wiki-headings button:focus-visible { outline-offset: -3px; }
     .deck-wiki-menu ul { margin: 0; padding: 0 12px 8px 32px; }
     .deck-wiki-menu a {
       display: inline-flex;
@@ -50,15 +62,32 @@
   (() => {
     const menu = document.querySelector('.deck-wiki-menu');
     const headings = document.querySelectorAll('.sidebar nav.sidebox > h3');
+    if (!headings.length) return;
+    const row = document.createElement('div');
+    row.className = 'deck-wiki-headings';
+    const panel = document.createElement('div');
+    panel.id = 'deck-wiki-links';
+    panel.hidden = true;
+    let activeButton;
     for (const heading of headings) {
       const links = heading.nextElementSibling;
       if (!links?.matches('ul')) continue;
-      const section = document.createElement('details');
-      const summary = document.createElement('summary');
-      summary.textContent = heading.textContent;
-      section.append(summary, links.cloneNode(true));
-      menu.append(section);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = heading.textContent + ' ▾';
+      button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-controls', panel.id);
+      button.addEventListener('click', () => {
+        const shouldOpen = activeButton !== button;
+        activeButton?.setAttribute('aria-expanded', 'false');
+        activeButton = shouldOpen ? button : undefined;
+        panel.hidden = !shouldOpen;
+        panel.replaceChildren(...(shouldOpen ? [links.cloneNode(true)] : []));
+        button.setAttribute('aria-expanded', String(shouldOpen));
+      });
+      row.append(button);
     }
+    menu.append(row, panel);
   })();
 </script>
 <script src="data/wiki-data.js?v=20261218-weekly"></script><script src="assets/card-sprite.js"></script><script src="data/deck-config.js"></script><script src="assets/deck-community.js?v=20261218-weekly"></script></body></html>
