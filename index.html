@@ -25,7 +25,20 @@
       border: 1px solid var(--border, #c9c9c9);
       border-radius: 8px;
     }
-    .wiki-recent { margin-bottom: 16px; }
+    .wiki-recent { margin-bottom: 8px; }
+    .wiki-recent.sidebox > h2 { padding: 3px 8px; font-size: 12px; }
+    .wiki-recent.sidebox ul { padding: 0 8px; }
+    .wiki-recent.sidebox li {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      column-gap: 6px;
+      align-items: baseline;
+      padding: 4px 0;
+      font-size: 12px;
+    }
+    .wiki-recent.sidebox li + li, .wiki-recent > p { display: none; }
+    .wiki-recent li > a { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .wiki-recent li > .wiki-recent-meta:last-child { grid-column: 2; }
     .deck-wiki-headings {
       display: grid;
       grid-template-columns: repeat(4, minmax(max-content, 1fr));
