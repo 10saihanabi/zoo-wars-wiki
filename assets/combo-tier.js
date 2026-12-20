@@ -142,13 +142,18 @@
           control.title = description;
           votes.append(control);
         }
-        const summary = el('div', '', 'tier-summary');
+        const editable = canEdit(entry);
+        const summary = editable ? button('', () => startEdit(entry), !ready || busy) : el('div');
+        summary.className = 'tier-summary';
         summary.append(icons, amount);
         item.append(summary, votes);
-        if (canEdit(entry)) {
-          const edit = button('編集', () => startEdit(entry), !ready || busy);
-          edit.className = 'tier-edit';
-          item.append(edit);
+        if (editable) {
+          summary.setAttribute('aria-label', name(entry) + 'を編集');
+          item.onclick = event => {
+            if (event.target.closest('button, a')) return;
+            event.stopPropagation();
+            startEdit(entry);
+          };
         }
         group.append(item);
       }
@@ -251,7 +256,7 @@
     updateSelection();
   }
   function startEdit(entry) {
-    if (!canEdit(entry)) return;
+    if (!ready || busy || !canEdit(entry)) return;
     editing = entry;
     selectedRank = entry.rank;
     selection.splice(0, selection.length, ...entry.cards);

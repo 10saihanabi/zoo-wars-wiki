@@ -7,11 +7,12 @@
   <link rel="stylesheet" href="assets/style.css">
   <style>
     .tier-row[data-selected="true"] {outline:2px solid #487b52;outline-offset:1px}
-    .tier-row {display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px;margin:.25rem 0;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+    .tier-row {display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px;margin:.25rem 0;border:1px solid var(--border);border-radius:6px;overflow:hidden;cursor:pointer}
     .tier-rank {display:grid;place-items:center;margin:0;border:0;min-height:36px;font:inherit;font-size:17px;font-weight:bold;color:#25251f;background:var(--rank-color);cursor:pointer}
     .tier-entries {display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:2px 4px 2px 0}
-    .tier-entry {display:grid;flex:none;justify-items:center;align-content:center;gap:1px;width:80px;max-width:100%;aspect-ratio:1/1;border:1px solid var(--border);border-radius:5px;padding:2px;box-sizing:border-box}
+    .tier-entry {display:grid;flex:none;justify-items:center;align-content:center;gap:4px;width:80px;max-width:100%;aspect-ratio:1/1;border:1px solid var(--border);border-radius:5px;padding:2px;box-sizing:border-box}
     .tier-summary {display:flex;align-items:center;justify-content:center;gap:3px;min-height:24px}
+    button.tier-summary {padding:0;border:0;border-radius:3px;background:transparent;color:inherit;font:inherit;cursor:inherit}
     .tier-cost {font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
     .tier-icons {display:flex;align-items:center}
     .tier-icons img {width:24px;height:24px;object-fit:contain}
@@ -36,10 +37,9 @@
     .tier-card {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px;overflow-wrap:anywhere}
     .tier-card > span {font-size:12px;white-space:nowrap}
     .tier-card[data-selected="true"] {border-color:#487b52;background:#e2f1cc}
-    .tier-cards button,.tier-controls button,.tier-controls select,.tier-votes button,.tier-edit {min-height:38px;color:#263a28;border:1px solid #98ad93;border-radius:6px;background-color:#fff;font:inherit;cursor:pointer}
-    .tier-controls button:disabled,.tier-votes button:disabled,.tier-edit:disabled {opacity:.55;cursor:default}
+    .tier-cards button,.tier-controls button,.tier-controls select,.tier-votes button {min-height:38px;color:#263a28;border:1px solid #98ad93;border-radius:6px;background-color:#fff;font:inherit;cursor:pointer}
+    .tier-controls button:disabled,.tier-votes button:disabled {opacity:.55;cursor:default}
     .tier-votes button {display:grid;place-items:center;width:24px;height:24px;min-height:24px;padding:0;box-sizing:border-box;font-size:12px;line-height:1}
-    .tier-edit {min-height:24px;padding:0 6px;font-size:11px;line-height:1}
   </style>
 </head>
 <body>
@@ -81,6 +81,6 @@
   <script src="data/wiki-data.js?v=20261218-weekly"></script>
   <script src="assets/card-sprite.js"></script>
   <script src="data/deck-config.js"></script>
-  <script src="assets/combo-tier.js?v=20261221-tier-squares"></script>
+  <script src="assets/combo-tier.js?v=20261221-tier-click-edit"></script>
 </body>
 </html>
