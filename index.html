@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="assets/style.css?v=20261217-bear2"><link rel="stylesheet" href="assets/deck-community.css?v=20261216-edit1">
 <style>
   .deck-wiki-menu { display: none; }
+  .wiki-recent-wrap { max-width: 1160px; margin: 0 auto; padding: 0 18px; }
   .wiki-recent { overflow-wrap: anywhere; }
   .wiki-recent.sidebox ul { list-style: none; margin: 0; padding: 0 10px; }
   .wiki-recent.sidebox li { margin: 0; padding: 8px 0; line-height: 1.45; }
@@ -26,6 +27,7 @@
       border-radius: 8px;
     }
     .wiki-recent { margin-bottom: 8px; }
+    .deck-desktop-tip { display: none; }
     .wiki-recent.sidebox > h2 { padding: 3px 8px; font-size: 12px; }
     .wiki-recent.sidebox ul { padding: 0 8px; }
     .wiki-recent.sidebox li {
@@ -72,6 +74,14 @@
 </head><body><header class="header"><div class="header-inner"><a class="site-title" href="./">動物園ウォーズ攻略Wiki</a></div></header>
 <div class="layout"><aside class="sidebar"></aside><main class="content">
 <nav class="deck-wiki-menu" aria-label="攻略Wikiメニュー"></nav>
+<h1>デッキメーカー</h1><p>枠を選び、カードをタップして配置します。<span class="deck-desktop-tip">PCではドラッグ＆ドロップも使えます。</span></p>
+<section class="deck-panel"><h2>編成</h2><div id="deckSlots" class="deck-slots"></div><p id="deckHint" role="status" class="small"></p><div class="deck-actions"><button id="resetDeck" type="button">初期編成に戻す</button><button id="clearDeck" type="button">全解除</button></div><h2>カード一覧</h2><div id="deckCards" class="deck-cards"></div></section>
+<form id="deckForm"><h2>デッキ紹介</h2><p class="small">投稿後1時間以内のみ編集できます。1時間経過後は削除申請をご利用ください。</p><div class="deck-fields"><label>デッキ名（任意）<input name="title" maxlength="80"></label><label>投稿者名（任意）<input name="author" maxlength="40"></label><label>ゲームバージョン（任意）<input name="version" maxlength="20" value="1.5.1" placeholder="例：1.5.1"></label><label>特徴・勝ち筋<textarea name="concept" maxlength="1200" rows="3"></textarea></label><label>序盤<textarea name="early" maxlength="1200" rows="3"></textarea></label><label>中盤<textarea name="mid" maxlength="1200" rows="3"></textarea></label><label>終盤<textarea name="late" maxlength="1200" rows="3"></textarea></label><label>コンボ<textarea name="combo" maxlength="1200" rows="3"></textarea></label><label>苦手な相手・対策<textarea name="counter" maxlength="1200" rows="3"></textarea></label></div>
+<div class="deck-actions"><button type="button" id="previewDeck">紹介プレビュー</button><button type="button" id="copyDeck">共有URLをコピー</button><button type="button" id="saveDeck">下書き保存</button><button type="submit" id="submitDeck">投稿する</button></div><p id="deckStatus" role="status" class="small"></p></form>
+<div id="deckPreview" hidden><h2>紹介プレビュー</h2><div id="previewContent"></div></div>
+<section id="community-decks"><h2>みんなのデッキ</h2><label>ゲームバージョン<select id="deckVersionFilter" style="display:block;width:100%;max-width:360px;padding:9px;border:1px solid #bbb;border-radius:6px;font:inherit;margin-bottom:10px"><option>読み込み中…</option></select></label><label>検索（カード名・デッキ名・投稿者）<input type="search" id="deckSearch"></label><p id="listStatus" class="small" role="status"></p><div id="deckPosts"></div></section>
+</main></div>
+<div class="wiki-recent-wrap">
 <section class="sidebox wiki-recent" aria-labelledby="wiki-recent-heading">
   <h2 id="wiki-recent-heading">みんなの最近の更新</h2>
   <ul id="wiki-recent-list">
@@ -79,13 +89,8 @@
   </ul>
   <p class="small"><a href="#community-decks">みんなのデッキ</a> ／ <a href="wiki-history.html">Wiki更新履歴</a></p>
 </section>
-<h1>デッキメーカー</h1><p>カードをタップして選んだ枠に配置できます。PCではドラッグ＆ドロップも使えます。</p>
-<section class="deck-panel"><h2>編成</h2><div id="deckSlots" class="deck-slots"></div><p id="deckHint" role="status" class="small"></p><div class="deck-actions"><button id="resetDeck" type="button">初期編成に戻す</button><button id="clearDeck" type="button">全解除</button></div><h2>カード一覧</h2><div id="deckCards" class="deck-cards"></div></section>
-<form id="deckForm"><h2>デッキ紹介</h2><p class="small">投稿後1時間以内のみ編集できます。1時間経過後は削除申請をご利用ください。</p><div class="deck-fields"><label>デッキ名（任意）<input name="title" maxlength="80"></label><label>投稿者名（任意）<input name="author" maxlength="40"></label><label>ゲームバージョン（任意）<input name="version" maxlength="20" value="1.5.1" placeholder="例：1.5.1"></label><label>特徴・勝ち筋<textarea name="concept" maxlength="1200" rows="3"></textarea></label><label>序盤<textarea name="early" maxlength="1200" rows="3"></textarea></label><label>中盤<textarea name="mid" maxlength="1200" rows="3"></textarea></label><label>終盤<textarea name="late" maxlength="1200" rows="3"></textarea></label><label>コンボ<textarea name="combo" maxlength="1200" rows="3"></textarea></label><label>苦手な相手・対策<textarea name="counter" maxlength="1200" rows="3"></textarea></label></div>
-<div class="deck-actions"><button type="button" id="previewDeck">紹介プレビュー</button><button type="button" id="copyDeck">共有URLをコピー</button><button type="button" id="saveDeck">下書き保存</button><button type="submit" id="submitDeck">投稿する</button></div><p id="deckStatus" role="status" class="small"></p></form>
-<div id="deckPreview" hidden><h2>紹介プレビュー</h2><div id="previewContent"></div></div>
-<section id="community-decks"><h2>みんなのデッキ</h2><label>ゲームバージョン<select id="deckVersionFilter" style="display:block;width:100%;max-width:360px;padding:9px;border:1px solid #bbb;border-radius:6px;font:inherit;margin-bottom:10px"><option>読み込み中…</option></select></label><label>検索（カード名・デッキ名・投稿者）<input type="search" id="deckSearch"></label><p id="listStatus" class="small" role="status"></p><div id="deckPosts"></div></section>
-</main></div><footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
+</div>
+<footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
 <script src="assets/common-menu.js?v=20261221-tier-new"></script>
 <script>
   (() => {
@@ -93,11 +98,6 @@
     const sidebarMenu = document.querySelector('.sidebar nav.sidebox');
     if (!sidebarMenu) return;
     const headings = sidebarMenu.querySelectorAll(':scope > h3');
-    const recent = document.querySelector('.wiki-recent');
-    const mobile = matchMedia('(max-width: 760px)');
-    const placeRecent = () => (mobile.matches ? menu : sidebarMenu).after(recent);
-    mobile.addEventListener('change', placeRecent);
-    placeRecent();
     const row = document.createElement('div');
     row.className = 'deck-wiki-headings';
     const panel = document.createElement('div');
