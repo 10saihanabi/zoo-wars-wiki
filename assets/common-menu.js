@@ -55,6 +55,7 @@
       <h3>カード・攻略</h3>
       <ul>
         <li><a href="cards.html">カード一覧</a></li>
+        <li><a href="tier.html">組み合わせTier表</a></li>
         <li><a href="ringo-zan.html">リンゴ算とは？</a></li>
         <li><a href="trivia.html">豆知識</a></li>
       </ul>
@@ -89,6 +90,7 @@
     ['初心者はこちら', 'beginner.html'],
     ['体験版プレイ', 'https://zoowars.studiogg.jp/?v=1.5.1'],
     ['カード一覧', 'cards.html'],
+    ['組み合わせTier表', 'tier.html'],
     ['豆知識', 'trivia.html'],
     ['小ネタ動画', 'clips.html'],
     ['大会（仮）', 'tournament.html'],

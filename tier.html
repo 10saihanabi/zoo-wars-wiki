@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>組み合わせTier表 - 動物園ウォーズ攻略Wiki</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .tier-row {display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;margin:.5rem 0;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+    .tier-rank {display:grid;place-items:center;margin:0;font-size:20px;color:#25251f;background:var(--rank-color)}
+    .tier-entries {display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;padding:8px 8px 8px 0}
+    .tier-entry {border:1px solid var(--border);border-radius:6px;padding:8px;max-width:100%}
+    .tier-entry p {margin:4px 0;overflow-wrap:anywhere}
+    .tier-icons {display:flex;align-items:center;gap:6px}
+    .tier-icons img,.tier-card img {width:38px;height:38px;object-fit:contain}
+    .tier-votes,.tier-controls {display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+    .tier-controls {margin:12px 0}
+    .tier-cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px}
+    .tier-card {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px;overflow-wrap:anywhere}
+    .tier-card[data-selected="true"] {border-color:#487b52;background:#e2f1cc}
+    .tier-cards button,.tier-controls button,.tier-controls select,.tier-votes button {min-height:38px;color:#263a28;border:1px solid #98ad93;border-radius:6px;background-color:#fff;font:inherit;cursor:pointer}
+    .tier-controls button:disabled,.tier-votes button:disabled {opacity:.55;cursor:default}
+    .tier-votes button {padding:4px 7px;font-size:.85em}
+  </style>
+</head>
+<body>
+  <header class="header"><div class="header-inner"><a class="site-title" href="./">動物園ウォーズ攻略Wiki</a></div></header>
+  <div class="layout">
+    <aside class="sidebar"></aside>
+    <main class="content">
+      <h1>組み合わせTier表</h1>
+      <p>カード2枚の合計コストに対して、どれだけ有利を取れるかを評価します。隔日で投票を集計し、「上へ」か「下へ」が単独最多なら1段階移動します。</p>
+      <p id="tier-mode" class="small" role="status">共有データを確認中…</p>
+      <div id="tier-board"></div>
+      <h2>組み合わせを追加</h2>
+      <p>下から2枚選んでください。同じカードも2回選べます。</p>
+      <div class="tier-controls">
+        <span id="tier-picks" aria-live="polite"></span>
+        <button id="tier-clear" type="button">選び直す</button>
+        <label>配置先 <select id="tier-rank"><option>S</option><option>A</option><option selected>B</option><option>C</option><option>D</option></select></label>
+        <button id="tier-add" type="button" disabled>Tier表に配置</button>
+      </div>
+      <p id="tier-status" class="small" role="status"></p>
+      <div id="tier-cards" class="tier-cards"></div>
+    </main>
+  </div>
+  <footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
+  <script src="assets/common-menu.js?v=20261221-combo-tier"></script>
+  <script src="data/wiki-data.js?v=20261218-weekly"></script>
+  <script src="assets/card-sprite.js"></script>
+  <script src="data/deck-config.js"></script>
+  <script src="assets/combo-tier.js"></script>
+</body>
+</html>

@@ -33,15 +33,17 @@ function result_(title,msg){
  return HtmlService.createHtmlOutput('<!doctype html><html lang="ja"><head><meta charset="utf-8"><base target="_top"><style>body{background:#f4f7ed;color:#284333;font:16px/1.7 system-ui,sans-serif;margin:0}.card{max-width:440px;margin:8vh auto;background:white;border:2px solid #d5e3bd;border-radius:24px;padding:32px;text-align:center}a{display:block;background:#487b52;color:white;padding:13px;border-radius:12px;text-decoration:none;font-weight:bold}</style></head><body><main class="card"><h1>'+esc(title)+'</h1><p>'+esc(msg)+'</p><a href="https://10saihanabi.github.io/zoo-wars-wiki/#deckPosts">みんなのデッキを見る</a></main></body></html>').addMetaTag('viewport','width=device-width, initial-scale=1');
 }
 function doPost(e) {
- let lock, wikiPageForError='', tourAction=false, p;
+ let lock, wikiPageForError='', tourAction=false, tierAction=false, p;
  try {
   const raw=e&&e.parameter&&e.parameter.payload;
   if(!raw||raw.length>16000)throw new Error('投稿データが無効です。');
   p=JSON.parse(raw);const action=p.action||'create';
+  tierAction=action==='tierCreate'||action==='tierVote';
   tourAction=typeof action==='string'&&action.startsWith('tour');
   if(action==='wikiEdit'||action==='wikiCreate')wikiPageForError=wikiPage_(p.page);
   lock=LockService.getScriptLock();
   if(!lock.tryLock(5000))throw new Error('混雑しています。時間をおいて再試行してください。');
+  if(tierAction)return tierWrite_(p);
   if(tourAction)return tourPost_(p);
   const sh=sheet_(),now=new Date(),last=sh.getLastRow();
   const cache=CacheService.getScriptCache(),rate='deck_write_'+Math.floor(now.getTime()/60000),n=Number(cache.get(rate)||0);
@@ -78,10 +80,11 @@ function doPost(e) {
   const id=Utilities.getUuid();
   sh.appendRow([id,REQUIRE_APPROVAL?'pending':'approved',now,JSON.stringify(d)]);
   return HtmlService.createHtmlOutput(`<!doctype html><html lang="ja"><head><meta charset="utf-8"><base target="_top"><style>*{box-sizing:border-box}body{margin:0;background:#f4f7ed;color:#284333;font:16px/1.7 system-ui,sans-serif}.wrap{max-width:480px;margin:8vh auto;padding:20px}.card{background:white;border:2px solid #d5e3bd;border-radius:24px;padding:32px 24px;text-align:center;box-shadow:0 8px 24px #28433312}.mark{display:grid;place-items:center;width:70px;height:70px;margin:0 auto 16px;border-radius:50%;background:#e2f1cc;color:#467b42;font-size:36px;font-weight:bold}h1{font-size:25px;margin:0 0 12px}p{color:#59705c}a{display:block;text-decoration:none;background:#487b52;color:white;padding:13px;border-radius:12px;font-weight:700;margin-top:22px}.brand{font-size:12px;color:#71806b;letter-spacing:.1em;text-align:center;margin-top:18px}</style></head><body><main class="wrap"><section class="card"><div class="mark">✓</div><h1>投稿ありがとうございます！</h1><p>${REQUIRE_APPROVAL?'デッキを受け付けました。承認後に公開されます。':'あなたのデッキが公開されました。みんなのデッキから確認できます。'}</p><a href="https://10saihanabi.github.io/zoo-wars-wiki/#deckPosts">みんなのデッキを見る</a></section><p class="brand">動物園ウォーズ攻略Wiki</p></main></body></html>`).addMetaTag('viewport','width=device-width, initial-scale=1');
- }catch(err){if(tourAction){const msg=err.message||'受付エラー';tourWriteReceipt_(p,false,msg);return tourResult_('処理できませんでした',msg);}return wikiPageForError?wikiResult_(wikiPageForError,'受付が完了しませんでした',err.message||'受付エラー'):result_('処理できませんでした',err.message||'受付エラー');}
+ }catch(err){if(tierAction)return tierJson_({error:err.message||'操作に失敗しました。'});if(tourAction){const msg=err.message||'受付エラー';tourWriteReceipt_(p,false,msg);return tourResult_('処理できませんでした',msg);}return wikiPageForError?wikiResult_(wikiPageForError,'受付が完了しませんでした',err.message||'受付エラー'):result_('処理できませんでした',err.message||'受付エラー');}
  finally{if(lock&&lock.hasLock())lock.releaseLock();}
 }
 function doGet(e) {
+  if(e&&e.parameter.action==='tierRead')return tierRead_();
   if(e&&e.parameter.action==='tourRead')return tourRead_(e);
   if(e&&e.parameter.action==='wikiRead')return wikiRead_(e);
   if(!e||e.parameter.action!=='list') return ContentService.createTextOutput('Zoo Wars Deck API');
@@ -403,4 +406,89 @@ function tourMutate_(p){
    default:throw new Error('操作を確認できませんでした。');
   }
   tourSave_(row,event);if(admin)tourLogAdmin_(action,event);return msg;
+}
+
+const TIER_RANKS = 'SABCD';
+const TIER_INTERVAL = 48 * 60 * 60 * 1000;
+const TIER_START = Date.parse('2026-12-21T00:00:00+09:00');
+const TIER_TAB = 'ComboTier';
+
+function tierJson_(value) {
+  return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
+}
+function tierRound_(now) {
+  return Math.max(0, Math.floor((now - TIER_START) / TIER_INTERVAL));
+}
+function tierKey_(cards) {
+  if (!Array.isArray(cards) || cards.length !== 2 || !cards.every(card => IDS.includes(card))) {
+    throw new Error('カードを2枚選んでください。');
+  }
+  return [...cards].sort().join('+');
+}
+function tierCounts_(votes) {
+  const counts = {up: 0, stay: 0, down: 0};
+  Object.values(votes).forEach(vote => { counts[vote]++; });
+  return counts;
+}
+function tierAdvance_(record, round) {
+  if (record.round >= round) return record;
+  const {up, stay, down} = tierCounts_(record.votes);
+  let position = TIER_RANKS.indexOf(record.rank);
+  if (up > stay && up > down) position = Math.max(0, position - 1);
+  if (down > stay && down > up) position = Math.min(TIER_RANKS.length - 1, position + 1);
+  return {...record, rank: TIER_RANKS[position], round, votes: {}};
+}
+function tierRecords_(sheet, round) {
+  const records = new Map([
+    ['fukurou+gorilla', {rank:'S', round, votes:{}}],
+    ['usagi+usagi', {rank:'B', round, votes:{}}]
+  ]);
+  if (sheet && sheet.getLastRow() > 1) {
+    const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues();
+    rows.forEach(([key, value], index) => {
+      const record = tierAdvance_(JSON.parse(value), round);
+      records.set(key, {...record, row: index + 2});
+    });
+  }
+  return records;
+}
+function tierBoard_(records, round) {
+  return {
+    nextReview: new Date(TIER_START + (round + 1) * TIER_INTERVAL).toISOString(),
+    entries: Array.from(records, ([key, record]) => ({
+      cards: key.split('+'), rank: record.rank, votes: tierCounts_(record.votes)
+    }))
+  };
+}
+function tierRead_() {
+  const round = tierRound_(Date.now());
+  const sheet = sheet_().getParent().getSheetByName(TIER_TAB);
+  return tierJson_(tierBoard_(tierRecords_(sheet, round), round));
+}
+function tierWrite_(payload) {
+  const key = tierKey_(payload.cards);
+  const round = tierRound_(Date.now());
+  const book = sheet_().getParent();
+  const sheet = book.getSheetByName(TIER_TAB) || book.insertSheet(TIER_TAB);
+  if (!sheet.getLastRow()) sheet.appendRow(['組み合わせ', 'Tier・投票（JSON）']);
+  const records = tierRecords_(sheet, round);
+  let record = records.get(key);
+  if (payload.action === 'tierCreate') {
+    if (record) throw new Error('この組み合わせは登録済みです。');
+    if (!TIER_RANKS.split('').includes(payload.rank)) throw new Error('Tierを選んでください。');
+    record = {rank: payload.rank, round, votes: {}};
+  } else {
+    if (!record) throw new Error('組み合わせが見つかりません。');
+    const {voter, vote} = payload;
+    if (!/^[a-f0-9-]{36}$/.test(voter) || !['up','stay','down'].includes(vote)) throw new Error('投票内容が無効です。');
+    if ((record.rank === 'S' && vote === 'up') || (record.rank === 'D' && vote === 'down')) throw new Error('選択できない投票です。');
+    if (!Object.hasOwn(record.votes, voter) && Object.keys(record.votes).length >= 500) throw new Error('今期の投票受付上限に達しました。');
+    record.votes[voter] = vote;
+  }
+  const {row, ...saved} = record;
+  if (row) sheet.getRange(row, 2).setValue(JSON.stringify(saved));
+  else sheet.appendRow([key, JSON.stringify(saved)]);
+  SpreadsheetApp.flush();
+  records.set(key, saved);
+  return tierJson_(tierBoard_(records, round));
 }
