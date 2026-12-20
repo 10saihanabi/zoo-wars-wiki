@@ -19,18 +19,19 @@
       border-radius: 8px;
     }
     .deck-wiki-headings {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(max-content, 1fr));
       overflow-x: auto;
     }
     .deck-wiki-headings button {
-      flex: 0 0 auto;
       white-space: nowrap;
       min-height: 44px;
-      padding: 8px 10px;
+      padding: 8px 4px;
       border: 0;
       background: transparent;
       color: inherit;
       font: inherit;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -61,20 +62,31 @@
 <script>
   (() => {
     const menu = document.querySelector('.deck-wiki-menu');
-    const headings = document.querySelectorAll('.sidebar nav.sidebox > h3');
-    if (!headings.length) return;
+    const menuLinks = document.querySelectorAll('.sidebar nav.sidebox a[href]');
+    if (!menuLinks.length) return;
+    const linksByPath = new Map(Array.from(menuLinks, link => [link.getAttribute('href'), link]));
+    const groups = [
+      ['はじめに', ['beginner.html', 'https://zoowars.studiogg.jp/?v=1.5.1']],
+      ['カード・攻略', ['cards.html', 'ringo-zan.html', 'trivia.html']],
+      ['交流', ['tournament.html', 'https://discord.gg/shvw73ctFb']],
+      ['読み物', ['clips.html', 'notes.html', 'other-works.html']],
+    ];
     const row = document.createElement('div');
     row.className = 'deck-wiki-headings';
     const panel = document.createElement('div');
     panel.id = 'deck-wiki-links';
     panel.hidden = true;
     let activeButton;
-    for (const heading of headings) {
-      const links = heading.nextElementSibling;
-      if (!links?.matches('ul')) continue;
+    for (const [title, paths] of groups) {
+      const links = document.createElement('ul');
+      for (const path of paths) {
+        const link = linksByPath.get(path);
+        if (link) links.append(link.parentElement.cloneNode(true));
+      }
+      if (!links.children.length) continue;
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = heading.textContent + ' ▾';
+      button.textContent = title + ' ▾';
       button.setAttribute('aria-expanded', 'false');
       button.setAttribute('aria-controls', panel.id);
       button.addEventListener('click', () => {
