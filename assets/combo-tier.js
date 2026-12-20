@@ -90,7 +90,7 @@
       pick.append(image, el('small', '×' + quantities[index]));
       return pick;
     }));
-    const total = selection.length ? cost({cards: selection, counts: quantities}) + 'コスト' : '';
+    const total = selection.length ? String(cost({cards: selection, counts: quantities})) : '';
     const singleBlocked = selection.length === 1 && shared && !sharedSingles;
     const units = quantities.reduce((sum, count) => sum + count, 0);
     $('tier-pick-cost').textContent = singleBlocked ? total + ' · 1種類の共有登録は再デプロイ後に利用できます' : total;
@@ -119,7 +119,8 @@
       for (const entry of entries.filter(item => item.rank === rank)) {
         const item = el('article', '', 'tier-entry');
         item.id = 'combo-' + key(entry);
-        item.setAttribute('aria-label', name(entry));
+        const total = cost(entry);
+        item.setAttribute('aria-label', name(entry) + '、合計コスト ' + total);
         const icons = el('div', '', 'tier-icons');
         entry.cards.forEach((id, index) => {
           const wrapped = el('span', '', 'tier-icon');
@@ -130,14 +131,19 @@
           if (count > 1) wrapped.append(el('small', '×' + count));
           icons.append(wrapped);
         });
-        const description = el('p', cost(entry) + 'コスト', 'small');
+        const amount = el('span', String(total), 'tier-cost');
+        amount.title = '合計コスト ' + total;
         const votes = el('div', '', 'tier-votes');
-        for (const [vote, label] of [['up', '↑ 上へ'], ['stay', '＝ 妥当'], ['down', '↓ 下へ']]) {
+        for (const [vote, symbol, label] of [['up', '↑', '上へ'], ['stay', '＝', '妥当'], ['down', '↓', '下へ']]) {
           if ((rank === 'S' && vote === 'up') || (rank === 'D' && vote === 'down')) continue;
-          votes.append(button(label + ' ' + entry.votes[vote], () => voteFor(entry, vote), !ready || busy));
+          const control = button(symbol, () => voteFor(entry, vote), !ready || busy);
+          const description = label + '（' + entry.votes[vote] + '票）';
+          control.setAttribute('aria-label', description);
+          control.title = description;
+          votes.append(control);
         }
         if (canEdit(entry)) votes.append(button('編集', () => startEdit(entry), !ready || busy));
-        item.append(icons, description, votes);
+        item.append(icons, amount, votes);
         group.append(item);
       }
       if (!group.children.length) group.append(el('span', '登録なし', 'small'));

@@ -7,14 +7,14 @@
   <link rel="stylesheet" href="assets/style.css">
   <style>
     .tier-row[data-selected="true"] {outline:2px solid #487b52;outline-offset:1px}
-    .tier-row {display:grid;grid-template-columns:44px minmax(0,1fr);gap:7px;margin:.4rem 0;border:1px solid var(--border);border-radius:8px;overflow:hidden}
-    .tier-rank {display:grid;place-items:center;margin:0;border:0;min-height:44px;font:inherit;font-size:20px;font-weight:bold;color:#25251f;background:var(--rank-color);cursor:pointer}
-    .tier-entries {display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;padding:5px 5px 5px 0}
-    .tier-entry {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 7px;border:1px solid var(--border);border-radius:6px;padding:4px 6px;max-width:100%;box-sizing:border-box}
-    .tier-entry p {margin:0;line-height:1.3;overflow-wrap:anywhere}
+    .tier-row {display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px;margin:.25rem 0;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+    .tier-rank {display:grid;place-items:center;margin:0;border:0;min-height:36px;font:inherit;font-size:17px;font-weight:bold;color:#25251f;background:var(--rank-color);cursor:pointer}
+    .tier-entries {display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:2px 4px 2px 0}
+    .tier-entry {display:flex;flex-wrap:wrap;align-items:center;gap:4px;border:1px solid var(--border);border-radius:5px;padding:1px 3px;max-width:100%;box-sizing:border-box}
+    .tier-cost {font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
     .tier-icons {display:flex;align-items:center}
-    .tier-icons img {width:29px;height:29px;object-fit:contain}
-    .tier-entry .tier-votes {grid-column:1/-1;gap:4px}
+    .tier-icons img {width:25px;height:25px;object-fit:contain}
+    .tier-entry .tier-votes {gap:2px}
     .tier-card img {width:38px;height:38px;object-fit:contain}
     .tier-votes,.tier-controls {display:flex;flex-wrap:wrap;align-items:center;gap:6px}
     .tier-controls {margin:12px 0}
@@ -24,8 +24,9 @@
     .tier-pick small {font-size:12px}
     .tier-card[data-selected="true"] small {font-weight:bold}
     .tier-icons .tier-icon {position:relative;display:inline-flex}
-    .tier-icons .tier-icon + .tier-icon {margin-left:-8px}
-    .tier-icon small {position:absolute;bottom:0;right:0;background:#fff;color:#222;border-radius:3px;padding:0 2px;font-size:10px}
+    .tier-icons .tier-icon + .tier-icon {margin-left:-7px}
+    .tier-icon small {position:absolute;z-index:1;bottom:0;right:0;background:#fff;color:#222;border-radius:3px;padding:0 2px;font-size:9px;line-height:1.2}
+    .tier-icon:first-child:not(:only-child) small {right:auto;left:0}
     .tier-guide {margin:8px 0}
     .tier-guide summary {cursor:pointer}
     .tier-guide dl {display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0}
@@ -36,7 +37,7 @@
     .tier-card[data-selected="true"] {border-color:#487b52;background:#e2f1cc}
     .tier-cards button,.tier-controls button,.tier-controls select,.tier-votes button {min-height:38px;color:#263a28;border:1px solid #98ad93;border-radius:6px;background-color:#fff;font:inherit;cursor:pointer}
     .tier-controls button:disabled,.tier-votes button:disabled {opacity:.55;cursor:default}
-    .tier-votes button {min-height:30px;padding:2px 6px;font-size:.8em}
+    .tier-votes button {min-height:28px;min-width:26px;padding:0 4px;font-size:12px;line-height:1}
   </style>
 </head>
 <body>
@@ -45,7 +46,7 @@
     <aside class="sidebar"></aside>
     <main class="content">
       <h1>組み合わせTier表</h1>
-      <p>選んだカードの合計コストに対して、どれだけ有利を取れるかを評価します。隔日で投票を集計し、「上へ」か「下へ」が単独最多なら1段階移動します。</p>
+      <p>合計コストに対する強さを評価します。隔日集計で、↑か↓が単独最多ならTierが1段階動きます。</p>
       <details class="tier-guide">
         <summary>S〜Dの評価の目安</summary>
         <dl>
@@ -63,7 +64,7 @@
       <p class="small">1〜2種類・合計2体以上。選んだアイコンをタップすると1体減らせます。配置・更新後は1時間編集できます。</p>
       <div class="tier-controls" id="tier-control">
         <span id="tier-picks" class="tier-picks"></span>
-        <span id="tier-pick-cost" class="small" aria-live="polite"></span>
+        <span id="tier-pick-cost" class="small tier-cost" title="合計コスト" aria-live="polite"></span>
         <button id="tier-clear" type="button">選び直す</button>
         <button id="tier-cancel" type="button" hidden>編集をやめる</button>
         <span id="tier-placement" aria-live="polite">Tier未選択</span>
@@ -78,6 +79,6 @@
   <script src="data/wiki-data.js?v=20261218-weekly"></script>
   <script src="assets/card-sprite.js"></script>
   <script src="data/deck-config.js"></script>
-  <script src="assets/combo-tier.js?v=20261221-tier-tap"></script>
+  <script src="assets/combo-tier.js?v=20261221-tier-symbols"></script>
 </body>
 </html>
