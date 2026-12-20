@@ -120,20 +120,26 @@ function renderRecent() {
  if (!recentList) return;
  const decks = posts.slice(0, 3).map(deck => ({
   date: deck.publishedAt || '',
-  label: 'デッキ投稿 · ' + (deck.title || '無題') + '（' + (deck.author || '匿名') + '）',
+  kind: 'デッキ投稿',
+  label: deck.title || '無題',
+  author: deck.author || '匿名',
   href: '#community-decks'
  }));
  const entries = [...recentWiki, ...decks].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 3);
  const rows = entries.map(entry => {
   const row = make('li');
+  const meta = make('span', 'wiki-recent-meta');
   if (entry.date) {
    const date = make('time', '', entry.date.slice(5,10).replace('-', '/'));
    date.dateTime = entry.date.slice(0,10);
-   row.append(date);
+   meta.append(date, ' · ');
   }
+  meta.append(entry.kind);
+  row.append(meta);
   const link = make('a', '', entry.label);
   link.href = entry.href;
   row.append(link);
+  if (entry.author) row.append(make('span', 'wiki-recent-meta', 'by ' + entry.author));
   return row;
  });
  if (recentClip && rows.length < 3) rows.push(recentClip);
@@ -152,12 +158,14 @@ if (recentList && endpoint) {
   recentWiki = [
    ...(Array.isArray(articles) ? articles.filter(article => /^[a-f0-9-]{36}$/.test(article.id)).map(article => ({
     date: article.date || '',
-    label: '豆知識の投稿 · ' + article.title,
+    kind: '豆知識の投稿',
+    label: article.title,
     href: 'wiki-page.html?id=' + article.id
    })) : []),
    ...(Array.isArray(edits) ? edits.map(edit => ({
     date: edit.date || '',
-    label: '豆知識の編集',
+    kind: 'Wiki編集',
+    label: '豆知識',
     href: 'trivia.html'
    })) : [])
   ];

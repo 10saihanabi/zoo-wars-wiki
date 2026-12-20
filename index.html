@@ -12,10 +12,12 @@
 <style>
   .deck-wiki-menu { display: none; }
   .wiki-recent { overflow-wrap: anywhere; }
-  .wiki-recent h2 { font-size: 16px; margin: 0 0 6px; }
-  .wiki-recent ul { padding-left: 1.25em; margin: 6px 0; }
-  .wiki-recent li { margin: 4px 0; }
-  .wiki-recent time { margin-right: 6px; font-size: .85em; }
+  .wiki-recent.sidebox ul { list-style: none; margin: 0; padding: 0 10px; }
+  .wiki-recent.sidebox li { margin: 0; padding: 8px 0; line-height: 1.45; }
+  .wiki-recent li + li { border-top: 1px solid var(--border, #c9c9c9); }
+  .wiki-recent li > a { display: block; font-weight: 600; }
+  .wiki-recent-meta { display: block; font-size: 11px; color: #555; }
+  .wiki-recent > p { margin: 0; padding: 8px 10px; border-top: 1px solid var(--border, #c9c9c9); }
   @media (max-width: 760px) {
     .deck-wiki-menu:not(:empty) {
       display: block;
@@ -60,7 +62,7 @@
 <section class="sidebox wiki-recent" aria-labelledby="wiki-recent-heading">
   <h2 id="wiki-recent-heading">みんなの最近の更新</h2>
   <ul id="wiki-recent-list">
-    <li><time datetime="2026-12-20">12/20</time><a href="clips.html#koala-dance">小ネタ動画 · コアラダンス</a></li>
+    <li><span class="wiki-recent-meta"><time datetime="2026-12-20">12/20</time> · 小ネタ動画</span><a href="clips.html#koala-dance">コアラダンス</a></li>
   </ul>
   <p class="small"><a href="#community-decks">みんなのデッキ</a> ／ <a href="wiki-history.html">Wiki更新履歴</a></p>
 </section>
@@ -109,4 +111,4 @@
     menu.append(row, panel);
   })();
 </script>
-<script src="data/wiki-data.js?v=20261218-weekly"></script><script src="assets/card-sprite.js"></script><script src="data/deck-config.js"></script><script src="assets/deck-community.js?v=20261220-recent"></script></body></html>
+<script src="data/wiki-data.js?v=20261218-weekly"></script><script src="assets/card-sprite.js"></script><script src="data/deck-config.js"></script><script src="assets/deck-community.js?v=20261220-recent-layout"></script></body></html>
