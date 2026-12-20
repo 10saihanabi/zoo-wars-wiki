@@ -61,6 +61,7 @@
       <h3>★攻略</h3>
       <ul>
         <li><a href="trivia.html">豆知識</a></li>
+        <li><a href="clips.html">小ネタ動画</a></li>
       </ul>
 
       <hr>
@@ -97,6 +98,7 @@
     ['体験版プレイ', 'https://zoowars.studiogg.jp/?v=1.5.1'],
     ['カード一覧', 'cards.html'],
     ['豆知識', 'trivia.html'],
+    ['小ネタ動画', 'clips.html'],
     ['大会（仮）', 'tournament.html'],
     ['Discordに参加する', 'https://discord.gg/shvw73ctFb'],
     ['作者の他の作品', 'other-works.html'],
