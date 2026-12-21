@@ -55,4 +55,4 @@ function render(i){idx=Math.max(0,Math.min(hands.length-1,i));const h=hands[idx]
 function stop(){if(timer)clearTimeout(timer);timer=null;$('play').textContent='▶ 再生';}
 function scheduleNext(){if(idx>=hands.length-1){stop();return;}const speed=parseFloat($('speed').value)||1;let dt=(hands[idx+1].elapsed_sec-hands[idx].elapsed_sec)*1000/speed;dt=Math.max(60,Math.min(2500,dt));timer=setTimeout(()=>{render(idx+1);scheduleNext();},dt);}
 $('prev').onclick=()=>{stop();render(idx-1)};$('next').onclick=()=>{stop();render(idx+1)};$('slider').oninput=e=>{stop();render(+e.target.value-1)};$('play').onclick=()=>{if(timer){stop();return;}if(idx>=hands.length-1)render(0);$('play').textContent='⏸ 一時停止';scheduleNext();};$('speed').onchange=()=>{if(timer){stop();$('play').click();}};window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){stop();render(idx-1)}if(e.key==='ArrowRight'){stop();render(idx+1)}if(e.code==='Space'){e.preventDefault();$('play').click();}});render(0);
-</script><script src="assets/common-menu.js?v=20261222-trajectories"></script></body></html>
+</script><script src="assets/common-menu.js?v=20261222-board"></script></body></html>

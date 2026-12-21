@@ -55,8 +55,9 @@
       <h3>カード・攻略</h3>
       <ul>
         <li><a href="cards.html">カード一覧</a></li>
-        <li><a href="trajectories.html">動物と果物の軌道</a></li>
-        <li><a href="tier.html">組み合わせTier表 <small data-menu-new style="display:inline-block;font-size:10px;padding:0 3px;border-radius:4px;background:#fae3aa;color:#524012;font-weight:700">NEW</small></a></li>
+        <li><a href="trajectories.html">動物と果物の軌道 <small data-menu-new style="display:inline-block;font-size:10px;padding:0 3px;border-radius:4px;background:#fae3aa;color:#524012;font-weight:700">NEW</small></a></li>
+        <li><a href="board.html">盤面編集 <small data-menu-new style="display:inline-block;font-size:10px;padding:0 3px;border-radius:4px;background:#fae3aa;color:#524012;font-weight:700">NEW</small></a></li>
+        <li><a href="tier.html">組み合わせTier表</a></li>
         <li><a href="ringo-zan.html">リンゴ算とは？</a></li>
         <li><a href="trivia.html">豆知識</a></li>
       </ul>
@@ -93,6 +94,7 @@
     ['カード一覧', 'cards.html'],
     ['動物と果物の軌道', 'trajectories.html'],
     ['組み合わせTier表', 'tier.html'],
+    ['盤面編集', 'board.html'],
     ['豆知識', 'trivia.html'],
     ['小ネタ動画', 'clips.html'],
     ['大会（仮）', 'tournament.html'],
