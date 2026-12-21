@@ -29,7 +29,7 @@
         id="searchInput"
         class="search"
         type="search"
-        placeholder="カード・項目を検索"
+        placeholder="カード・攻略本文を検索"
       >
       <div
         id="searchResults"
@@ -131,28 +131,93 @@
   const results = document.getElementById('searchResults');
 
   if (input) {
-    input.addEventListener('input', () => {
-      const query = input.value.trim().toLowerCase();
-
-      if (!query) {
-        results.hidden = true;
-        results.innerHTML = '';
-        return;
+    const normalize = value => value.normalize('NFKC').toLowerCase();
+    const pageEntries = items.map(([title, href]) => ({title, href, category: 'ページ', body: ''}));
+    const sources = [
+      ['trivia.html', '豆知識', 'details[id]', 'summary'],
+      ['clips.html', '小ネタ動画', 'article[id]', 'h2'],
+      ['beginner.html', '初心者向け', 'section[id]', 'h2'],
+      ['ringo-zan.html', '攻略', 'main', 'h1'],
+      ['notes.html', 'note紹介', 'main', 'h1'],
+      ['updates.html', 'アップデート履歴', 'main', 'h1'],
+      ['other-works.html', '作者の他の作品', 'main', 'h1']
+    ];
+    const clean = value => value.replace(/\s+/g, ' ').trim();
+    async function read(path) {
+      const response = await fetch(path);
+      if (!response.ok) throw new Error('検索データを読み込めませんでした。');
+      return response.text();
+    }
+    let index;
+    let pending;
+    function loadIndex() {
+      const pages = sources.map(async ([path, category, selector, heading]) => {
+        const doc = new DOMParser().parseFromString(await read(path), 'text/html');
+        return Array.from(doc.querySelectorAll(selector), node => {
+          const title = node.querySelector(heading)?.textContent?.trim().replace(/^\d+\s+/, '');
+          if (!title) return null;
+          const href = node.id ? path + '#' + encodeURIComponent(node.id) : path;
+          return {title, category, href, body: clean(node.textContent)};
+        }).filter(Boolean);
+      });
+      const cardEntries = read('data/wiki-data.js').then(source => {
+        const data = JSON.parse(source.replace(/^\s*window\.ZOO_WIKI\s*=\s*/, '').replace(/;\s*$/, ''));
+        return data.cards.map(card => ({
+          title: card.name, href: card.slug + '.html', category: 'カード情報',
+          body: [card.desc, card.extra].filter(Boolean).join(' ')
+        }));
+      });
+      return Promise.allSettled([...pages, cardEntries]).then(all => {
+        const entries = all.flatMap(result => result.status === 'fulfilled' ? result.value : []);
+        const indexed = new Set(entries.map(entry => entry.href));
+        return [...entries, ...pageEntries.filter(entry => !indexed.has(entry.href))];
+      });
+    }
+    function renderSearch(entries) {
+      const query = normalize(input.value.trim());
+      results.hidden = !query;
+      results.replaceChildren();
+      if (!query) return;
+      const words = query.split(/\s+/);
+      const hits = entries.map(entry => {
+        const title = normalize(entry.title);
+        const body = normalize(entry.body);
+        if (!words.every(word => title.includes(word) || body.includes(word))) return null;
+        return {entry, score: title === query ? 3 : words.every(word => title.includes(word)) ? 2 : 1};
+      }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 12);
+      for (const {entry} of hits) {
+        const link = document.createElement('a');
+        link.href = entry.href;
+        link.textContent = entry.title;
+        const offset = normalize(entry.body).indexOf(words[0]);
+        const start = Math.max(0, offset - 20);
+        const snippet = entry.body.slice(start, start + 86);
+        const meta = document.createElement('small');
+        meta.style.display = 'block';
+        meta.textContent = entry.category + (snippet ? ' · ' + (start ? '…' : '') + snippet + (start + snippet.length < entry.body.length ? '…' : '') : '');
+        link.append(meta);
+        results.append(link);
       }
-
-      const hits = items
-        .filter(([name]) => name.toLowerCase().includes(query))
-        .slice(0, 10);
-
-      results.innerHTML = hits.length
-        ? hits
-          .map(([name, url]) => `<a href="${url}">${name}</a>`)
-          .join('')
-        : '該当なし';
-
-      results.hidden = false;
+      if (!hits.length) results.textContent = index ? '該当なし' : '攻略情報を検索中…';
+    }
+    input.addEventListener('input', () => {
+      renderSearch(index || pageEntries);
+      if (input.value.trim() && !pending) {
+        pending = loadIndex().then(entries => { index = entries; renderSearch(entries); });
+      }
     });
   }
+
+  function openLinkedDetails() {
+    const target = document.getElementById(location.hash.slice(1));
+    const details = target?.closest('details');
+    if (details && !details.open) {
+      details.open = true;
+      details.scrollIntoView();
+    }
+  }
+  if (location.hash) openLinkedDetails();
+  window.addEventListener('hashchange', openLinkedDetails);
 
   const main = document.querySelector('main');
   const sidebarMenu = sidebar.querySelector('nav.sidebox');
