@@ -12,7 +12,7 @@
     img.src = window.CARD_IMAGES[card.slug];
     img.alt = '';
     img.draggable = false;
-    if (direction === 'left') img.classList.add('board-left');
+    if (direction === 'right') img.classList.add('board-mirrored');
     return img;
   }
 
