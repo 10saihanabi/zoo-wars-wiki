@@ -55,6 +55,7 @@
       <h3>カード・攻略</h3>
       <ul>
         <li><a href="cards.html">カード一覧</a></li>
+        <li><a href="trajectories.html">動物と果物の軌道</a></li>
         <li><a href="tier.html">組み合わせTier表 <small data-menu-new style="display:inline-block;font-size:10px;padding:0 3px;border-radius:4px;background:#fae3aa;color:#524012;font-weight:700">NEW</small></a></li>
         <li><a href="ringo-zan.html">リンゴ算とは？</a></li>
         <li><a href="trivia.html">豆知識</a></li>
@@ -90,6 +91,7 @@
     ['初心者はこちら', 'beginner.html'],
     ['体験版プレイ', 'https://zoowars.studiogg.jp/?v=1.5.1'],
     ['カード一覧', 'cards.html'],
+    ['動物と果物の軌道', 'trajectories.html'],
     ['組み合わせTier表', 'tier.html'],
     ['豆知識', 'trivia.html'],
     ['小ネタ動画', 'clips.html'],
@@ -134,6 +136,7 @@
     const normalize = value => value.normalize('NFKC').toLowerCase();
     const pageEntries = items.map(([title, href]) => ({title, href, category: 'ページ', body: ''}));
     const sources = [
+      ['trajectories.html', '軌道', 'section.trajectory[id]', 'h2'],
       ['trivia.html', '豆知識', 'details[id]', 'summary'],
       ['clips.html', '小ネタ動画', 'article[id]', 'h2'],
       ['beginner.html', '初心者向け', 'section[id]', 'h2'],
@@ -157,7 +160,7 @@
           const title = node.querySelector(heading)?.textContent?.trim().replace(/^\d+\s+/, '');
           if (!title) return null;
           const href = node.id ? path + '#' + encodeURIComponent(node.id) : path;
-          return {title, category, href, body: clean(node.textContent)};
+          return {title: category === '軌道' ? title + 'の軌道' : title, category, href, body: clean(node.textContent)};
         }).filter(Boolean);
       });
       const cardEntries = read('data/wiki-data.js').then(source => {

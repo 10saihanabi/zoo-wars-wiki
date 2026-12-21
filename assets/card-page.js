@@ -1,7 +1,7 @@
 (() => {
   if (!window.__wikiMenuLoaded) {
     const menuScript = document.createElement('script');
-    menuScript.src = 'assets/common-menu.js?v=20261221-content-search';
+    menuScript.src = 'assets/common-menu.js?v=20261222-trajectories';
     document.head.appendChild(menuScript);
   }
 
@@ -64,6 +64,16 @@
         </p>
       </div>
     </div>
+
+    ${['ringo', 'usagi', 'melon'].includes(slug) ? `
+      <section class="box" id="trajectory">
+        <h2>軌道</h2>
+        <a href="assets/trajectories/${slug}.png">
+          <img src="assets/trajectories/${slug}.png" width="1440" height="572" loading="lazy" alt="${card.name}の軌道" style="display:block;width:100%;height:auto">
+        </a>
+        <p class="small"><a href="trajectories.html#${slug}">動物と果物の軌道で見る</a></p>
+      </section>
+    ` : ''}
 
     <h2>基本性能</h2>
     <div class="table-wrap">
