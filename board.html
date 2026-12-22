@@ -8,14 +8,15 @@
   <style>
     .board-field { position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: crosshair; }
     .board-field > img { display: block; width: 100%; height: auto; }
-    .board-field .board-piece { position: absolute; width: clamp(22px, 5.5%, 50px); transform: translate(-50%, -50%); pointer-events: none; }
+    .board-field .board-piece { position: absolute; width: clamp(20px, 5%, 45px); transform: translate(-50%, -50%); pointer-events: none; }
     .board-palette .board-mirrored { scale: -1 1; }
     .board-field .board-piece.board-mirrored { transform: translate(-50%, -50%) scaleX(-1); }
     .board-tools, .board-palette { display: flex; gap: 5px; flex-wrap: wrap; }
     .board-tools { margin: 8px 0; }
     .board-tools button, .board-palette button { font: inherit; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--text); cursor: pointer; min-height: 40px; }
-    .board-palette button { padding: 3px; }
-    .board-palette img { display: block; width: 36px; height: 36px; }
+    .board-palette button { padding: 5px; }
+    .board-fruits { display: flex; gap: 5px; flex-wrap: wrap; width: 100%; border-top: 1px solid var(--border); padding-top: 5px; }
+    .board-palette img { display: block; width: 32px; height: 32px; }
     .board-palette button[aria-pressed="true"] { outline: 2px solid #397245; outline-offset: -2px; background: #e5f0d9; }
     .board-tools button:disabled { opacity: .55; cursor: default; }
     .board-status { line-height: 1.4; margin: 6px 0; }
@@ -35,11 +36,11 @@
     <main class="content">
       <nav class="crumb"><a href="./">トップ</a> &gt; 盤面編集</nav>
       <h1>盤面編集</h1>
-      <p>下から動物と向きを選び、フィールドの置きたい場所をタップします。</p>
-      <button type="button" class="board-field" id="board-field" aria-label="動物を配置するフィールド" aria-describedby="board-status">
+      <p>下から動物・果物のアイコンと向きを選び、フィールドの置きたい場所をタップします。</p>
+      <button type="button" class="board-field" id="board-field" aria-label="動物・果物を配置するフィールド" aria-describedby="board-status">
         <img src="assets/board-field.jpg" width="1440" height="472" alt="">
       </button>
-      <p id="board-status" class="small board-status" role="status">動物を選んでください。</p>
+      <p id="board-status" class="small board-status" role="status">動物・果物を選んでください。</p>
       <div class="board-tools">
         <button type="button" id="board-undo" disabled>1つ戻す</button>
         <button type="button" id="board-clear" disabled>すべて消す</button>
@@ -63,6 +64,6 @@
   <script src="assets/common-menu.js?v=20261222-board"></script>
   <script src="data/wiki-data.js?v=20261218-weekly"></script>
   <script src="assets/card-sprite.js?v=20261216-images2"></script>
-  <script src="assets/board.js?v=20261222-png"></script>
+  <script src="assets/board.js?v=20261222-fruits"></script>
 </body>
 </html>

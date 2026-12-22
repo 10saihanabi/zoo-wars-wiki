@@ -3,7 +3,6 @@
   const status = document.getElementById('board-status');
   const undo = document.getElementById('board-undo');
   const clear = document.getElementById('board-clear');
-  const animals = window.ZOO_WIKI.cards.filter(card => card.kind.startsWith('動物'));
   const pieces = [];
   let selected;
 
@@ -18,7 +17,11 @@
 
   for (const [direction, label] of [['right', '右向き'], ['left', '左向き']]) {
     const palette = document.getElementById('board-' + direction);
-    for (const card of animals) {
+    const fruits = document.createElement('div');
+    fruits.className = 'board-fruits';
+    fruits.setAttribute('role', 'group');
+    fruits.setAttribute('aria-label', '果物（' + label + '）');
+    for (const card of window.ZOO_WIKI.cards) {
       const control = document.createElement('button');
       const name = card.name + '（' + label + '）';
       control.type = 'button';
@@ -32,8 +35,9 @@
         control.setAttribute('aria-pressed', 'true');
         status.textContent = name + 'を選択中';
       };
-      palette.append(control);
+      (card.kind === '果物' ? fruits : palette).append(control);
     }
+    palette.append(fruits);
   }
 
   function updateControls() {
@@ -42,7 +46,7 @@
 
   field.onclick = event => {
     if (!selected) {
-      status.textContent = '下から動物を選んでください。';
+      status.textContent = '下から動物・果物を選んでください。';
       return;
     }
     const rect = field.getBoundingClientRect();
