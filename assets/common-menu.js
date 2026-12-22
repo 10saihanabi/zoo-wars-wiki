@@ -74,6 +74,7 @@
       <ul>
         <li><a href="clips.html">小ネタ動画</a></li>
         <li><a href="notes.html">note紹介</a></li>
+        <li><a href="https://tga.squares.net/blog/12887" title="『動物園ウォーズ』主観100パーセントプレイヤー紹介！｜東京大学ゲーム研究会">プレイヤー紹介</a></li>
         <li><a href="other-works.html">作者の他の作品</a></li>
       </ul>
 
@@ -102,6 +103,7 @@
     ['作者の他の作品', 'other-works.html'],
     ['StudioGG', 'https://www.studiogg.jp/'],
     ['note紹介', 'notes.html'],
+    ['主観100パーセントプレイヤー紹介！（東京大学ゲーム研究会・ばんちっちばん）', 'https://tga.squares.net/blog/12887'],
     ['リンゴ算とは？', 'ringo-zan.html'],
     ['アップデート履歴', 'updates.html'],
     ['Wiki更新履歴', 'wiki-history.html'],
