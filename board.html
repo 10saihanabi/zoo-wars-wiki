@@ -19,6 +19,13 @@
     .board-palette button[aria-pressed="true"] { outline: 2px solid #397245; outline-offset: -2px; background: #e5f0d9; }
     .board-tools button:disabled { opacity: .55; cursor: default; }
     .board-status { line-height: 1.4; margin: 6px 0; }
+    #board-save, #board-download { background: #32643b; color: white; border-radius: 6px; padding: 6px 12px; border: 0; font-weight: bold; }
+    #board-save { margin-left: auto; }
+    #board-preview { width: min(860px, 94vw); box-sizing: border-box; padding: 12px; border: none; border-radius: 10px; }
+    #board-preview::backdrop { background: #0008; }
+    #board-preview img { display: block; width: 100%; -webkit-touch-callout: default; user-select: auto; }
+    #board-preview form { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; }
+    #board-preview p { margin: 8px 0 0; }
   </style>
 </head>
 <body>
@@ -36,7 +43,16 @@
       <div class="board-tools">
         <button type="button" id="board-undo" disabled>1つ戻す</button>
         <button type="button" id="board-clear" disabled>すべて消す</button>
+        <button type="button" id="board-save">画像を保存</button>
       </div>
+      <dialog id="board-preview" aria-label="盤面画像の保存">
+        <form method="dialog" class="board-tools">
+          <a id="board-download" download="動物園ウォーズ-盤面.png">PNGをダウンロード</a>
+          <button type="submit">閉じる</button>
+        </form>
+        <img alt="保存用の盤面画像">
+        <p class="small">スマホでは画像を長押しして保存することもできます。</p>
+      </dialog>
       <h2 id="board-right-title">右向き →</h2>
       <div class="board-palette" id="board-right" role="group" aria-labelledby="board-right-title"></div>
       <h2 id="board-left-title">← 左向き</h2>
@@ -47,6 +63,6 @@
   <script src="assets/common-menu.js?v=20261222-board"></script>
   <script src="data/wiki-data.js?v=20261218-weekly"></script>
   <script src="assets/card-sprite.js?v=20261216-images2"></script>
-  <script src="assets/board.js?v=20261222-direction"></script>
+  <script src="assets/board.js?v=20261222-png"></script>
 </body>
 </html>
