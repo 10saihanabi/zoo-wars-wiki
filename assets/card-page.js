@@ -37,7 +37,7 @@
     .filter((item) => item.cost === card.cost && item.slug !== slug)
     .slice(0, 8);
 
-  document.title = `${card.name} - 動物園ウォーズ攻略Wiki`;
+  if (!document.body.dataset.slug) document.title = `${card.name} - 動物園ウォーズ攻略Wiki`;
 
   document.getElementById('content').innerHTML = `
     <nav class="crumb">

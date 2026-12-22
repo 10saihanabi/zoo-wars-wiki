@@ -1,13 +1,15 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>動物園ウォーズ攻略Wiki | デッキメーカー</title>
+<title>動物園ウォーズ攻略Wiki｜デッキメーカー・みんなのデッキ</title>
+<meta name="description" content="動物園ウォーズのカードを6枚選んでデッキを作成・共有。みんなの投稿デッキを探したり、初心者向けの組み方や組み合わせTier表、カード別の性能を確認したりできます。">
 <link rel="canonical" href="https://10saihanabi.github.io/zoo-wars-wiki/">
+
 <script>
   if (location.pathname.endsWith('/index.html')) {
     history.replaceState(history.state, '', './' + location.search + location.hash);
   }
 </script>
-<meta name="description" content="動物園ウォーズのデッキメーカーと攻略Wiki。6枚のカードでデッキを作成・共有し、みんなのデッキや攻略情報をチェックできます。">
+
 <link rel="stylesheet" href="assets/style.css?v=20261217-bear2"><link rel="stylesheet" href="assets/deck-community.css?v=20261216-edit1">
 <style>
   main.content .wiki-edit-tools, main.content .wiki-edit-panel { display: none; }
@@ -36,6 +38,8 @@
     .wiki-recent li > a { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .wiki-recent li > .wiki-recent-meta:last-child { grid-column: 2; }
   }
+  .home-guide li { margin: 6px 0; }
+  .home-guide a { font-weight: bold; }
 </style>
 </head><body><header class="header"><div class="header-inner"><a class="site-title" href="./">動物園ウォーズ攻略Wiki</a></div></header>
 <div class="layout"><aside class="sidebar"></aside><main class="content">
@@ -45,6 +49,18 @@
 <div class="deck-actions"><button type="button" id="previewDeck">紹介プレビュー</button><button type="button" id="copyDeck">共有URLをコピー</button><button type="button" id="saveDeck">下書き保存</button><button type="submit" id="submitDeck">投稿する</button></div><p id="deckStatus" role="status" class="small"></p></form>
 <div id="deckPreview" hidden><h2>紹介プレビュー</h2><div id="previewContent"></div></div>
 <section id="community-decks"><h2>みんなのデッキ</h2><label>ゲームバージョン<select id="deckVersionFilter" style="display:block;width:100%;max-width:360px;padding:9px;border:1px solid #bbb;border-radius:6px;font:inherit;margin-bottom:10px"><option>読み込み中…</option></select></label><label>検索（カード名・デッキ名・投稿者）<input type="search" id="deckSearch"></label><p id="listStatus" class="small" role="status"></p><div id="deckPosts"></div></section>
+<section aria-labelledby="guide-title" class="home-guide">
+  <h2 id="guide-title">動物園ウォーズ攻略ガイド</h2>
+  <ul>
+    <li><a href="beginner.html">初心者向けデッキの組み方</a>　6枚の役割と対戦中に見るポイントを知る。</li>
+    <li><a href="cards.html">全カード一覧</a>　動物や果物のコストと攻撃の特徴を調べる。</li>
+    <li><a href="tier.html">組み合わせTier表</a>　出す順番や枚数ごとにコンボの評価を見る。</li>
+    <li><a href="ringo-zan.html">リンゴ算の使い方</a>　城のHPに換算してコストの損得を考える。</li>
+    <li><a href="trivia.html">対戦の小技・豆知識</a>　カードを出すタイミングや相手の動きを止める方法を調べる。</li>
+    <li><a href="trajectories.html">動物と果物の軌道</a>　リンゴやウサギがどこで跳ねるかを画像で確認する。</li>
+    <li><a href="board.html">盤面編集</a>　動物や果物を置いて、作戦を画像で共有する。</li>
+  </ul>
+</section>
 </main></div>
 <div class="wiki-recent-wrap">
 <section class="sidebox wiki-recent" aria-labelledby="wiki-recent-heading">
