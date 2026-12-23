@@ -33,11 +33,24 @@ function read(){const d={cards:slots.slice(),roles:roles.slice()};for(const f of
 function valid(d){return d&&Array.isArray(d.cards)&&d.cards.length===6&&d.cards.every(id=>cards.has(id))&&new Set(d.cards).size===6;}
 function load(d){if(!d||!Array.isArray(d.cards)||d.cards.length!==6)return;const seen=new Set();slots=d.cards.map(id=>{if(!cards.has(id)||seen.has(id))return null;seen.add(id);return id;});roles=slots.map((id,i)=>id?String(d.roles?.[i]||'').slice(0,80):'');for(const f of fields)form.elements[f].value=String(d[f]||'').slice(0,form.elements[f].maxLength);render();}
 function canEdit(d){return typeof d.editableUntil==='number'&&Number.isFinite(d.editableUntil)&&Date.now()<d.editableUntil;}
+function showCardInfo(id){
+ const c=cards.get(id);if(!c)return;
+ const dialog=make('dialog');dialog.setAttribute('aria-label',c.name+'のカード情報');
+ Object.assign(dialog.style,{maxWidth:'min(420px, 90vw)',width:'100%',boxSizing:'border-box',border:'1px solid #aaa',borderRadius:'12px',padding:'20px',background:'Canvas',color:'CanvasText',maxHeight:'85vh',overflow:'auto'});
+ const close=make('button','','閉じる');close.type='button';close.onclick=()=>dialog.close();
+ const title=make('h3','',c.name);dialog.append(close,title,icon(id));
+ const stats=make('dl');for(const [label,value] of [['コスト',c.cost],['体力',c.hp],['ダメージ',c.damage],['毎秒ダメージ',c.dps],['移動速度',c.speed]]){if(value!=null&&value!=='—'){stats.append(make('dt','',label),make('dd','',String(value)));}}
+ dialog.append(stats);if(c.desc)dialog.append(make('p','',c.desc));if(c.extra&&c.extra!=='—')dialog.append(make('p','',c.extra));
+ const link=make('a','','詳しい攻略情報を見る');link.href='card.html?card='+encodeURIComponent(id);dialog.append(link);
+ const search=make('button','','このカードを含むデッキを探す');search.type='button';search.style.display='block';search.style.marginTop='12px';search.onclick=()=>{dialog.close();$('deckSearch').value=c.name;postLimit=10;renderPosts();$('deckPosts').scrollIntoView({block:'start'});};dialog.append(search);
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();}});
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();close.focus();
+}
 function postView(d,expanded=false){
  const box=make('article','deck-post');
  box.append(make('h3','',d.title||'無題'),make('p','deck-meta',[d.author||'匿名',d.version?'Ver. '+d.version:'',d.publishedAt||''].filter(Boolean).join(' / ')));
  const row=make('div','deck-slots deck-post-cards');
- d.cards.forEach(id=>{const c=make('div','deck-slot');c.append(icon(id,!expanded));row.append(c);});box.append(row);
+ d.cards.forEach(id=>{const c=make('div','deck-slot');const b=make('button');b.type='button';b.title=cards.get(id).name+'のカード情報を見る';b.setAttribute('aria-label',b.title);b.append(icon(id,!expanded));b.onclick=()=>showCardInfo(id);c.append(b);row.append(c);});box.append(row);
  const detail=make('details','deck-post-details');detail.open=expanded;
  detail.append(make('summary','','デッキ詳細を見る'));
  if(d.roles?.some(Boolean)){detail.append(make('h4','','カードの役割'));d.cards.forEach((id,i)=>{if(d.roles[i])detail.append(make('p','',(cards.get(id)?.name||'未選択')+'：'+d.roles[i]));});}
