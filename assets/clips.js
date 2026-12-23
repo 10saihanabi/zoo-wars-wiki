@@ -58,9 +58,89 @@
     frame.src = 'https://drive.google.com/file/d/' + encodeURIComponent(item.id) + '/preview' + key;
     const player = document.createElement('div');
     player.className = 'clip-player';
-    player.append(frame);
+    const mobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1) || matchMedia('(pointer:coarse)').matches;
+    const start = document.createElement('button');
+    start.type = 'button';
+    start.className = 'clip-start';
+    start.textContent = '▶ 再生';
+    start.setAttribute('aria-live','polite');
+    let controller, objectUrl;
+    function cleanup() {
+      controller?.abort();
+      playerSizes.unobserve(player);
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = '';
+    }
+    article.releasePlayer = cleanup;
+    function embed() {
+      cleanup();
+      player.replaceChildren(frame);
+      if (mobile) player.classList.add('clip-tall');
+      else playerSizes.observe(player);
+    }
+    function fallback() {
+      if (!article.isConnected) return;
+      cleanup();
+      start.disabled = false;
+      start.textContent = '別のプレーヤーで再生';
+      start.onclick = embed;
+      player.replaceChildren(start);
+    }
+    start.onclick = async () => {
+      cleanup();
+      start.disabled = true;
+      player.replaceChildren(start);
+      start.textContent = '読み込み中… 0%';
+      controller = new AbortController();
+      const {signal} = controller;
+      const parts = [];
+      let next = 0, loaded = 0, mime;
+      async function worker() {
+        while (next * item.partSize < item.size) {
+          const index = next++;
+          const src = new URL(endpoint);
+          src.searchParams.set('clip',item.id);
+          src.searchParams.set('part',index);
+          const response = await fetch(src,{signal,credentials:'omit',cache:'no-store'});
+          const result = await response.json();
+          if (!result.ok || !['video/mp4','video/quicktime'].includes(result.mime)) throw Error();
+          const raw = atob(result.data);
+          if (raw.length !== Math.min(item.partSize,item.size-index*item.partSize)) throw Error();
+          const bytes = new Uint8Array(raw.length);
+          for (let i=0;i<raw.length;i++) bytes[i] = raw.charCodeAt(i);
+          parts[index] = bytes;
+          mime = result.mime;
+          loaded += bytes.length;
+          start.textContent = '読み込み中… ' + Math.floor(100*loaded/item.size) + '%';
+        }
+      }
+      try {
+        await Promise.all([worker(),worker()]);
+        if (signal.aborted) return;
+        const video = document.createElement('video');
+        video.controls = video.playsInline = true;
+        video.setAttribute('aria-label',item.title);
+        video.onerror = fallback;
+        objectUrl = URL.createObjectURL(new Blob(parts,{type:mime}));
+        parts.length = 0;
+        video.src = objectUrl;
+        player.replaceChildren(video);
+        // Safari may require a second tap after an asynchronous load.
+        video.play().catch(()=>{ if (video.error) fallback(); });
+      } catch {
+        if (!signal.aborted) fallback();
+      }
+    };
     article.append(heading, player, author);
-    playerSizes.observe(player);
+    if (item.size > 0 && item.partSize > 0 && mobile) player.append(start);
+    else {
+      embed();
+      if (item.size > 0 && item.partSize > 0) {
+        start.textContent = '標準プレーヤーで再生';
+        author.append(' ／ ',start);
+      }
+    }
     article.dataset.signature = JSON.stringify(item);
     return article;
   }
@@ -70,7 +150,7 @@
     const signatures = new Set(items.map(item => JSON.stringify(item)));
     for (const node of Array.from(container.children)) {
       if (!signatures.has(node.dataset.signature)) {
-        playerSizes.unobserve(node.querySelector('.clip-player'));
+        node.releasePlayer();
         node.remove();
       }
     }
