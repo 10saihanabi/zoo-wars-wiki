@@ -36,44 +36,60 @@
     const author = document.createElement('p');
     author.className = 'small';
     author.textContent = 'by ' + item.author;
-    const play = document.createElement('button');
-    play.className = 'clip-button secondary';
-    play.type = 'button';
-    play.textContent = '動画を読み込む（' + item.seconds + '秒）';
-    play.onclick = () => {
-      const base = 'https://drive.google.com/file/d/' + encodeURIComponent(item.id);
-      const key = item.key ? '?resourcekey=' + encodeURIComponent(item.key) : '';
-      const frame = document.createElement('iframe');
-      frame.src = base + '/preview' + key;
-      frame.title = item.title;
-      frame.allowFullscreen = true;
-      const link = document.createElement('a');
-      link.href = base + '/view' + key;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = 'Googleドライブで開く';
-      play.replaceWith(frame, link);
-    };
-    article.append(heading, play, author);
+    author.textContent += ' ／ ' + item.seconds + '秒';
+    const frame = document.createElement('iframe');
+    frame.title = item.title;
+    frame.loading = 'lazy';
+    frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+    frame.allowFullscreen = true;
+    frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
+    const key = item.key ? '?resourcekey=' + encodeURIComponent(item.key) : '';
+    frame.src = 'https://drive.google.com/file/d/' + encodeURIComponent(item.id) + '/preview' + key;
+    article.append(heading, frame, author);
+    article.dataset.signature = JSON.stringify(item);
     return article;
   }
 
+  function showItems(items) {
+    const container = $('community');
+    const signatures = new Set(items.map(item => JSON.stringify(item)));
+    for (const node of Array.from(container.children)) {
+      if (!signatures.has(node.dataset.signature)) node.remove();
+    }
+    items.forEach((item,i) => {
+      const current = container.children[i];
+      if (current?.dataset.signature !== JSON.stringify(item)) container.insertBefore(card(item),current || null);
+    });
+    const target = location.hash.slice(1);
+    if (target.startsWith('clip-') && !initialLoad) document.getElementById(target)?.scrollIntoView();
+    initialLoad = true;
+  }
+
+  let initialLoad = false;
   async function load() {
     if (loading) return loading;
     if (!endpoint) { note(preparing); return; }
+    $('refresh').disabled = true;
+    state.textContent = '投稿動画を読み込み中…';
     loading = fetch(endpoint, {credentials:'omit', cache:'no-store'}).then(r=>r.json()).then(result => {
       if (!result.ok || !Array.isArray(result.items)) throw new Error();
       ready = !result.paused;
       state.textContent = ready ? '' : '現在、動画の投稿受付を停止しています。';
-      $('community').replaceChildren(...result.items.map(card));
+      showItems(result.items);
     }).catch(() => {
       state.textContent = '現在、投稿データを取得できません。時間をおいてお試しください。';
     }).finally(() => {
+      $('refresh').disabled = false;
       loading = null;
       if (dialog.open && !busy && !feedback.hasAttribute('data-error')) note(ready ? '' : state.textContent || preparing);
     });
     return loading;
   }
+  $('refresh').onclick = load;
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !busy && !dialog.open) load();
+  });
+  window.addEventListener('pageshow', e => { if (e.persisted && !busy) load(); });
   $('open').onclick = () => {
     dialog.showModal();
     if (!ready) { note('受付状況を確認中…'); load(); }
