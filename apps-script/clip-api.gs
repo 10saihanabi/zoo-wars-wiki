@@ -6,7 +6,7 @@ const BUSY = '混雑しています。少し時間をおいて再試行してく
 const FULL = '保存容量が上限に近いため、現在投稿を受け付けていません。';
 const props = () => PropertiesService.getScriptProperties();
 const sheet = () => SpreadsheetApp.openById(props().getProperty('BOOK')).getSheetByName('動画投稿');
-const rows = sh => sh.getLastRow() < 2 ? [] : sh.getRange(2,1,sh.getLastRow()-1,9).getValues();
+const rows = sh => sh.getLastRow() < 2 ? [] : sh.getRange(2,1,sh.getLastRow()-1,10).getValues();
 const json = data => ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
 function check(ok, message) { if (!ok) throw new Error('公開用:' + message); }
 function api(url, options = {}) {
@@ -38,6 +38,7 @@ function setupClips() {
     sh.hideColumns(8,2);
   }
   props().setProperty('BOOK',book.getId());
+  prepareClipStatuses();
   onOpen();
 }
 function onOpen() {
@@ -47,41 +48,116 @@ function onOpen() {
 }
 function pauseClips() { props().setProperty('PAUSED','1'); }
 function resumeClips() { props().deleteProperty('PAUSED'); }
-function publishClip() { moderate_('公開'); }
-function hideClip() { moderate_('非公開'); }
-function discardClip() { moderate_('削除'); }
-function moderate_(action) {
-  const sh = SpreadsheetApp.getActiveSheet(), range = sh.getActiveRange(), n = range.getRow();
-  if (sh.getName()!=='動画投稿' || n<2 || range.getNumRows()!==1) throw Error('動画を1行選択してください。');
-  const row = sh.getRange(n,1,1,9).getValues()[0], id = row[7];
-  if (!id || row[1]==='削除') throw Error('管理対象の動画を選択してください。');
-  const ui=SpreadsheetApp.getUi();
-  if (ui.alert('「'+row[2]+'」を'+action+'にしますか？',ui.ButtonSet.YES_NO)!==ui.Button.YES) return;
+const CLIP_STATES = ['pending','approved','private','deleted'];
+function clipState_(value) {
+  return ({'確認待ち':'pending','公開':'approved','非公開':'private','削除':'deleted'})[value] || value;
+}
+function clipRule_() {
+  return SpreadsheetApp.newDataValidation().requireValueInList(CLIP_STATES,true)
+    .setAllowInvalid(false).setHelpText('approved で公開、private で非公開、deleted でゴミ箱へ移動').build();
+}
+// Run once after deploying, then install clipStatusEdited as a spreadsheet edit trigger.
+function prepareClipStatuses() {
   const lock=LockService.getScriptLock();
-  lock.waitLock(10000);
+  lock.waitLock(30000);
   try {
-    if(sh.getRange(n,8).getValue()!==id) throw Error('選択行が変わりました。');
-    const f=DriveApp.getFileById(id);
-    if(!read('files/'+id+'?fields=parents').parents.includes(props().getProperty('FOLDER'))) throw Error('保存先が異なります。');
-    if(action==='公開') {
-      const meta=read('files/'+id+'?fields=size,videoMediaMetadata');
-      const ms=Number((meta.videoMediaMetadata||{}).durationMillis);
-      if (!(ms>0)) throw Error('動画の解析が未完了です。Driveで再生できるようになってから再試行してください。');
-      if (ms>MAX_SEC*1000 || Number(meta.size)>MAX_SIZE) throw Error('2分15秒または100MBを超えています。');
-      f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      sh.getRange(n,5).setValue(Math.ceil(ms/1000));
-      sh.getRange(n,9).setValue(f.getResourceKey() || '');
-    } else {
-      f.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);
-      if(action==='削除') f.setTrashed(true);
+    const sh=sheet();
+    if (sh.getRange('J1').getValue()!=='Applied' && sh.getRange('J:J').getValues().some(r=>r[0]!=='')) throw Error('J列は使用中です。');
+    const list=rows(sh),states=list.map(r=>{
+      const v=clipState_(r[9]||r[1]);
+      if(!r[7] || !CLIP_STATES.includes(v))throw Error('既存の状態を確認してください。');
+      if(v==='approved' && DriveApp.getFileById(r[7]).getSharingAccess()!==DriveApp.Access.ANYONE_WITH_LINK) return ['pending'];
+      return [v];
+    });
+    sh.getRange('J1').setValue('Applied');
+    sh.getRange('B1').setValue('Status').setNote('approved でリンク共有・Wiki公開。private で非公開。deleted でゴミ箱へ。1件ずつ変更してください。');
+    sh.getRange(2,2,sh.getMaxRows()-1,1).setDataValidation(clipRule_());
+    if(states.length){
+      sh.getRange(2,10,states.length,1).setValues(states);
+      sh.getRange(2,2,states.length,1).setValues(states);
     }
-    sh.getRange(n,2).setValue(action);
+    sh.hideColumns(8,3);
+    sh.setColumnWidth(2,128);
     SpreadsheetApp.flush();
-  } finally { lock.releaseLock(); }
+    console.log('Statuses',states.flat().join(','),sh.getRange('B2').getDataValidation().getCriteriaValues()[0].join(','));
+  } finally {lock.releaseLock();}
+}
+function clipStatusEdited(e) {
+  if(!e||!e.range)return;
+  const range=e.range,sh=range.getSheet();
+  if(sh.getName()!=='動画投稿'||sh.getParent().getId()!==props().getProperty('BOOK')||
+    range.getColumn()>2||range.getLastColumn()<2||range.getLastRow()<2)return;
+  const single=range.getNumRows()===1&&range.getNumColumns()===1;
+  const end=Math.min(range.getLastRow(),sh.getLastRow());
+  for(let n=Math.max(2,range.getRow());n<=end;n++){
+    const cell=sh.getRange(n,2);
+    if(single && e.value!==undefined && String(cell.getValue())!==String(e.value))return;
+    applyClip_(sh,n,single&&!cell.getFormula()?String(e.value||''):'',sh.getRange(n,8).getValue(),true);
+  }
+}
+function publishClip() { moderate_('approved'); }
+function hideClip() { moderate_('private'); }
+function discardClip() { moderate_('deleted'); }
+function moderate_(action) {
+  const sh=SpreadsheetApp.getActiveSheet(),range=sh.getActiveRange(),n=range.getRow();
+  if(sh.getName()!=='動画投稿'||n<2||range.getNumRows()!==1)throw Error('動画を1行選択してください。');
+  const row=sh.getRange(n,1,1,10).getValues()[0],ui=SpreadsheetApp.getUi();
+  if(!row[7])throw Error('管理対象の動画を選択してください。');
+  if(ui.alert('「'+row[2]+'」を '+action+' にしますか？',ui.ButtonSet.YES_NO)===ui.Button.YES)
+    applyClip_(sh,n,action,row[7],false);
+}
+function applyClip_(sh,n,action,id,edited) {
+  const lock=LockService.getScriptLock();
+  lock.waitLock(30000);
+  const cell=sh.getRange(n,2),applied=sh.getRange(n,10);
+  let previous,changed=false,file;
+  const same=()=>sh.getRange(n,8).getValue()===id;
+  try {
+    if(!same())return;
+    previous=clipState_(applied.getValue()||'pending');
+    if(!id){cell.clearContent();return;}
+    cell.setDataValidation(clipRule_());
+    if(!CLIP_STATES.includes(action))throw Error('プルダウンで1件ずつ選んでください。');
+    if(edited && cell.getValue()!==action)return;
+    if(previous==='deleted'&&action!=='deleted')throw Error('ゴミ箱に移動済みです。');
+    if(previous!==action){
+      file=DriveApp.getFileById(id);
+      const meta=read('files/'+id+'?fields=parents,trashed,size,videoMediaMetadata');
+      if(meta.trashed||!meta.parents||!meta.parents.includes(props().getProperty('FOLDER')))throw Error('保存先が異なります。');
+      if(!same()||(edited&&cell.getValue()!==action))return;
+      if(action==='approved'){
+        const ms=Number((meta.videoMediaMetadata||{}).durationMillis);
+        if(!(ms>0))throw Error('動画解析中です。Driveで再生できてから再試行してください。');
+        if(ms>MAX_SEC*1000||!(Number(meta.size)<=MAX_SIZE))throw Error('2分15秒または100MBを超えています。');
+        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);
+        changed=true;
+        if(file.getSharingAccess()!==DriveApp.Access.ANYONE_WITH_LINK)throw Error('共有設定を確認してください。');
+        sh.getRange(n,5).setValue(Math.ceil(ms/1000));
+        sh.getRange(n,9).setValue(file.getResourceKey()||'');
+      }else{
+        file.setSharing(DriveApp.Access.PRIVATE,DriveApp.Permission.NONE);
+        previous='private';
+        if(action==='deleted'){file.setTrashed(true);previous='deleted';}
+      }
+    }
+    if(!same())throw Error('行が移動しました。');
+    applied.setValue(action);
+    if(!edited||cell.getValue()===action)cell.setValue(action).clearNote();
+    SpreadsheetApp.flush();
+  }catch(err){
+    if(changed)file.setSharing(DriveApp.Access.PRIVATE,DriveApp.Permission.NONE);
+    if(previous&&same()){
+      applied.setValue(previous);
+      if(!edited||!action||cell.getValue()===action)cell.setValue(previous).setNote(String(err.message));
+      SpreadsheetApp.flush();
+    }
+    if(!edited)throw err;
+    console.warn(err.message);
+  } finally {lock.releaseLock();}
 }
 function doGet() {
   try {
-    const items=rows(sheet()).filter(r=>r[1]==='公開').reverse().map(r=>({
+    const items=rows(sheet()).filter(r=>(r[1]==='approved' && r[9]==='approved')||(!r[9] && r[1]==='公開')).reverse().map(r=>({
       title:r[2],author:r[3],seconds:r[4],id:r[7],key:r[8] || ''
     }));
     return json({ok:true,items,paused:!!props().getProperty('PAUSED')});
@@ -124,7 +200,7 @@ function upload_(p) {
     check(active<5,BUSY);
     const history=rows(sheet());
     check(history.filter(r=>Date.now()-new Date(r[0]).getTime()<86400000).length+active<20 &&
-      history.filter(r=>r[1]==='確認待ち').length+active<30,'受付上限に達しました。後ほどお試しください。');
+      history.filter(r=>clipState_(r[9]||r[1])==='pending').length+active<30,'受付上限に達しました。後ほどお試しください。');
     check(available()>=reserved+p.size,FULL);
     check(DriveApp.getFolderById(all.FOLDER).getSharingAccess()===DriveApp.Access.PRIVATE,'保存先を確認中です。');
     const mime=p.mov?'video/quicktime':'video/mp4';
@@ -175,8 +251,9 @@ function upload_(p) {
 }
 function record_(key,state) {
   const sh=sheet();
-  sh.appendRow([new Date(),'確認待ち',state.title,state.author,state.seconds,state.size,
-    'https://drive.google.com/file/d/'+state.id+'/view',state.id,'']);
+  sh.appendRow([new Date(),'pending',state.title,state.author,state.seconds,state.size,
+    'https://drive.google.com/file/d/'+state.id+'/view',state.id,'','pending']);
+  sh.getRange(sh.getLastRow(),2).setDataValidation(clipRule_());
   SpreadsheetApp.flush();
   return markDone_(key);
 }
