@@ -38,6 +38,10 @@
       frame.style.transform = 'scale(' + (contentRect.width / width) + ')';
     }
   });
+  const workerURL = new URL('clip-stream.js', location.href).href;
+  if (endpoint && navigator.serviceWorker) {
+    navigator.serviceWorker.register(workerURL,{scope:'./clips.html',updateViaCache:'none'}).catch(()=>{});
+  }
   function card(item) {
     const article = document.createElement('article');
     article.className = 'clip';
@@ -87,7 +91,34 @@
       start.onclick = embed;
       player.replaceChildren(start);
     }
-    start.onclick = async () => {
+    start.onclick = () => {
+      if (navigator.serviceWorker?.controller?.scriptURL !== workerURL ||
+          item.partSize !== 3*1024*1024 || !window.ReadableStream) return download();
+      cleanup();
+      const video = document.createElement('video');
+      video.controls = video.playsInline = true;
+      video.setAttribute('aria-label',item.title);
+      const src = new URL('clip-media.mp4',location.href);
+      src.search = new URLSearchParams({clip:item.id,size:item.size,play:Date.now()});
+      const notice = document.createElement('span');
+      notice.className = 'clip-loading';
+      notice.textContent = '読み込み中…';
+      player.replaceChildren(video,notice);
+      const timer = setTimeout(recover,30000);
+      function recover() {
+        clearTimeout(timer);
+        if (!video.isConnected) return;
+        video.onerror = null;
+        video.removeAttribute('src');
+        video.load();
+        download();
+      }
+      video.onerror = recover;
+      video.onloadeddata = () => { clearTimeout(timer); notice.remove(); };
+      video.src = src.href;
+      video.play().catch(()=>{ if (video.error) recover(); });
+    };
+    async function download() {
       cleanup();
       start.disabled = true;
       player.replaceChildren(start);
