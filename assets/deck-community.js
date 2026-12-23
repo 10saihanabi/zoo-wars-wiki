@@ -98,6 +98,7 @@ function scheduleExpiry(){
  if(Number.isFinite(next))expiryTimer=setTimeout(scheduleExpiry,Math.max(10,next-Date.now()+10));
 }
 function renderPosts(){
+ if(!hasList)return;
  const q=$('deckSearch').value.trim().toLowerCase(),root=$('deckPosts'),v=versionFilter.value||'v:'+currentVersion;
  root.replaceChildren();
  const group=posts.filter(d=>v==='all'||v==='v:'+versionOf(d));
@@ -185,7 +186,100 @@ if (recentList && endpoint) {
   renderRecent();
  }).catch(() => {});
 }
-window.zooDeckReceive=data=>{if(Array.isArray(data)){try{sessionStorage.setItem('zoo-public-decks-cache-v1',JSON.stringify({time:Date.now(),data}));}catch{}}posts=Array.isArray(data)?data.filter(valid).sort((a,b)=>String(b.publishedAt||'').localeCompare(String(a.publishedAt||''))):[];updateVersions();renderPosts();renderRecent();};
-if(endpoint){$('listStatus').textContent='公開デッキを読み込み中…';const s=make('script');s.src=endpoint+'?action=list&ts='+Date.now();s.onerror=()=>{$('listStatus').textContent='投稿一覧の読み込みに失敗しました。';};document.head.append(s);}else{$('listStatus').textContent='投稿受付・公開一覧は準備中です。';renderPosts();}
+const cacheKey='zoo-public-decks-cache-v1';
+const listStatus=$('listStatus');
+const listNotice=make('div','small');
+listNotice.setAttribute('role','status');
+listStatus.before(listNotice);
+let loadingList=false, hasList=false;
+
+function displayDecks(data){
+ const previous=versionFilter.value;
+ posts=data.filter(valid).sort((a,b)=>String(b.publishedAt||'').localeCompare(String(a.publishedAt||'')));
+ updateVersions();
+ if(hasList && Array.from(versionFilter.options).some(o=>o.value===previous))versionFilter.value=previous;
+ hasList=true;
+ versionFilter.disabled=false;
+ renderPosts();
+ renderRecent();
+}
+
+async function fetchDecks(){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),12000);
+ try{
+  const response=await fetch(endpoint+'?action=list&ts='+Date.now(),{
+   credentials:'omit',cache:'no-store',signal:controller.signal
+  });
+  if(!response.ok)throw Error('HTTP '+response.status);
+  // Read the existing Apps Script wrapper as data, without executing it.
+  const match=(await response.text()).trim().match(/^window\.zooDeckReceive\(([\s\S]*)\);$/);
+  if(!match)throw Error('Invalid deck response');
+  const data=JSON.parse(match[1]);
+  if(!Array.isArray(data))throw Error('Invalid deck list');
+  return data;
+ }finally{clearTimeout(timer);}
+}
+
+// Retain the original transport for browsers that cannot read the redirect via fetch.
+function scriptDecks(){
+ return new Promise((resolve,reject)=>{
+  const script=make('script');
+  const timer=setTimeout(fail,12000);
+  function finish(){
+   clearTimeout(timer);
+   script.remove();
+   delete window.zooDeckReceive;
+  }
+  function fail(){finish();reject(Error('Deck list unavailable'));}
+  window.zooDeckReceive=data=>{
+   if(document.currentScript!==script)return;
+   if(!Array.isArray(data))return fail();
+   finish();
+   resolve(data);
+  };
+  script.onerror=fail;
+  script.onload=()=>{if(script.isConnected)fail();};
+  script.src=endpoint+'?action=list&ts='+Date.now();
+  document.head.append(script);
+ });
+}
+
+async function refreshDecks(){
+ if(loadingList)return;
+ loadingList=true;
+ listNotice.textContent='公開デッキを読み込み中…';
+ if(!hasList){
+  versionFilter.disabled=true;
+  versionFilter.replaceChildren(make('option','','読み込み中…'));
+ }
+ try{
+  let data;
+  try{data=await fetchDecks();}
+  catch{
+   listNotice.textContent='投稿一覧を再取得しています…';
+   await new Promise(resolve=>setTimeout(resolve,800));
+   data=await scriptDecks();
+  }
+  displayDecks(data);
+  listNotice.replaceChildren();
+  try{sessionStorage.setItem(cacheKey,JSON.stringify({time:Date.now(),data}));}catch{}
+ }catch{
+  if(!hasList){
+   try{
+    const saved=JSON.parse(sessionStorage.getItem(cacheKey));
+    const age=Date.now()-saved.time;
+    if(age>=0 && age<300000 && Array.isArray(saved.data) && saved.data.every(valid))displayDecks(saved.data);
+   }catch{}
+  }
+  if(!hasList)versionFilter.replaceChildren(make('option','','取得できませんでした'));
+  const retry=make('button','','一覧を再読み込み');
+  retry.type='button';
+  retry.onclick=refreshDecks;
+  listNotice.replaceChildren(hasList?'更新できないため、前回の一覧を表示しています。 ':'投稿一覧を取得できませんでした。 ',retry);
+ }finally{loadingList=false;}
+}
+if(endpoint)refreshDecks();
+else{versionFilter.disabled=true;versionFilter.replaceChildren(make('option','','準備中'));listStatus.textContent='投稿受付・公開一覧は準備中です。';}
 try{if(location.hash.startsWith('#deck='))load(JSON.parse(decodeURIComponent(location.hash.slice(6))));else{const d=localStorage.getItem(key);if(d)load(JSON.parse(d));}}catch{}render();
 })();
