@@ -12,7 +12,7 @@ function check(ok, message) { if (!ok) throw new Error('公開用:' + message); 
 function api(url, options = {}) {
   const r = UrlFetchApp.fetch(url, {...options, muteHttpExceptions:true, followRedirects:false,
     headers:{...options.headers, Authorization:'Bearer ' + ScriptApp.getOAuthToken()}});
-  if (![200,201,308].includes(r.getResponseCode())) throw Error('Drive HTTP ' + r.getResponseCode());
+  if (![200,201,206,308].includes(r.getResponseCode())) throw Error('Drive HTTP ' + r.getResponseCode());
   return r;
 }
 function read(path) { return JSON.parse(api(DRIVE+path).getContentText()); }
@@ -155,11 +155,29 @@ function applyClip_(sh,n,action,id,edited) {
     console.warn(err.message);
   } finally {lock.releaseLock();}
 }
-function doGet() {
+function playbackPart_(item,part) {
+  if (!item || !/^[\w-]{10,100}$/.test(item.id) || !/^\d{1,2}$/.test(part)) return json({ok:false});
+  const start=Number(part)*BLOCK, end=Math.min(start+BLOCK,item.size);
+  if (!(start<end && item.size<=MAX_SIZE)) return json({ok:false});
+  const path='files/'+item.id;
+  const file=read(path+'?fields=parents,trashed,size,mimeType');
+  if (file.trashed || !file.parents.includes(props().getProperty('FOLDER')) ||
+      Number(file.size)!==item.size || !['video/mp4','video/quicktime'].includes(file.mimeType) ||
+      DriveApp.getFileById(item.id).getSharingAccess()!==DriveApp.Access.ANYONE_WITH_LINK)
+    return json({ok:false});
+  const response=api(DRIVE+path+'?alt=media',{headers:{Range:'bytes='+start+'-'+(end-1)}});
+  const bytes=response.getContent();
+  if (bytes.length!==end-start || (response.getResponseCode()!==206 && bytes.length!==item.size))
+    return json({ok:false});
+  return json({ok:true,mime:file.mimeType,data:Utilities.base64Encode(bytes)});
+}
+function doGet(e) {
   try {
     const items=rows(sheet()).filter(r=>(r[1]==='approved' && r[9]==='approved')||(!r[9] && r[1]==='公開')).reverse().map(r=>({
-      title:r[2],author:r[3],seconds:r[4],id:r[7],key:r[8] || ''
+      title:r[2],author:r[3],seconds:r[4],id:r[7],key:r[8] || '',size:Number(r[5]),partSize:BLOCK
     }));
+    const params=e && e.parameter;
+    if (params && params.clip) return playbackPart_(items.find(i=>i.id===params.clip),params.part);
     return json({ok:true,items,paused:!!props().getProperty('PAUSED')});
   } catch (err) { return json({ok:false}); }
 }
