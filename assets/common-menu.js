@@ -64,16 +64,17 @@
       </ul>
 
       <hr>
-      <h3>交流</h3>
+      <h3 data-clips-heading>動画</h3>
       <ul>
-        <li><a href="tournament.html">大会（仮）</a></li>
-        <li><a href="https://discord.gg/shvw73ctFb" target="_blank" rel="noopener noreferrer">Discordに参加する</a></li>
+        <li><a href="clips.html">小ネタ動画</a></li>
       </ul>
 
       <hr>
-      <h3>読み物</h3>
+      <h3>交流・読み物</h3>
       <ul>
-        <li><a href="clips.html">小ネタ動画</a></li>
+        <li><a href="tournament.html">大会（仮）</a></li>
+        <li><a href="https://discord.gg/shvw73ctFb" target="_blank" rel="noopener noreferrer">Discordに参加する</a></li>
+
         <li><a href="notes.html">note紹介</a></li>
         <li><a href="https://tga.squares.net/blog/12887" title="『動物園ウォーズ』主観100パーセントプレイヤー紹介！｜東京大学ゲーム研究会">プレイヤー紹介</a></li>
         <li><a href="other-works.html">作者の他の作品</a></li>
@@ -246,10 +247,11 @@
     }
     .deck-wiki-headings {
       display: grid;
-      grid-template-columns: repeat(4, minmax(max-content, 1fr));
+      grid-template-columns: repeat(4, auto);
       overflow-x: auto;
     }
-    .deck-wiki-headings button {
+    .deck-wiki-headings button, .deck-wiki-headings .clips-direct {
+      box-sizing: border-box;
       white-space: nowrap;
       min-height: 44px;
       padding: 8px 4px;
@@ -260,6 +262,44 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+    }
+    .deck-wiki-headings .clips-direct {
+      justify-content: center;
+      gap: 4px;
+      color: #20543a;
+      background: #e4f3e6;
+      text-decoration: none;
+    }
+    .clips-direct::before {
+      content: "";
+      border-block: 5px solid transparent;
+      border-left: 8px solid currentColor;
+    }
+    .deck-wiki-headings .clips-direct:focus-visible { outline-offset: -3px; }
+    @media (max-width: 410px) {
+      .deck-wiki-headings button, .deck-wiki-headings .clips-direct {
+        font-size: clamp(12px, 3.4vw, 14px);
+        padding-inline: 2px;
+      }
+      .deck-wiki-headings [data-menu-new] { font-size: 9px !important; }
+    }
+    .deck-wiki-headings button { position: relative; }
+    .deck-wiki-headings button::after {
+      display: inline-block;
+      content: "";
+      margin-left: 2px;
+      border-inline: 3px solid transparent;
+      border-top: 4px solid currentColor;
+      vertical-align: middle;
+    }
+    @media (max-width: 390px) {
+      .deck-wiki-headings [data-menu-new] {
+        position: absolute;
+        right: 5px;
+        top: 1px;
+        line-height: 12px;
+      }
+      .deck-wiki-headings .clips-direct { gap: 2px; min-width: 42px; }
     }
     .deck-wiki-headings button[aria-expanded="true"] {
       text-decoration: underline;
@@ -284,12 +324,21 @@
       let activeButton;
       for (const heading of headings) {
         const links = heading.nextElementSibling;
+        if (heading.hasAttribute('data-clips-heading')) {
+          const link = links.querySelector('a').cloneNode(true);
+          link.className = 'clips-direct';
+          link.textContent = '動画';
+          link.setAttribute('aria-label', '小ネタ動画を見る・投稿する');
+          if (location.pathname === link.pathname) link.setAttribute('aria-current', 'page');
+          row.append(link);
+          continue;
+        }
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = heading.textContent;
         const badge = links.querySelector('[data-menu-new]');
-        if (badge) button.append(' ', badge.cloneNode(true));
-        button.append(' ▾');
+        if (badge) button.append(badge.cloneNode(true));
+
         button.setAttribute('aria-expanded', 'false');
         button.setAttribute('aria-controls', panel.id);
         button.addEventListener('click', () => {
