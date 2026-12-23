@@ -1,0 +1,180 @@
+(() => {
+  'use strict';
+  const $ = id => document.getElementById('clip-' + id);
+  const dialog = $('upload'), form = $('form'), file = $('file'), preview = $('preview');
+  const send = $('submit'), feedback = $('feedback'), state = $('state');
+  const endpoint = window.ZOO_CLIP_ENDPOINT;
+  const preparing = '現在、投稿受付の準備中です。動画の選択とプレビューはお試しいただけます。';
+  let ready = false, valid = false, busy = false, url = '', token = '', loading;
+
+  function note(message, error = false) {
+    feedback.toggleAttribute('data-error', error);
+    feedback.textContent = message;
+    send.disabled = busy || !ready || !valid || !$('consent').checked;
+  }
+  function reset() {
+    valid = false;
+    token = '';
+    $('name').disabled = $('author').disabled = false;
+    preview.pause();
+    preview.onloadedmetadata = preview.onerror = null;
+    preview.removeAttribute('src');
+    preview.load();
+    if (url) URL.revokeObjectURL(url);
+    url = '';
+    preview.hidden = true;
+    $('meta').textContent = '';
+    $('consent').checked = false;
+    note('');
+  }
+  function card(item) {
+    const article = document.createElement('article');
+    article.className = 'clip';
+    article.id = 'clip-' + item.id;
+    const heading = document.createElement('h2');
+    heading.textContent = item.title;
+    const author = document.createElement('p');
+    author.className = 'small';
+    author.textContent = 'by ' + item.author;
+    const play = document.createElement('button');
+    play.className = 'clip-button secondary';
+    play.type = 'button';
+    play.textContent = '動画を読み込む（' + item.seconds + '秒）';
+    play.onclick = () => {
+      const base = 'https://drive.google.com/file/d/' + encodeURIComponent(item.id);
+      const key = item.key ? '?resourcekey=' + encodeURIComponent(item.key) : '';
+      const frame = document.createElement('iframe');
+      frame.src = base + '/preview' + key;
+      frame.title = item.title;
+      frame.allowFullscreen = true;
+      const link = document.createElement('a');
+      link.href = base + '/view' + key;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Googleドライブで開く';
+      play.replaceWith(frame, link);
+    };
+    article.append(heading, play, author);
+    return article;
+  }
+
+  async function load() {
+    if (loading) return loading;
+    if (!endpoint) { note(preparing); return; }
+    loading = fetch(endpoint, {credentials:'omit', cache:'no-store'}).then(r=>r.json()).then(result => {
+      if (!result.ok || !Array.isArray(result.items)) throw new Error();
+      ready = !result.paused;
+      state.textContent = ready ? '' : '現在、動画の投稿受付を停止しています。';
+      $('community').replaceChildren(...result.items.map(card));
+    }).catch(() => {
+      state.textContent = '現在、投稿データを取得できません。時間をおいてお試しください。';
+    }).finally(() => {
+      loading = null;
+      if (dialog.open && !busy && !feedback.hasAttribute('data-error')) note(ready ? '' : state.textContent || preparing);
+    });
+    return loading;
+  }
+  $('open').onclick = () => {
+    dialog.showModal();
+    if (!ready) { note('受付状況を確認中…'); load(); }
+  };
+  $('close').onclick = () => dialog.close();
+  dialog.oncancel = e => { if (busy) e.preventDefault(); };
+  dialog.onclose = () => { form.reset(); reset(); };
+  $('consent').onchange = () => { send.disabled = busy || !ready || !valid || !$('consent').checked; };
+  file.onchange = () => {
+    reset();
+    const f = file.files[0];
+    if (!f) return;
+    if (!/\.(mp4|mov)$/i.test(f.name) && !['video/mp4','video/quicktime'].includes(f.type))
+      return note('MP4またはMOVの動画を選んでください。', true);
+    if (!f.size || f.size > 100000000) return note('100MB以下の動画にしてください。', true);
+    const local = url = URL.createObjectURL(f);
+    preview.onloadedmetadata = () => {
+      if (url !== local) return;
+      const seconds = preview.duration;
+      $('meta').textContent = seconds.toFixed(2) + '秒 ／ ' + (f.size / 1000000).toFixed(2) + 'MB';
+      if (!preview.videoWidth || !Number.isFinite(seconds) || seconds <= 0 || seconds > 135) {
+        note('再生できる2分15秒以内の動画を選んでください。', true);
+        return;
+      }
+      valid = true;
+      note(ready ? '' : state.textContent || preparing);
+    };
+    preview.onerror = () => {
+      if (url !== local) return;
+      valid = false;
+      note('動画を読み込めません。MP4形式で保存し直してお試しください。', true);
+    };
+    preview.src = local;
+    preview.hidden = false;
+  };
+
+  const block = 3 * 1024 * 1024;
+  const progress = $('progress');
+  function encode(part) {
+    return new Promise((resolve,reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(part);
+    });
+  }
+  async function post(payload) {
+    const body = JSON.stringify({...payload,token});
+    for (let attempt=0; attempt<3; attempt++) {
+      const control = new AbortController();
+      const timer = setTimeout(()=>control.abort(), 90000);
+      try {
+        const res = await fetch(endpoint, {method:'POST',credentials:'omit',signal:control.signal,
+          headers:{'Content-Type':'text/plain;charset=UTF-8'},body});
+        if (!res.ok) throw Error();
+        return await res.json();
+      } catch {
+        if (attempt===2) throw Error();
+        await new Promise(resolve=>setTimeout(resolve,1500*(attempt+1)));
+      } finally { clearTimeout(timer); }
+    }
+  }
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (!ready || !valid || busy || !$('consent').checked) return;
+    busy = true;
+    preview.pause();
+    for (const field of form.elements) field.disabled = true;
+    progress.hidden = false;
+    progress.value = 0;
+    note('送信を開始しています…');
+    let message, success = false;
+    try {
+      token ||= crypto.randomUUID().replaceAll('-','');
+      const f = file.files[0];
+      let result = await post({action:'start',size:f.size,seconds:preview.duration,
+        title:$('name').value.trim(),author:$('author').value.trim(),
+        mov:/\.mov$/i.test(f.name) || f.type === 'video/quicktime', consent:true});
+      while (result.ok && !result.done) {
+        const offset = result.next;
+        if (!Number.isInteger(offset) || offset<0 || offset>=f.size) throw Error();
+        progress.value = Math.floor(offset*100/f.size);
+        note('送信中 ' + progress.value + '%　完了まで画面を開いたままにしてください。');
+        const data = await encode(f.slice(offset,offset+block));
+        result = await post({action:'chunk',offset,data});
+        if (result.ok && !result.done && result.next <= offset) throw Error();
+      }
+      success = result.ok && result.done;
+      message = result.message;
+    } catch {
+      message = '送信を確認できませんでした。この画面のまま再試行してください。';
+    } finally {
+      busy = false;
+      progress.hidden = true;
+      for (const field of form.elements) field.disabled = false;
+      if (success) { form.reset(); reset(); }
+      else if (token) { $('name').disabled = $('author').disabled = true; }
+      note(success ? '投稿を受け付けました。管理人の確認後に公開されます。' :
+        message || '受付を確認できませんでした。再試行してください。', !success);
+    }
+  };
+  if (!endpoint) $('open').textContent = '動画投稿プレビュー（受付準備中）';
+  load();
+})();
