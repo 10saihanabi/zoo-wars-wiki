@@ -198,7 +198,7 @@
   async function start() {
     await Promise.all([
       window.ZOO_WIKI || loadScript('data/wiki-data.js?v=20261218-weekly'),
-      window.ZOO_DECK_CONFIG || loadScript('data/deck-config.js')
+      window.ZOO_DECK_CONFIG || loadScript('data/deck-config.js?v=20261223-admin')
     ]);
     if (!window.ZOO_DECK_CONFIG?.endpoint || !window.ZOO_WIKI?.cards) throw new Error('設定エラー');
     if (!table) related = mountRelated(Object.fromEntries(window.ZOO_WIKI.cards.map(c => [c.slug,c.name])));

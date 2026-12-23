@@ -415,7 +415,7 @@
     if (/\/(adoption|tournament|kifu-001)\.html$/.test(location.pathname) || document.querySelector('script[data-wiki-editor]')) return;
     const script = document.createElement('script');
     script.dataset.wikiEditor = '1';
-    script.src = 'assets/wiki-edit.js?v=20261218-editor3';
+    script.src = 'assets/wiki-edit.js?v=20261223-admin';
     document.head.append(script);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load, {once:true});
@@ -430,7 +430,7 @@
     if (document.querySelector('script[data-card-related-decks]')) return;
     const script=document.createElement('script');
     script.dataset.cardRelatedDecks='1';
-    script.src='assets/card-related-decks.js?v=20261223-rates';
+    script.src='assets/card-related-decks.js?v=20261223-admin';
     document.head.append(script);
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load,{once:true});else load();

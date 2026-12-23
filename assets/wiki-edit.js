@@ -9,7 +9,14 @@
     const isArticle = rawPage==='wiki-page.html';
     const page = articleId && /^[a-f0-9-]{36}$/.test(articleId) ? 'wiki-page.html?id='+articleId : rawPage === 'decks.html' ? 'index.html' : rawPage;
     if (!/^[a-z0-9][a-z0-9_-]{0,70}\.html$/.test(rawPage) || (isArticle&&!articleId)) return;
-    const endpoint = window.ZOO_DECK_CONFIG?.endpoint || 'https://script.google.com/macros/s/AKfycbyk3aRtsYZWck_86ell2mJVGjAKkBCCiE6i36OUHzulDd9noJ7tGEDZA9FjfFQQC8In/exec';
+    const endpoint = window.ZOO_DECK_CONFIG?.endpoint;
+    if (!endpoint) {
+      const config = document.createElement('script');
+      config.src = 'data/deck-config.js?v=20261223-admin';
+      config.onload = () => { if (window.ZOO_DECK_CONFIG?.endpoint) init(); };
+      document.head.appendChild(config);
+      return;
+    }
     const el = (tag, value, cls) => {
       const n = document.createElement(tag);
       if (value !== undefined) n.textContent = value;
