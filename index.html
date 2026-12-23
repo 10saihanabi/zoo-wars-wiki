@@ -48,7 +48,7 @@
 <form id="deckForm"><h2>デッキ紹介</h2><p class="small">投稿後1時間以内のみ編集できます。1時間経過後は削除申請をご利用ください。</p><div class="deck-fields"><label>デッキ名（任意）<input name="title" maxlength="80"></label><label>投稿者名（任意）<input name="author" maxlength="40"></label><label>ゲームバージョン（任意）<input name="version" maxlength="20" value="1.5.1" placeholder="例：1.5.1"></label><label>特徴・勝ち筋<textarea name="concept" maxlength="1200" rows="3"></textarea></label><label>序盤<textarea name="early" maxlength="1200" rows="3"></textarea></label><label>中盤<textarea name="mid" maxlength="1200" rows="3"></textarea></label><label>終盤<textarea name="late" maxlength="1200" rows="3"></textarea></label><label>コンボ<textarea name="combo" maxlength="1200" rows="3"></textarea></label><label>苦手な相手・対策<textarea name="counter" maxlength="1200" rows="3"></textarea></label></div>
 <div class="deck-actions"><button type="button" id="previewDeck">紹介プレビュー</button><button type="button" id="copyDeck">共有URLをコピー</button><button type="button" id="saveDeck">下書き保存</button><button type="submit" id="submitDeck">投稿する</button></div><p id="deckStatus" role="status" class="small"></p></form>
 <div id="deckPreview" hidden><h2>紹介プレビュー</h2><div id="previewContent"></div></div>
-<section id="community-decks"><h2>みんなのデッキ</h2><label>ゲームバージョン<select id="deckVersionFilter" style="display:block;width:100%;max-width:360px;padding:9px;border:1px solid #bbb;border-radius:6px;font:inherit;margin-bottom:10px"><option>読み込み中…</option></select></label><label>検索（カード名・デッキ名・投稿者）<input type="search" id="deckSearch"></label><p id="listStatus" class="small" role="status"></p><div id="deckPosts"></div></section>
+<section id="community-decks"><h2>みんなのデッキ <a href="adoption.html" style="display:inline-block;font-size:13px;margin-left:6px;font-weight:normal">カード採用率を見る →</a></h2><label>ゲームバージョン<select id="deckVersionFilter" style="display:block;width:100%;max-width:360px;padding:9px;border:1px solid #bbb;border-radius:6px;font:inherit;margin-bottom:10px"><option>読み込み中…</option></select></label><label>検索（カード名・デッキ名・投稿者）<input type="search" id="deckSearch"></label><p id="listStatus" class="small" role="status"></p><div id="deckPosts"></div></section>
 <section aria-labelledby="guide-title" class="home-guide">
   <h2 id="guide-title">動物園ウォーズ攻略ガイド</h2>
   <ul>
@@ -72,7 +72,7 @@
 </section>
 </div>
 <footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
-<script src="assets/common-menu.js?v=20261222-board"></script>
+<script src="assets/common-menu.js?v=20261223-rates"></script>
 <script>
   (() => {
     const sidebarMenu = document.querySelector('.sidebar nav.sidebox');

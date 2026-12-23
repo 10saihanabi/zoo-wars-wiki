@@ -89,14 +89,22 @@ function doGet(e) {
   if(e&&e.parameter.action==='wikiRead')return wikiRead_(e);
   if(!e||e.parameter.action!=='list') return ContentService.createTextOutput('Zoo Wars Deck API');
   const sh=sheet_(), last=sh.getLastRow(), rows=last>1?sh.getRange(2,1,last-1,4).getValues():[];
+  // Adoption needs every approved deck. Send full text only for the related card list.
+  const adoption=e.parameter.scope==='adoption';
+  const related=e.parameter.card;
   const result=[];
   for(const row of rows.reverse()) {
     if(String(row[1]).trim()!=='approved')continue;
-    try {const d=validate_(JSON.parse(row[3]));d.id=String(row[0]);d.publishedAt=Utilities.formatDate(new Date(row[2]),'Asia/Tokyo','yyyy-MM-dd');d.editableUntil=editDeadline_(row[2]);result.push(d);}catch(err){}
-    if(result.length>=200)break;
+    try {const d=validate_(JSON.parse(row[3]));
+      if(adoption && !d.cards.includes(related)){
+        result.push({cards:d.cards,version:d.version});
+        continue;
+      }
+      d.id=String(row[0]);d.publishedAt=Utilities.formatDate(new Date(row[2]),'Asia/Tokyo','yyyy-MM-dd');d.editableUntil=editDeadline_(row[2]);result.push(d);}catch(err){}
+    if(!adoption && result.length>=200)break;
   }
   const json=JSON.stringify(result).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-  return ContentService.createTextOutput('window.zooDeckReceive('+json+');').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  return ContentService.createTextOutput('window.zooDeckReceive('+json+(adoption?',true':'')+');').setMimeType(ContentService.MimeType.JAVASCRIPT);
 }
 
 /* Wiki page edits: pending edits are never served publicly. */
