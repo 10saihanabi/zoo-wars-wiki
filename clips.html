@@ -34,7 +34,8 @@
 .clip-status{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}
 .clip-status p{margin:0}
 .clip-status button{flex:none}
-.clip iframe{width:100%;border:0;border-radius:5px;aspect-ratio:16/9;background:#17221b}
+.clip-player{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:5px;background:#111}
+.clip-player iframe{position:absolute;inset:0;max-width:none!important;transform-origin:top left;width:100%;border:0;border-radius:5px;aspect-ratio:16/9;background:#17221b}
 </style></head><body><header class="header"><div class="header-inner"><a class="site-title" href="./">動物園ウォーズ攻略Wiki</a></div></header><div class="layout"><aside class="sidebar"></aside><main class="content"><nav class="crumb"><a href="./">トップ</a> &gt; 小ネタ動画</nav><h1>小ネタ動画</h1><div class="clip-intro"><p class="lead">対戦中のちょっとした発見を短い動画で紹介します。</p>
 <button class="clip-button" type="button" id="clip-open" aria-haspopup="dialog">＋ 動画を投稿する</button></div>
 <dialog id="clip-upload" aria-labelledby="clip-title">
@@ -75,4 +76,4 @@
   </video>
   <p class="small">出典：Discord</p>
   <p class="small"><a href="tora-hop.mp4">動画を直接開く</a> ／ <a href="tora.html">トラのカード詳細</a></p>
-</article></div></main></div><footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer><script src="assets/common-menu.js?v=20261223-video"></script><script src="data/clip-config.js"></script><script src="assets/clips.js?v=20261223-inline"></script></body></html>
+</article></div></main></div><footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer><script src="assets/common-menu.js?v=20261223-video"></script><script src="data/clip-config.js"></script><script src="assets/clips.js?v=20261223-fit"></script></body></html>

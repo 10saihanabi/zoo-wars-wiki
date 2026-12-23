@@ -27,6 +27,17 @@
     $('consent').checked = false;
     note('');
   }
+  // The embedded viewer enforces a 300px minimum height, even in narrow cards.
+  const playerSizes = new ResizeObserver(entries => {
+    for (const {target, contentRect} of entries) {
+      if (!contentRect.width) continue;
+      const width = Math.max(544, contentRect.width);
+      const frame = target.firstElementChild;
+      frame.style.width = width + 'px';
+      frame.style.height = (width * 9 / 16) + 'px';
+      frame.style.transform = 'scale(' + (contentRect.width / width) + ')';
+    }
+  });
   function card(item) {
     const article = document.createElement('article');
     article.className = 'clip';
@@ -45,7 +56,11 @@
     frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
     const key = item.key ? '?resourcekey=' + encodeURIComponent(item.key) : '';
     frame.src = 'https://drive.google.com/file/d/' + encodeURIComponent(item.id) + '/preview' + key;
-    article.append(heading, frame, author);
+    const player = document.createElement('div');
+    player.className = 'clip-player';
+    player.append(frame);
+    article.append(heading, player, author);
+    playerSizes.observe(player);
     article.dataset.signature = JSON.stringify(item);
     return article;
   }
@@ -54,7 +69,10 @@
     const container = $('community');
     const signatures = new Set(items.map(item => JSON.stringify(item)));
     for (const node of Array.from(container.children)) {
-      if (!signatures.has(node.dataset.signature)) node.remove();
+      if (!signatures.has(node.dataset.signature)) {
+        playerSizes.unobserve(node.querySelector('.clip-player'));
+        node.remove();
+      }
     }
     items.forEach((item,i) => {
       const current = container.children[i];
