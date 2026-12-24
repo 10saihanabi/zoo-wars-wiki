@@ -47,7 +47,7 @@
       <hr>
       <h3>はじめに</h3>
       <ul>
-        <li><a href="beginner.html">初めての方は</a></li>
+        <li><a href="beginner.html">初めての方はこちら</a></li>
         <li><a href="https://zoowars.studiogg.jp/?v=1.5.1" target="_blank" rel="noopener noreferrer">体験版プレイ</a></li>
         <li><a href="stores.html">各ストアリンク</a></li>
       </ul>
@@ -93,7 +93,7 @@
 
   const items = [
     ['デッキメーカー', './'],
-    ['初めての方は', 'beginner.html'],
+    ['初めての方はこちら', 'beginner.html'],
     ['体験版プレイ', 'https://zoowars.studiogg.jp/?v=1.5.1'],
     ['各ストアリンク', 'stores.html', 'App Store Apple Store iPhone iPad iOS Google Play Android Steam Windows PC 購入 価格 値段 買い切り ダウンロード'],
     ['カード一覧', 'cards.html'],
