@@ -22,9 +22,56 @@ function sheet_() {
   if(!id) throw new Error('setup が未実行です');
   return SpreadsheetApp.openById(id).getSheetByName(TAB);
 }
+function validRadar_(values) {
+  return Array.isArray(values) && values.length===5 && values.every(v=>Number.isInteger(v) && v>=1 && v<=5);
+}
+// Run from the editor only. Match ratings by immutable deck ID, never by row position.
+function prepareDeckRatings() {
+  const sh=sheet_(), book=sh.getParent();
+  const ratings=book.getSheetByName('DeckRatings') || book.insertSheet('DeckRatings');
+  if (!ratings.getLastRow()) {
+    ratings.appendRow(['デッキID','デッキ名','投稿者','バージョン','攻撃','防御','奇襲','制圧','見栄え','編成']);
+    ratings.setFrozenRows(1);
+    ratings.setColumnWidth(2,250);
+    ratings.setColumnWidth(10,380);
+    ratings.setColumnWidths(5,5,70);
+    ratings.getRange('A1:J1').setBackground('#24563d').setFontColor('#ffffff').setFontWeight('bold');
+    ratings.getRange('E1:I1').setNote('各項目を1〜5で入力。5項目すべてを入力するとWikiに反映されます。');
+    ratings.getRange('E2:I').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['1','2','3','4','5'],true).setAllowInvalid(false).build());
+    ratings.hideColumns(1);
+  }
+  if (ratings.getRange('A1').getValue()!=='デッキID') throw Error('シートの見出しを確認してください。');
+  const known=new Set(ratings.getRange(1,1,ratings.getLastRow(),1).getValues().flat());
+  const names='ネズミ コウモリ ウサギ モグラ サル シロクマ タカ コアラ ニワトリ イノシシ パンダ トラ フクロウ ライオン ゴリラ キリン ゾウ リンゴ レモン メロン パイナポー ブドウ スイカ'.split(' ');
+  const pending=[];
+  for(const [id,status,date,raw] of sh.getDataRange().getValues().slice(1)) {
+    if(status!=='approved' || !id || known.has(id)) continue;
+    let d;
+    try { d=validate_(JSON.parse(raw)); } catch { continue; }
+    if(d.radar)continue;
+    pending.push([id,"'"+(d.title||'無題'),"'"+(d.author||'匿名'),"'"+d.version,'','','','','',d.cards.map(c=>names[IDS.indexOf(c)]).join('・')]);
+    known.add(id);
+  }
+  if(pending.length)ratings.getRange(ratings.getLastRow()+1,1,pending.length,10).setValues(pending);
+  console.log('追加したデッキ数 '+pending.length);
+}
+function adminRatings_(sh) {
+  const sheet=sh.getParent().getSheetByName('DeckRatings'), result=new Map();
+  if(sheet && sheet.getLastRow()>1) {
+    for(const row of sheet.getRange(2,1,sheet.getLastRow()-1,9).getValues()){
+      const values=row.slice(4,9).map(Number);
+      if(validRadar_(values))result.set(String(row[0]),values);
+    }
+  }
+  return result;
+}
 function validate_(d) {
   if (!d || !Array.isArray(d.cards) || d.cards.length!==6 || new Set(d.cards).size!==6 || !d.cards.every(x=>IDS.includes(x))) throw new Error('カードは異なる6枚を選んでください。');
   const out={cards:d.cards,roles:Array.from({length:6},(_,i)=>String(Array.isArray(d.roles)?d.roles[i]||'':'').slice(0,80))};
+  if(d.radar!=null) {
+    if(!validRadar_(d.radar))throw new Error('デッキ評価は各項目を1〜5で指定してください。');
+    out.radar=d.radar.slice();
+  }
   for(const k of FIELDS) out[k]=String(d[k]||'').trim().slice(0,k==='title'?80:k==='author'?40:k==='version'?20:1200);
   return out;
 }
@@ -92,6 +139,8 @@ function doGet(e) {
   // Adoption needs every approved deck. Send full text only for the related card list.
   const adoption=e.parameter.scope==='adoption';
   const related=e.parameter.card;
+  const finder=e.parameter.scope==='finder';
+  const manual=adoption?new Map():adminRatings_(sh);
   const result=[];
   for(const row of rows.reverse()) {
     if(String(row[1]).trim()!=='approved')continue;
@@ -100,8 +149,12 @@ function doGet(e) {
         result.push({cards:d.cards,version:d.version});
         continue;
       }
+      if(!d.radar && manual.has(String(row[0]))) {
+        d.radar=manual.get(String(row[0]));
+        d.radarByAdmin=true;
+      }
       d.id=String(row[0]);d.publishedAt=Utilities.formatDate(new Date(row[2]),'Asia/Tokyo','yyyy-MM-dd');d.editableUntil=editDeadline_(row[2]);result.push(d);}catch(err){}
-    if(!adoption && result.length>=200)break;
+    if(!adoption && !finder && result.length>=200)break;
   }
   const json=JSON.stringify(result).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
   return ContentService.createTextOutput('window.zooDeckReceive('+json+(adoption?',true':'')+');').setMimeType(ContentService.MimeType.JAVASCRIPT);
