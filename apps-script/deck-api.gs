@@ -3,6 +3,21 @@ const TAB = 'DeckPosts';
 // true に変更して再デプロイすると承認制に戻ります。
 const REQUIRE_APPROVAL = false;
 const EDIT_WINDOW_MS = 60 * 60 * 1000;
+// DeleteRequests C = deck ID, E = admin decision. Keep both sheets intact.
+// Any approve hides the deck until all approvals for that ID are cleared.
+function hiddenDeckIds_(sh) {
+  const requests = sh.getParent().getSheetByName('DeleteRequests');
+  const last = requests ? requests.getLastRow() : 0;
+  const hidden = new Set();
+  if (last > 1) {
+    for (const [id, , decision] of requests.getRange(2, 3, last - 1, 3).getValues()) {
+      if (id && String(decision).trim().toLowerCase() === 'approve') {
+        hidden.add(String(id).trim().toLowerCase());
+      }
+    }
+  }
+  return hidden;
+}
 function editDeadline_(value) {
   const t = value instanceof Date ? value.getTime() : new Date(value).getTime();
   return Number.isFinite(t) && t > 0 ? t + EDIT_WINDOW_MS : 0;
@@ -103,7 +118,7 @@ function doPost(e) {
    const found=last>1?sh.getRange(2,1,last-1,1).createTextFinder(id).matchEntireCell(true).findNext():null;
    if(!found)throw new Error('デッキが見つかりません。');
    const row=found.getRow(),record=sh.getRange(row,1,1,4).getValues()[0];
-   if(String(record[1])!=='approved')throw new Error('公開中のデッキではありません。');
+   if(String(record[1])!=='approved'||hiddenDeckIds_(sh).has(id.toLowerCase()))throw new Error('公開中のデッキではありません。');
    if(action==='deleteRequest'){
     const reason=String(p.reason||'').trim().slice(0,1000);if(!reason)throw new Error('削除理由を入力してください。');
     const ss=sh.getParent(),req=ss.getSheetByName('DeleteRequests')||ss.insertSheet('DeleteRequests');
@@ -136,6 +151,7 @@ function doGet(e) {
   if(e&&e.parameter.action==='wikiRead')return wikiRead_(e);
   if(!e||e.parameter.action!=='list') return ContentService.createTextOutput('Zoo Wars Deck API');
   const sh=sheet_(), last=sh.getLastRow(), rows=last>1?sh.getRange(2,1,last-1,4).getValues():[];
+  const hidden=hiddenDeckIds_(sh);
   // Adoption needs every approved deck. Send full text only for the related card list.
   const adoption=e.parameter.scope==='adoption';
   const related=e.parameter.card;
@@ -143,7 +159,7 @@ function doGet(e) {
   const manual=adoption?new Map():adminRatings_(sh);
   const result=[];
   for(const row of rows.reverse()) {
-    if(String(row[1]).trim()!=='approved')continue;
+    if(String(row[1]).trim()!=='approved'||hidden.has(String(row[0]).trim().toLowerCase()))continue;
     try {const d=validate_(JSON.parse(row[3]));
       if(adoption && !d.cards.includes(related)){
         result.push({cards:d.cards,version:d.version});
