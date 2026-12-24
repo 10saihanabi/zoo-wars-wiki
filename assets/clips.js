@@ -7,6 +7,90 @@
   const preparing = '現在、投稿受付の準備中です。動画の選択とプレビューはお試しいただけます。';
   let ready = false, valid = false, busy = false, url = '', token = '', loading;
 
+  const cardNames = new Map([["nezumi","ネズミ"],["koumori","コウモリ"],["usagi","ウサギ"],["mogura","モグラ"],["saru","サル"],["shirokuma","シロクマ"],["taka","タカ"],["koala","コアラ"],["niwatori","ニワトリ"],["inoshishi","イノシシ"],["panda","パンダ"],["tora","トラ"],["fukurou","フクロウ"],["lion","ライオン"],["gorilla","ゴリラ"],["kirin","キリン"],["zou","ゾウ"],["ringo","リンゴ"],["lemon","レモン"],["melon","メロン"],["pine","パイナポー"],["budou","ブドウ"],["suika","スイカ"]]);
+  const picker = $('cards');
+  for (const [id,name] of cardNames) {
+    const label=document.createElement('label'), input=document.createElement('input');
+    input.type='checkbox';
+    input.value=id;
+    label.append(input,name);
+    picker.append(label);
+  }
+  function cardLinks(after,ids,title) {
+    const list = ids?.length ? ids : [...cardNames].filter(([,name])=>title.includes(name)).map(([id])=>id);
+    const bar=document.createElement('div'), links=document.createElement('div');
+    bar.className='clip-cards';
+    links.className='clip-links';
+    links.hidden=true;
+    let active;
+    for(const id of new Set(list)){
+      const name=cardNames.get(id);
+      if (!name) continue;
+      const button=document.createElement('button'), img=document.createElement('img');
+      button.type='button';
+      button.setAttribute('aria-expanded','false');
+      img.alt=''; img.width=40; img.height=40;
+      if(window.CARD_IMAGES?.[id]){img.src=window.CARD_IMAGES[id];button.append(img);}
+      button.append(name);
+      button.onclick=()=>{
+        active?.setAttribute('aria-expanded','false');
+        links.hidden=active===button;
+        active=links.hidden?null:button;
+        if(!active)return;
+        button.setAttribute('aria-expanded','true');
+        const detail=document.createElement('a'), decks=document.createElement('a');
+        detail.href=id+'.html';detail.textContent=name+'の詳細';
+        decks.href='find-decks.html?card='+id;decks.textContent=name+'入りデッキ';
+        links.replaceChildren(detail,' ／ ',decks);
+      };
+      bar.append(button);
+    }
+    if(bar.childElementCount)after.after(bar,links);
+  }
+  const counters = new Map();
+  function displayCount(id, n) {
+    const label = counters.get(id);
+    if (!label || !Number.isSafeInteger(n) || n < 0) return;
+    if (Number(label.dataset.count) > n) return;
+    label.dataset.count = n;
+    label.textContent = n.toLocaleString('ja-JP') + '回再生（2026/12/24 計測開始）';
+    label.hidden = false;
+  }
+  function counter(id, after) {
+    const label = document.createElement('p');
+    label.className = 'small';
+    label.hidden = true;
+    after.after(label);
+    counters.set(id,label);
+  }
+  async function recordView(id) {
+    const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), b=>b.toString(16).padStart(2,'0')).join('');
+    const body = JSON.stringify({action:'view',id,token});
+    for (let attempt=0; attempt<2; attempt++) {
+      try {
+        const res = await fetch(endpoint,{method:'POST',credentials:'omit',keepalive:true,body});
+        const data = await res.json();
+        if (data.ok) displayCount(id,data.views);
+        return;
+      } catch (_) {}
+    }
+  }
+  for (const video of document.querySelectorAll('.clip-list article > video')) {
+    cardLinks(video,[],video.closest('article').querySelector('h2').textContent);
+    counter(video.closest('article').id,video);
+  }
+  const counted = new WeakSet();
+  document.addEventListener('ended', e=>counted.delete(e.target),true);
+  document.addEventListener('playing', e=>{
+    const video=e.target;
+    if (!endpoint || !(video instanceof HTMLVideoElement) || counted.has(video)) return;
+    const article=video.closest('.clip-list article');
+    if (!article) return;
+    const id=article.dataset.clipId || article.id;
+    if (!counters.has(id)) return;
+    counted.add(video);
+    recordView(id);
+  },true);
   function note(message, error = false) {
     feedback.toggleAttribute('data-error', error);
     feedback.textContent = message;
@@ -164,14 +248,11 @@
       }
     };
     article.append(heading, player, author);
-    if (item.size > 0 && item.partSize > 0 && mobile) player.append(start);
-    else {
-      embed();
-      if (item.size > 0 && item.partSize > 0) {
-        start.textContent = '標準プレーヤーで再生';
-        author.append(' ／ ',start);
-      }
-    }
+    article.dataset.clipId = item.id;
+    cardLinks(player,item.cards,item.title);
+    counter(item.id, player);
+    if (item.size > 0 && item.partSize > 0) player.append(start);
+    else embed();
     article.dataset.signature = JSON.stringify(item);
     return article;
   }
@@ -205,6 +286,7 @@
       ready = !result.paused;
       state.textContent = ready ? '' : '現在、動画の投稿受付を停止しています。';
       showItems(result.items);
+      for (const [id,n] of Object.entries(result.views || {})) displayCount(id,n);
     }).catch(() => {
       state.textContent = '現在、投稿データを取得できません。時間をおいてお試しください。';
     }).finally(() => {
@@ -295,6 +377,7 @@
       token ||= crypto.randomUUID().replaceAll('-','');
       const f = file.files[0];
       let result = await post({action:'start',size:f.size,seconds:preview.duration,
+        cards:Array.from(picker.querySelectorAll('input:checked'),el=>el.value),
         title:$('name').value.trim(),author:$('author').value.trim(),
         mov:/\.mov$/i.test(f.name) || f.type === 'video/quicktime', consent:true});
       while (result.ok && !result.done) {

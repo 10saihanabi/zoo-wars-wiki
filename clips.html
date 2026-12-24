@@ -42,6 +42,11 @@
 .clip-status button{flex:none}
 .clip-player{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:5px;background:#111}
 .clip-player iframe{position:absolute;inset:0;max-width:none!important;transform-origin:top left;width:100%;border:0;border-radius:5px;aspect-ratio:16/9;background:#17221b}
+.clip-cards,#clip-cards{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.clip-cards button,#clip-upload #clip-cards label{display:inline-flex;align-items:center;gap:5px;border:1px solid #bad2b4;background:#f5fbf1;border-radius:12px;padding:4px 9px;color:#284333;font-size:14px;cursor:pointer;margin:0}
+.clip-cards button[aria-expanded=true]{background:#d7efc9;border-color:#47833b}
+.clip-links{font-size:14px;padding:6px 0}
+#clip-upload #clip-cards input{width:auto;margin:0}
 </style></head><body><header class="header"><div class="header-inner"><a class="site-title" href="./">動物園ウォーズ攻略Wiki</a></div></header><div class="layout"><aside class="sidebar"></aside><main class="content"><nav class="crumb"><a href="./">トップ</a> &gt; 小ネタ動画</nav><h1>小ネタ動画</h1><div class="clip-intro"><p class="lead">対戦中のちょっとした発見を短い動画で紹介します。</p>
 <button class="clip-button" type="button" id="clip-open" aria-haspopup="dialog">＋ 動画を投稿する</button></div>
 <dialog id="clip-upload" aria-labelledby="clip-title">
@@ -52,6 +57,7 @@
     <video id="clip-preview" controls playsinline hidden aria-label="投稿前のプレビュー"></video>
     <p id="clip-meta" class="small"></p>
     <label>タイトル（任意）<input id="clip-name" type="text" maxlength="50" placeholder="例：トラホップ"></label>
+    <details><summary>登場カードを選ぶ（任意）</summary><div id="clip-cards"></div></details>
     <label>投稿者名（任意）<input id="clip-author" type="text" maxlength="24" placeholder="匿名"></label>
     <p class="small">管理人が承認した動画はGoogleドライブでリンクを知っている人が閲覧でき、Wikiにも掲載されます。音声・通知・位置情報などが含まれていないかご確認ください。<a href="privacy.html#clips" target="_blank" rel="noopener">投稿データの取り扱い</a></p>
     <label><input id="clip-consent" type="checkbox" required> 自分で録画した公開可能なゲーム動画で、個人情報が含まれていないことを確認しました。</label>
@@ -66,7 +72,7 @@
 <div class="clip-status"><p class="small" id="clip-state" role="status"></p><button class="clip-refresh" type="button" id="clip-refresh">一覧を更新</button></div>
 <div class="clip-list"><div id="clip-community"></div><article class="clip" id="owl-dodge-acorn"><h2>どんぐりを避けるフクロウ</h2><video controls playsinline preload="metadata" poster="owl-dodge-acorn.jpg?v=20261220-1" aria-label="どんぐりを避けるフクロウ">
   <source src="owl-dodge-acorn.mp4?v=20261220-2" type="video/mp4">
-</video><p class="small"><a href="owl-dodge-acorn.mp4?v=20261220-2">動画を直接開く</a> ／ <a href="fukurou.html">フクロウのカード詳細</a></p></article>
+</video><p class="small"><a href="owl-dodge-acorn.mp4?v=20261220-2">動画を直接開く</a></p></article>
 <article class="clip" id="koala-dance">
   <h2>コアラダンス</h2>
   <video controls playsinline preload="metadata" aria-label="コアラダンス">
@@ -81,5 +87,5 @@
     <source src="tora-hop.mp4" type="video/mp4">
   </video>
   <p class="small">出典：Discord</p>
-  <p class="small"><a href="tora-hop.mp4">動画を直接開く</a> ／ <a href="tora.html">トラのカード詳細</a></p>
-</article></div></main></div><footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer><script src="assets/common-menu.js?v=20261223-video"></script><script src="data/clip-config.js"></script><script src="assets/clips.js?v=20261224-stream"></script></body></html>
+  <p class="small"><a href="tora-hop.mp4">動画を直接開く</a></p>
+</article></div></main></div><footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer><script src="assets/common-menu.js?v=20261223-video"></script><script src="data/clip-config.js"></script><script src="assets/card-sprite.js"></script><script src="assets/clips.js?v=20261224-count1"></script></body></html>

@@ -6,7 +6,7 @@ const BUSY = '混雑しています。少し時間をおいて再試行してく
 const FULL = '保存容量が上限に近いため、現在投稿を受け付けていません。';
 const props = () => PropertiesService.getScriptProperties();
 const sheet = () => SpreadsheetApp.openById(props().getProperty('BOOK')).getSheetByName('動画投稿');
-const rows = sh => sh.getLastRow() < 2 ? [] : sh.getRange(2,1,sh.getLastRow()-1,10).getValues();
+const rows = sh => sh.getLastRow() < 2 ? [] : sh.getRange(2,1,sh.getLastRow()-1,11).getValues();
 const json = data => ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
 function check(ok, message) { if (!ok) throw new Error('公開用:' + message); }
 function api(url, options = {}) {
@@ -171,14 +171,58 @@ function playbackPart_(item,part) {
     return json({ok:false});
   return json({ok:true,mime:file.mimeType,data:Utilities.base64Encode(bytes)});
 }
+function clipCards_(value){
+  const allowed='nezumi koumori usagi mogura saru shirokuma taka koala niwatori inoshishi panda tora fukurou lion gorilla kirin zou ringo lemon melon pine budou suika'.split(' ');
+  return [...new Set(String(value||'').split(/[,、\s]+/).filter(s=>allowed.includes(s)))];
+}
+function clipViews_(items, p) {
+  const ids=['owl-dodge-acorn','koala-dance','tora-hop'].concat(items.map(i=>i.id));
+  const counts=Object.fromEntries(ids.map(id=>[id,0]));
+  const book=sheet().getParent();
+  let tab=book.getSheetByName('動画再生数');
+  if(p && !ids.includes(p.id)) return {ok:false};
+  if(!tab && p){
+    tab=book.insertSheet('動画再生数');
+    tab.appendRow(['日付 (JST)','動画ID','再生回数']);
+    tab.setFrozenRows(1);
+  }
+  const date=Utilities.formatDate(new Date(),'Asia/Tokyo','yyyy-MM-dd');
+  let cell;
+  if(tab && tab.getLastRow()>1){
+    tab.getRange(2,1,tab.getLastRow()-1,3).getValues().forEach(([day,id,n],i)=>{
+      if(!ids.includes(id)||!Number.isSafeInteger(n)||n<0)return;
+      counts[id]+=n;
+      if(p && id===p.id && day===date)cell=tab.getRange(i+2,3);
+    });
+  }
+  if(!p)return counts;
+  const cache=CacheService.getScriptCache(), key='view_'+p.token;
+  if(!cache.get(key)){
+    if(cell)cell.setValue(cell.getValue()+1);
+    else {
+      const row=tab.getLastRow()+1;
+      tab.getRange(row,1,1,2).setNumberFormat('@');
+      tab.getRange(row,1,1,3).setValues([[date,p.id,1]]);
+    }
+    SpreadsheetApp.flush();
+    cache.put(key,'1',600);
+    counts[p.id]++;
+  }
+  return {ok:true,views:counts[p.id]};
+}
+function publicClips_(){
+  return rows(sheet()).filter(r=>(r[1]==='approved' && r[9]==='approved')||(!r[9] && r[1]==='公開')).reverse().map(r=>({
+      cards:clipCards_(r[10]),title:r[2],author:r[3],seconds:r[4],id:r[7],key:r[8] || '',size:Number(r[5]),partSize:BLOCK
+    }));
+}
 function doGet(e) {
   try {
-    const items=rows(sheet()).filter(r=>(r[1]==='approved' && r[9]==='approved')||(!r[9] && r[1]==='公開')).reverse().map(r=>({
-      title:r[2],author:r[3],seconds:r[4],id:r[7],key:r[8] || '',size:Number(r[5]),partSize:BLOCK
-    }));
+    const items=publicClips_();
     const params=e && e.parameter;
     if (params && params.clip) return playbackPart_(items.find(i=>i.id===params.clip),params.part);
-    return json({ok:true,items,paused:!!props().getProperty('PAUSED')});
+    let views;
+    try { views=clipViews_(items); } catch (_) {}
+    return json({ok:true,items,views,paused:!!props().getProperty('PAUSED')});
   } catch (err) { return json({ok:false}); }
 }
 function doPost(e) {
@@ -189,7 +233,7 @@ function doPost(e) {
     check(/^[a-f0-9]{32}$/.test(p.token),'再度動画を選んでください。');
     const lock=LockService.getScriptLock();
     check(lock.tryLock(15000),BUSY);
-    try { return json(upload_(p)); } finally { lock.releaseLock(); }
+    try { return json(p.action==='view' ? clipViews_(publicClips_(),p) : upload_(p)); } finally { lock.releaseLock(); }
   } catch (err) {
     return json({ok:false,message:String(err.message).startsWith('公開用:') ? err.message.slice(4) : '受付を確認できませんでした。同じ動画で再試行してください。'});
   }
@@ -230,7 +274,7 @@ function upload_(p) {
     const headers=r.getHeaders(),url=headers.Location||headers.location;
     if(!/^https:\/\/(www|content)\.googleapis\.com\/upload\/drive\//.test(url)) throw Error('Drive session');
     state={url,id,mime,size:p.size,seconds:Math.ceil(p.seconds),next:0,expires:Date.now()+3600000,
-      title:label_(p.title,50,'無題の小ネタ'),author:label_(p.author,24,'匿名')};
+      cards:clipCards_(p.cards),title:label_(p.title,50,'無題の小ネタ'),author:label_(p.author,24,'匿名')};
     store.setProperty(key,JSON.stringify(state));
     return {ok:true,next:0};
   }
@@ -269,8 +313,9 @@ function upload_(p) {
 }
 function record_(key,state) {
   const sh=sheet();
+  if(!sh.getRange(1,11).getValue())sh.getRange(1,11).setValue('登場カードID');
   sh.appendRow([new Date(),'pending',state.title,state.author,state.seconds,state.size,
-    'https://drive.google.com/file/d/'+state.id+'/view',state.id,'','pending']);
+    'https://drive.google.com/file/d/'+state.id+'/view',state.id,'','pending',(state.cards||[]).join(',')]);
   sh.getRange(sh.getLastRow(),2).setDataValidation(clipRule_());
   SpreadsheetApp.flush();
   return markDone_(key);
