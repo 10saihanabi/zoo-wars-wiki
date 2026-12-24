@@ -57,6 +57,7 @@
       <ul>
         <li><a href="cards.html">カード一覧</a></li>
         <li><a href="adoption.html">カード採用率 <small data-menu-new style="display:inline-block;font-size:10px;padding:0 3px;border-radius:4px;background:#fae3aa;color:#524012;font-weight:700">NEW</small></a></li>
+        <li><a href="find-decks.html">デッキを探す <small data-menu-new style="display:inline-block;font-size:10px;padding:0 3px;border-radius:4px;background:#fae3aa;color:#524012;font-weight:700">NEW</small></a></li>
         <li><a href="trajectories.html">動物と果物の軌道 <small data-menu-new style="display:inline-block;font-size:10px;padding:0 3px;border-radius:4px;background:#fae3aa;color:#524012;font-weight:700">NEW</small></a></li>
         <li><a href="board.html">盤面編集 <small data-menu-new style="display:inline-block;font-size:10px;padding:0 3px;border-radius:4px;background:#fae3aa;color:#524012;font-weight:700">NEW</small></a></li>
         <li><a href="tier.html">組み合わせTier表</a></li>
@@ -97,6 +98,7 @@
     ['体験版プレイ', 'https://zoowars.studiogg.jp/?v=1.5.1'],
     ['各ストアリンク', 'stores.html', 'App Store Apple Store iPhone iPad iOS Google Play Android Steam Windows PC 購入 価格 値段 買い切り ダウンロード'],
     ['カード一覧', 'cards.html'],
+    ['デッキを探す', 'find-decks.html', 'みんなのデッキ デッキ検索 編成'],
     ['カード採用率ランキング', 'adoption.html'],
     ['動物と果物の軌道', 'trajectories.html'],
     ['組み合わせTier表', 'tier.html'],
@@ -463,7 +465,7 @@
 // Shared page editor, loaded after existing page renderers.
 (() => {
   const load = () => {
-    if (/\/(adoption|tournament|kifu-001)\.html$/.test(location.pathname) || document.querySelector('script[data-wiki-editor]')) return;
+    if (/\/(find-decks|adoption|tournament|kifu-001)\.html$/.test(location.pathname) || document.querySelector('script[data-wiki-editor]')) return;
     const script = document.createElement('script');
     script.dataset.wikiEditor = '1';
     script.src = 'assets/wiki-edit.js?v=20261223-admin';

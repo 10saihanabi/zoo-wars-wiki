@@ -1,7 +1,7 @@
 (() => {
   if (!window.__wikiMenuLoaded) {
     const menuScript = document.createElement('script');
-    menuScript.src = 'assets/common-menu.js?v=20261223-video';
+    menuScript.src = 'assets/common-menu.js?v=20261224-finder';
     document.head.appendChild(menuScript);
   }
 
@@ -105,6 +105,7 @@
       </table>
     </div>
 
+    <p><a href="find-decks.html?card=${encodeURIComponent(card.slug)}">${card.name}を使ったデッキを探す →</a></p>
     <h2>特徴</h2>
     <p>${guide[0]}</p>
 
