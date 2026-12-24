@@ -33,14 +33,23 @@
   <span data-wiki-external-note="1" aria-label="外部サイトを開く">↗</span>
 </a>
 </div>
-<p class="small">日本向けの価格です。各リンクは外部ストアを開きます。購入前にストアで最新の価格と対応機種をご確認ください。</p>
+<p class="small">日本向けの税込価格です。各リンクは外部ストアを開きます。購入前にストアで最新の価格と対応機種をご確認ください。</p>
 <p><a href="https://zoowars.studiogg.jp/?v=1.5.1" target="_blank" rel="noopener noreferrer">無料ブラウザ体験版で遊ぶ</a></p>
 <script>
 (() => {
-const today = Date.now();
-if (today >= Date.parse('2026-12-24T00:00:00+09:00') && today < Date.parse('2027-01-04T00:00:00+09:00')) {
-  document.querySelector('.store-links a:last-child .store-price').innerHTML = '<small>通常500円</small>セール 300円';
+const price = document.querySelector('.store-links a:last-child .store-price');
+const start = Date.parse('2026-12-18T03:00:00+09:00');
+const end = Date.parse('2027-01-05T03:00:00+09:00');
+function renderPrice() {
+  const now = Date.now();
+  price.innerHTML = now >= start && now < end
+    ? '<small>通常500円・40%OFF</small>セール 300円<small>1月5日 午前3時まで（日本時間）</small>'
+    : '<small>通常価格</small>500円';
 }
+renderPrice();
+window.addEventListener('pageshow', renderPrice);
+document.addEventListener('visibilitychange', renderPrice);
+setInterval(renderPrice, 60000);
 })();
 </script>
 </main></div><footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer><script src="assets/common-menu.js?v=20261224-stores"></script></body></html>
