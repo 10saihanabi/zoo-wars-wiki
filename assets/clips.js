@@ -31,7 +31,7 @@
       button.setAttribute('aria-expanded','false');
       img.alt=''; img.width=40; img.height=40;
       if(window.CARD_IMAGES?.[id]){img.src=window.CARD_IMAGES[id];button.append(img);}
-      button.append(name);
+      button.setAttribute('aria-label', name);
       button.onclick=()=>{
         active?.setAttribute('aria-expanded','false');
         links.hidden=active===button;
