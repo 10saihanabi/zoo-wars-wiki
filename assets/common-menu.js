@@ -40,11 +40,6 @@
 
     <nav class="sidebox">
       <h2>メニュー</h2>
-      <ul>
-        <li><a href="./">デッキメーカー</a></li>
-      </ul>
-
-      <hr>
       <h3>はじめに</h3>
       <ul>
         <li><a href="beginner.html">初めての方はこちら</a></li>
@@ -53,27 +48,28 @@
       </ul>
 
       <hr>
-      <h3>カード・攻略</h3>
+      <h3>デッキ</h3>
+      <ul>
+        <li><a href="./">デッキメーカー</a></li>
+        <li><a href="find-decks.html">デッキを探す</a></li>
+        <li><a href="adoption.html">カード採用率</a></li>
+      </ul>
+
+      <hr>
+      <h3>攻略</h3>
       <ul>
         <li><a href="cards.html">カード一覧</a></li>
-        <li><a href="adoption.html">カード採用率</a></li>
-        <li><a href="find-decks.html">デッキを探す</a></li>
-        <li><a href="trajectories.html">動物と果物の軌道</a></li>
-        <li><a href="board.html">盤面編集</a></li>
         <li><a href="tier.html">組み合わせTier表</a></li>
+        <li><a href="board.html">盤面編集</a></li>
+        <li><a href="trajectories.html">動物と果物の軌道</a></li>
         <li><a href="ringo-zan.html">リンゴ算とは？</a></li>
         <li><a href="trivia.html">豆知識</a></li>
       </ul>
 
       <hr>
-      <h3 data-clips-heading>動画</h3>
+      <h3>その他</h3>
       <ul>
         <li><a href="clips.html">小ネタ動画</a></li>
-      </ul>
-
-      <hr>
-      <h3>交流・読み物</h3>
-      <ul>
         <li><a href="tournament.html">大会（仮）</a></li>
         <li><a href="https://discord.gg/shvw73ctFb" target="_blank" rel="noopener noreferrer">Discordに参加する</a></li>
 
@@ -272,7 +268,7 @@
       grid-template-columns: repeat(4, auto);
       overflow-x: auto;
     }
-    .deck-wiki-headings button, .deck-wiki-headings .clips-direct {
+    .deck-wiki-headings button {
       box-sizing: border-box;
       white-space: nowrap;
       min-height: 44px;
@@ -285,21 +281,8 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .deck-wiki-headings .clips-direct {
-      justify-content: center;
-      gap: 4px;
-      color: #20543a;
-      background: #e4f3e6;
-      text-decoration: none;
-    }
-    .clips-direct::before {
-      content: "";
-      border-block: 5px solid transparent;
-      border-left: 8px solid currentColor;
-    }
-    .deck-wiki-headings .clips-direct:focus-visible { outline-offset: -3px; }
     @media (max-width: 410px) {
-      .deck-wiki-headings button, .deck-wiki-headings .clips-direct {
+      .deck-wiki-headings button {
         font-size: clamp(12px, 3.4vw, 14px);
         padding-inline: 2px;
       }
@@ -321,7 +304,6 @@
         top: 1px;
         line-height: 12px;
       }
-      .deck-wiki-headings .clips-direct { gap: 2px; min-width: 42px; }
     }
     .deck-wiki-headings button[aria-expanded="true"] {
       text-decoration: underline;
@@ -346,15 +328,6 @@
       let activeButton;
       for (const heading of headings) {
         const links = heading.nextElementSibling;
-        if (heading.hasAttribute('data-clips-heading')) {
-          const link = links.querySelector('a').cloneNode(true);
-          link.className = 'clips-direct';
-          link.textContent = '動画';
-          link.setAttribute('aria-label', '小ネタ動画を見る・投稿する');
-          if (location.pathname === link.pathname) link.setAttribute('aria-current', 'page');
-          row.append(link);
-          continue;
-        }
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = heading.textContent;
@@ -414,16 +387,15 @@
       nav.append(col);
     }
     if (!nav.children.length) return;
-    const utilities = source.querySelector('.wiki-menu-utility').cloneNode(true);
-    const home = source.querySelector('ul > li').cloneNode(true);
-    utilities.prepend(home);
-    nav.append(utilities);
+    const utilities = source.querySelector('.wiki-menu-utility');
+    utilities.previousElementSibling.remove();
+    footer.prepend(utilities);
     const style = document.createElement('style');
     style.textContent = `
       .wiki-footer-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px;padding:0 0 18px;margin:0 0 14px;border-bottom:1px solid var(--border,#c9c9c9);font-size:13px;line-height:1.6}
       .wiki-footer-menu h2{font-size:13px;line-height:1.5;color:var(--text,#222);margin:0 0 7px;font-weight:700}
       .wiki-footer-menu ul{list-style:none;margin:0;padding:0}
-      .wiki-footer-menu .wiki-menu-utility{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px}
+      .footer .wiki-menu-utility{list-style:none;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:4px 16px}
       .wiki-footer-menu li{margin:0 0 5px;overflow-wrap:anywhere}
       .wiki-footer-menu a[aria-current="page"]{font-weight:700}
       @media(min-width:761px) and (max-width:950px){.wiki-footer-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}

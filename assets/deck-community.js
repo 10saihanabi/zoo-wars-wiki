@@ -120,7 +120,7 @@ function postView(d,expanded=false){
  const edit=make('button','','編集');edit.type='button';edit.onclick=()=>{
   if(!canEdit(d)){edit.hidden=true;window.alert('編集可能期間（投稿から1時間）が終了しました。');return;}
   if(!window.confirm('投稿から1時間以内のみ編集できます。編集は原則として投稿者本人が行ってください。編集履歴は管理人に記録されます。編集しますか？'))return;
-  load(d);editing={id:d.id,editableUntil:d.editableUntil};$('submitDeck').textContent='変更を保存する';$('cancelDeckEdit').hidden=false;status.textContent='編集中：'+(d.title||'無題');form.scrollIntoView({behavior:'smooth',block:'start'});
+  $('deckIntro').open=true;load(d);editing={id:d.id,editableUntil:d.editableUntil};$('submitDeck').textContent='変更を保存する';$('cancelDeckEdit').hidden=false;status.textContent='編集中：'+(d.title||'無題');form.scrollIntoView({behavior:'smooth',block:'start'});
  };
  const del=make('button','','削除申請');del.type='button';del.onclick=()=>{
   const reason=window.prompt('削除を希望する理由を入力してください。管理人が確認します。');
@@ -194,7 +194,7 @@ if(finder){
 }
 function renderPosts(){
  if(!hasList)return;
- const q=$('deckSearch').value.trim().toLowerCase(),root=$('deckPosts'),v=versionFilter.value||'v:'+currentVersion;
+ const q=finder?$('deckSearch').value.trim().toLowerCase():'',root=$('deckPosts'),v=finder?(versionFilter.value||'v:'+currentVersion):'all';
  root.replaceChildren();
  const group=posts.filter(d=>v==='all'||v==='v:'+versionOf(d));
  const words=normalize(q).split(/\s+/).filter(Boolean);
@@ -210,7 +210,7 @@ function renderPosts(){
  const visible=found.slice(0,postLimit);
  $('listStatus').textContent=visible.length+'件表示 / '+found.length+'件（'+(sort?sort.selectedOptions[0].textContent:'新着順')+'）';
  for(const d of visible)root.append(postView(d));
- if(found.length>visible.length){const more=make('button','','さらに表示（残り'+(found.length-visible.length)+'件）');more.type='button';more.className='deck-more';more.onclick=()=>{postLimit+=10;renderPosts();};root.append(more);}
+ if(finder&&found.length>visible.length){const more=make('button','','さらに表示（残り'+(found.length-visible.length)+'件）');more.type='button';more.className='deck-more';more.onclick=()=>{postLimit+=10;renderPosts();};root.append(more);}
  scheduleExpiry();
  if(!found.length){
   const empty=make('p','small','条件に合うデッキがありません。');
@@ -221,7 +221,7 @@ function renderPosts(){
   root.append(empty);
  }
 }
-versionFilter.onchange=resetResults;
+if(finder)versionFilter.onchange=resetResults;
 let editing=null;
 if(form){
 $('resetDeck').onclick=()=>{slots=initial.slice();roles=Array(6).fill('');active=0;syncRating(null);render();};$('clearDeck').onclick=()=>{slots=Array(6).fill(null);roles=Array(6).fill('');active=0;syncRating(null);render();};
@@ -239,7 +239,7 @@ const cancel=make('button','','編集を終了');cancel.type='button';cancel.id=
 cancel.onclick=()=>{editing=null;$('submitDeck').textContent='投稿する';cancel.hidden=true;status.textContent='編集モードを終了しました。入力内容は残っています。';};
 form.onsubmit=e=>{e.preventDefault();const d=read();if(!valid(d)){status.textContent='異なるカードを6枚配置してください。';return;}if(!endpoint){status.textContent='投稿受付は準備中です。';return;}if(editing){if(!canEdit(editing)){status.textContent='編集可能期間（投稿から1時間）が終了しました。編集を終了してください。';return;}sendDeck({...d,action:'edit',id:editing.id});return;}sendDeck({...d,action:'create'});};
 }
-$('deckSearch').oninput=resetResults;
+if(finder)$('deckSearch').oninput=resetResults;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleExpiry();});
 // Reuse the published deck response and read only public Wiki contributions.
 const recentList = $('wiki-recent-list');
@@ -309,12 +309,12 @@ listStatus.before(listNotice);
 let loadingList=false;
 
 function displayDecks(data){
- const previous=versionFilter.value;
+ const previous=versionFilter?.value;
  posts=data.filter(valid).sort((a,b)=>String(b.publishedAt||'').localeCompare(String(a.publishedAt||'')));
- updateVersions();
- if(hasList && Array.from(versionFilter.options).some(o=>o.value===previous))versionFilter.value=previous;
+ if(finder)updateVersions();
+ if(finder && hasList && Array.from(versionFilter.options).some(o=>o.value===previous))versionFilter.value=previous;
  hasList=true;
- versionFilter.disabled=false;
+ if(finder)versionFilter.disabled=false;
  renderPosts();
  renderRecent();
 }
@@ -364,7 +364,7 @@ async function refreshDecks(){
  if(loadingList)return;
  loadingList=true;
  listNotice.textContent='公開デッキを読み込み中…';
- if(!hasList){
+ if(finder&&!hasList){
   versionFilter.disabled=true;
   versionFilter.replaceChildren(make('option','','読み込み中…'));
  }
@@ -387,7 +387,7 @@ async function refreshDecks(){
     if(age>=0 && age<300000 && Array.isArray(saved.data) && saved.data.every(valid))displayDecks(saved.data);
    }catch{}
   }
-  if(!hasList)versionFilter.replaceChildren(make('option','','取得できませんでした'));
+  if(finder&&!hasList)versionFilter.replaceChildren(make('option','','取得できませんでした'));
   const retry=make('button','','一覧を再読み込み');
   retry.type='button';
   retry.onclick=refreshDecks;
@@ -395,6 +395,6 @@ async function refreshDecks(){
  }finally{loadingList=false;}
 }
 if(endpoint)refreshDecks();
-else{versionFilter.disabled=true;versionFilter.replaceChildren(make('option','','準備中'));listStatus.textContent='投稿受付・公開一覧は準備中です。';}
-if(form){try{if(location.hash.startsWith('#deck='))load(JSON.parse(decodeURIComponent(location.hash.slice(6))));else{const d=localStorage.getItem(key);if(d)load(JSON.parse(d));}}catch{}render();}
+else{if(finder){versionFilter.disabled=true;versionFilter.replaceChildren(make('option','','準備中'));}listStatus.textContent='投稿受付・公開一覧は準備中です。';}
+if(form){try{if(location.hash.startsWith('#deck=')){load(JSON.parse(decodeURIComponent(location.hash.slice(6))));$('deckIntro').open=true;}else{const d=localStorage.getItem(key);if(d)load(JSON.parse(d));}}catch{}render();}
 })();

@@ -39,3 +39,10 @@
 .deck-post .deck-meta{overflow-wrap:anywhere}
 @media(max-width:900px){#finderCards{grid-template-columns:repeat(8,minmax(0,1fr))}.finder-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.finder-fields label:last-child{grid-column:1/-1}}
 @media(max-width:560px){#finderCards{grid-template-columns:repeat(6,minmax(0,1fr))}.rating-grid{grid-template-columns:minmax(0,1fr);gap:2px}.finder-panel,.rating-box{padding:9px}.finder-fields #deckSearch{font-size:16px}.rate-row{grid-template-columns:110px minmax(0,1fr) 14px}.deck-shortcuts{gap:4px}}
+
+#deckIntro{margin:16px 0;border:1px solid var(--border,#ccc);border-radius:8px}
+#deckIntro>summary{display:block;cursor:pointer;padding:12px;font-weight:700;background:var(--soft,#f6f6f6);border-radius:8px}
+#deckIntro>summary::-webkit-details-marker{display:none}
+#deckIntro>summary::before{content:"＋";margin-right:8px}
+#deckIntro[open]>summary::before{content:"−"}
+#deckIntro>form,#deckIntro>#deckPreview{padding:0 12px 12px}
