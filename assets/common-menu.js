@@ -56,10 +56,10 @@
       <h3>カード・攻略</h3>
       <ul>
         <li><a href="cards.html">カード一覧</a></li>
-        <li><a href="adoption.html">カード採用率 <small data-menu-new style="display:inline-block;font-size:10px;padding:0 3px;border-radius:4px;background:#fae3aa;color:#524012;font-weight:700">NEW</small></a></li>
-        <li><a href="find-decks.html">デッキを探す <small data-menu-new style="display:inline-block;font-size:10px;padding:0 3px;border-radius:4px;background:#fae3aa;color:#524012;font-weight:700">NEW</small></a></li>
-        <li><a href="trajectories.html">動物と果物の軌道 <small data-menu-new style="display:inline-block;font-size:10px;padding:0 3px;border-radius:4px;background:#fae3aa;color:#524012;font-weight:700">NEW</small></a></li>
-        <li><a href="board.html">盤面編集 <small data-menu-new style="display:inline-block;font-size:10px;padding:0 3px;border-radius:4px;background:#fae3aa;color:#524012;font-weight:700">NEW</small></a></li>
+        <li><a href="adoption.html">カード採用率</a></li>
+        <li><a href="find-decks.html">デッキを探す</a></li>
+        <li><a href="trajectories.html">動物と果物の軌道</a></li>
+        <li><a href="board.html">盤面編集</a></li>
         <li><a href="tier.html">組み合わせTier表</a></li>
         <li><a href="ringo-zan.html">リンゴ算とは？</a></li>
         <li><a href="trivia.html">豆知識</a></li>
@@ -236,11 +236,29 @@
   const main = document.querySelector('main');
   const sidebarMenu = sidebar.querySelector('nav.sidebox');
   if (main && sidebarMenu) {
+    // NEW lasts seven calendar days in Japan. HOT is an editorial selection.
+    const newUntil = {'find-decks.html': '2026-12-31T00:00:00+09:00'};
+    const hotPages = new Set(['./', 'tier.html']);
+    for (const link of sidebarMenu.querySelectorAll('a[href]')) {
+      const href = link.getAttribute('href');
+      const fresh = Object.prototype.hasOwnProperty.call(newUntil, href) && Date.now() < Date.parse(newUntil[href]);
+      if (!fresh && !hotPages.has(href)) continue;
+      const badge = document.createElement('small');
+      badge.setAttribute(fresh ? 'data-menu-new' : 'data-menu-hot', '');
+      badge.textContent = fresh ? 'NEW' : 'HOT';
+      link.append(badge);
+    }
     const menu = document.createElement('nav');
     menu.className = 'deck-wiki-menu';
     menu.setAttribute('aria-label', '攻略Wikiメニュー');
     const style = document.createElement('style');
     style.textContent = `
+  [data-menu-new], [data-menu-hot] {
+    display:inline-block; margin-left:4px; padding:1px 4px; border-radius:4px;
+    font:700 10px/1.3 system-ui,sans-serif; vertical-align:middle;
+    background:#fae3aa; color:#524012;
+  }
+  [data-menu-hot] { background:#ffe1dc; color:#a02616; }
   .deck-wiki-menu { display: none; }
   @media (max-width: 760px) {
     .deck-wiki-menu:not(:empty) {
@@ -285,7 +303,7 @@
         font-size: clamp(12px, 3.4vw, 14px);
         padding-inline: 2px;
       }
-      .deck-wiki-headings [data-menu-new] { font-size: 9px !important; }
+      .deck-wiki-headings :is([data-menu-new],[data-menu-hot]) { font-size: 9px !important; }
     }
     .deck-wiki-headings button { position: relative; }
     .deck-wiki-headings button::after {
@@ -297,7 +315,7 @@
       vertical-align: middle;
     }
     @media (max-width: 390px) {
-      .deck-wiki-headings [data-menu-new] {
+      .deck-wiki-headings :is([data-menu-new],[data-menu-hot]) {
         position: absolute;
         right: 5px;
         top: 1px;
@@ -340,7 +358,7 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = heading.textContent;
-        const badge = links.querySelector('[data-menu-new]');
+        const badge = links.querySelector('[data-menu-new]') || links.querySelector('[data-menu-hot]');
         if (badge) button.append(badge.cloneNode(true));
 
         button.setAttribute('aria-expanded', 'false');
