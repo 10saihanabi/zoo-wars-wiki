@@ -110,12 +110,6 @@ function postView(d,expanded=false){
   figure.append(radar(d.radar),make('figcaption','',d.radarByAdmin?'管理人の評価':'投稿者の評価'));
   box.append(figure);
  }
- if(!expanded){
-  const use=make('a','use-deck','このデッキを使う');
-  use.href='./#deck='+encodeURIComponent(JSON.stringify({cards:d.cards,version:window.ZOO_WIKI.currentVersion}));
-  use.target='_blank';use.rel='noopener';use.title='6枚の編成を新しいタブで開く';
-  box.append(use);
- }
  const detail=make('details','deck-post-details');detail.open=expanded;
  detail.append(make('summary','','デッキ詳細を見る'));
  if(d.roles?.some(Boolean)){detail.append(make('h4','','カードの役割'));d.cards.forEach((id,i)=>{if(d.roles[i])detail.append(make('p','',(cards.get(id)?.name||'未選択')+'：'+d.roles[i]));});}
