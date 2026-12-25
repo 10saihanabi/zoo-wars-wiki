@@ -265,10 +265,11 @@
     }
     .deck-wiki-headings {
       display: grid;
-      grid-template-columns: repeat(4, auto);
+      grid-template-columns: repeat(5, auto);
       overflow-x: auto;
     }
-    .deck-wiki-headings button {
+    .deck-wiki-headings a { justify-content:center; color:#305d37; background:#f2f8ef; }
+    .deck-wiki-headings :is(button,a) {
       box-sizing: border-box;
       white-space: nowrap;
       min-height: 44px;
@@ -282,7 +283,7 @@
       cursor: pointer;
     }
     @media (max-width: 410px) {
-      .deck-wiki-headings button {
+      .deck-wiki-headings :is(button,a) {
         font-size: clamp(12px, 3.4vw, 14px);
         padding-inline: 2px;
       }
@@ -297,7 +298,7 @@
       border-top: 4px solid currentColor;
       vertical-align: middle;
     }
-    @media (max-width: 390px) {
+    @media (max-width: 540px) {
       .deck-wiki-headings :is([data-menu-new],[data-menu-hot]) {
         position: absolute;
         right: 5px;
@@ -346,6 +347,14 @@
         });
         row.append(button);
       }
+      const clips = document.createElement('a');
+      clips.href = 'clips.html';
+      clips.textContent = '小ネタ動画';
+      row.lastElementChild.before(clips);
+      const desktop = clips.cloneNode(true);
+      desktop.style.cssText = 'display:block;text-align:center;background:#f2f8ef;color:#305d37;font-weight:bold;padding:8px 0';
+      sidebarMenu.prepend(desktop);
+      document.querySelector('.deck-shortcuts a[href="clips.html"]')?.remove();
       menu.append(row, panel);
     main.prepend(menu);
   }
