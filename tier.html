@@ -43,6 +43,11 @@
     .tier-card[data-selected="true"] {border-color:#487b52;background:#e2f1cc}
     .tier-cards button,.tier-controls button,.tier-controls select,.tier-votes button {min-height:38px;color:#263a28;border:1px solid #98ad93;border-radius:6px;background-color:#fff;font:inherit;cursor:pointer}
     .tier-controls button:disabled,.tier-votes button:disabled {opacity:.55;cursor:default}
+    #tier-add:enabled {background-color:#28713b;color:#fff;border-color:#205c30;font-weight:700;box-shadow:0 2px 5px rgba(32,92,48,.25);animation:tier-add-ready .32s ease-out}
+    #tier-add:enabled:hover {background-color:#205c30}
+    #tier-add:enabled:focus-visible {outline:2px solid #28713b;outline-offset:3px}
+    @keyframes tier-add-ready {0%,100% {transform:scale(1)} 50% {transform:scale(1.06)}}
+    @media (prefers-reduced-motion:reduce) {#tier-add:enabled {animation:none}}
     .tier-votes button {display:grid;place-items:center;width:24px;height:24px;min-height:24px;padding:0;box-sizing:border-box;font-size:12px;line-height:1}
   </style>
 </head>
