@@ -65,7 +65,7 @@
     if (!editing) $('tier-form-title').scrollIntoView({block: 'start'});
   }
   function updateSelection() {
-    $('tier-placement').textContent = selectedRank ? '配置先 ' + selectedRank : 'Tier未選択';
+    $('tier-placement').textContent = selectedRank ? '配置先 ' + selectedRank : selection.length ? '上の表からTierを選択' : 'Tier未選択';
     for (const row of board.children) {
       const active = row.dataset.rank === selectedRank;
       row.dataset.selected = String(active);
@@ -98,7 +98,7 @@
     for (const card of $('tier-cards').children) {
       const index = selection.indexOf(card.dataset.card);
       const selected = index !== -1;
-      card.disabled = !selectedRank || busy;
+      card.disabled = busy;
       card.dataset.selected = selected;
       const count = selected ? quantities[index] : 0;
       card.lastElementChild.textContent = count ? '選択 ×' + count : 'コスト ' + cards.get(card.dataset.card).cost;
@@ -226,7 +226,7 @@
 
   for (const [id, card] of cards) {
     const control = button('', () => {
-      if (!selectedRank || busy) return;
+      if (busy) return;
       const index = selection.indexOf(id);
       if (index >= 0) {
         if (quantities[index] >= 99) return;
