@@ -105,13 +105,13 @@ function postView(d,expanded=false){
  const row=make('div','deck-slots deck-post-cards');
  d.cards.forEach(id=>{const c=make('div','deck-slot');const b=make('button');b.type='button';b.title=cards.get(id).name+'のカード情報を見る';b.setAttribute('aria-label',b.title);b.append(icon(id,!expanded));b.onclick=()=>showCardInfo(id);c.append(b);row.append(c);});box.append(row);
  if(finder)box.querySelector('.deck-meta').append(' ／ 平均コスト '+avg(d).toFixed(1));
+ const detail=make('details','deck-post-details');detail.open=expanded;
+ detail.append(make('summary','','デッキ詳細を見る'));
  if(isRadar(d.radar)){
   const figure=make('figure','post-radar');
   figure.append(radar(d.radar),make('figcaption','',d.radarByAdmin?'管理人の評価':'投稿者の評価'));
-  box.append(figure);
+  detail.append(figure);
  }
- const detail=make('details','deck-post-details');detail.open=expanded;
- detail.append(make('summary','','デッキ詳細を見る'));
  if(d.roles?.some(Boolean)){detail.append(make('h4','','カードの役割'));d.cards.forEach((id,i)=>{if(d.roles[i])detail.append(make('p','',(cards.get(id)?.name||'未選択')+'：'+d.roles[i]));});}
  for(const [f,label] of Object.entries(labels)){if(d[f])detail.append(make('h4','',label),make('p','',d[f]));}
  if(detail.childElementCount===1)detail.append(make('p','small','詳細コメントはありません。'));
