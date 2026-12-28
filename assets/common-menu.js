@@ -60,6 +60,7 @@
       <ul>
         <li><a href="cards.html">カード一覧</a></li>
         <li><a href="tier.html">組み合わせTier表</a></li>
+        <li><a href="damage-calculator.html">ダメージ計算機</a></li>
         <li><a href="board.html">盤面編集</a></li>
         <li><a href="trajectories.html">動物と果物の軌道</a></li>
         <li><a href="ringo-zan.html">リンゴ算とは？</a></li>
@@ -98,6 +99,7 @@
     ['カード採用率ランキング', 'adoption.html'],
     ['動物と果物の軌道', 'trajectories.html'],
     ['組み合わせTier表', 'tier.html'],
+    ['ダメージ計算機', 'damage-calculator.html'],
     ['盤面編集', 'board.html'],
     ['豆知識', 'trivia.html'],
     ['小ネタ動画', 'clips.html'],
@@ -233,7 +235,7 @@
   const sidebarMenu = sidebar.querySelector('nav.sidebox');
   if (main && sidebarMenu) {
     // NEW lasts seven calendar days in Japan. HOT is an editorial selection.
-    const newUntil = {'find-decks.html': '2026-12-31T00:00:00+09:00'};
+    const newUntil = {'damage-calculator.html':'2027-01-05T00:00:00+09:00','find-decks.html': '2026-12-31T00:00:00+09:00'};
     const hotPages = new Set(['./', 'tier.html']);
     for (const link of sidebarMenu.querySelectorAll('a[href]')) {
       const href = link.getAttribute('href');
