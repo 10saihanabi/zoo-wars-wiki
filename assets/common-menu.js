@@ -357,6 +357,65 @@
       document.querySelector('.deck-shortcuts a[href="clips.html"]')?.remove();
       menu.append(row, panel);
     main.prepend(menu);
+    clips.style.position='relative';
+    const seenKey='zoo-clips-seen-v1', cacheKey='zoo-clips-check-v1';
+    function readJSON(key){
+      try{return JSON.parse(localStorage.getItem(key));}catch{return null;}
+    }
+    function saveJSON(key,value){
+      try{localStorage.setItem(key,JSON.stringify(value));}catch{}
+    }
+    function markNew(node){
+      if(!node || node.querySelector('[data-menu-new]'))return;
+      const tag=document.createElement('small');
+      tag.dataset.menuNew='';
+      tag.textContent='NEW';
+      node.append(tag);
+    }
+    function updateClips(ids,onList){
+      const seen=readJSON(seenKey);
+      const known=new Set(Array.isArray(seen)?seen:ids.slice(1));
+      const fresh=ids.filter(id=>!known.has(id));
+      if(onList){
+        for(const id of fresh)markNew(document.getElementById('clip-'+id)?.querySelector('h2'));
+        saveJSON(seenKey,ids);
+      }
+      for(const link of [clips,desktop]){
+        if(!onList && fresh.length)markNew(link);
+        else link.querySelector('[data-menu-new]')?.remove();
+      }
+    }
+    function rememberList(items,onList){
+      const ids=items.map(item=>item.id);
+      saveJSON(cacheKey,{ids,time:Date.now()});
+      updateClips(ids,onList);
+    }
+    async function checkClips(){
+      const cached=readJSON(cacheKey);
+      if(Array.isArray(cached?.ids)){
+        updateClips(cached.ids,false);
+        if(Date.now()-cached.time<300000)return;
+      }
+      try{
+        if(!window.ZOO_CLIP_ENDPOINT)await new Promise((resolve,reject)=>{
+          const config=document.createElement('script');
+          config.src='data/clip-config.js';
+          config.onload=resolve;config.onerror=reject;
+          document.head.append(config);
+        });
+        if(!window.ZOO_CLIP_ENDPOINT)return;
+        const response=await fetch(window.ZOO_CLIP_ENDPOINT,{credentials:'omit',cache:'no-store'});
+        const data=await response.json();
+        if(data.ok && Array.isArray(data.items))rememberList(data.items,false);
+      }catch{}
+    }
+    if(location.pathname.endsWith('/clips.html')){
+      document.addEventListener('wiki-clips-loaded',e=>rememberList(e.detail,true));
+    }else{
+      checkClips();
+      window.addEventListener('pageshow',e=>{if(e.persisted)checkClips();});
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkClips();});
+    }
   }
 
   window.__wikiMenuLoaded = true;
