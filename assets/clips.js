@@ -286,6 +286,7 @@
       ready = !result.paused;
       state.textContent = ready ? '' : '現在、動画の投稿受付を停止しています。';
       showItems(result.items);
+      document.dispatchEvent(new CustomEvent('wiki-clips-loaded',{detail:result.items}));
       for (const [id,n] of Object.entries(result.views || {})) displayCount(id,n);
     }).catch(() => {
       state.textContent = '現在、投稿データを取得できません。時間をおいてお試しください。';
