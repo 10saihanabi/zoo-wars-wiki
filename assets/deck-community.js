@@ -695,7 +695,7 @@
   });
   // Reuse the published deck response and read only public Wiki contributions.
   const recentList = $('wiki-recent-list');
-  const recentClip = recentList?.firstElementChild;
+  recentList?.addEventListener('latest-clip', renderRecent);
   let recentWiki = [];
   function renderRecent() {
     if (!recentList) return;
@@ -709,6 +709,18 @@
     const entries = [...recentWiki, ...decks]
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, 3);
+    // 動画には日付がないため、未読なら先頭、既読ならPCの末尾に1件確保。
+    const clip = recentList.latestClip;
+    if (clip) {
+      const entry = {
+        kind: '小ネタ動画' + (clip.unread ? ' NEW' : ''),
+        label: clip.title,
+        author: clip.author,
+        href: 'clips.html#clip-' + encodeURIComponent(clip.id),
+      };
+      entries.splice(clip.unread ? 0 : 2, 0, entry);
+      entries.length = Math.min(entries.length, 3);
+    }
     const rows = entries.map((entry) => {
       const row = make('li');
       const meta = make('span', 'wiki-recent-meta');
@@ -725,9 +737,9 @@
       if (entry.author) row.append(make('span', 'wiki-recent-meta', 'by ' + entry.author));
       return row;
     });
-    if (recentClip && rows.length < 3) rows.push(recentClip);
     recentList.replaceChildren(...rows);
   }
+  if (recentList?.latestClip) renderRecent();
   if (recentList && endpoint) {
     const url = new URL(endpoint);
     url.search = new URLSearchParams({ action: 'wikiRead', page: 'trivia.html' });

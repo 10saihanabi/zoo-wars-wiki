@@ -85,9 +85,17 @@
 
 ## 公開デッキの個別ページと検索向けの集計
 
-Node.js 20以上と curl があれば、ルートで `node scripts/publish.mjs` を実行できます。公開中のデッキと組み合わせTier表だけを取得し、個別ページ・一覧・採用率・各カードの組み合わせ例・サイトマップを更新します。編集画面と投票は引き続き最新の共有データを使います。
+下記の共有画像の準備後、ルートで `node scripts/publish.mjs` を実行できます。公開中のデッキと組み合わせTier表だけを取得し、個別ページ・一覧・採用率・各カードの組み合わせ例・サイトマップを更新します。編集画面と投票は引き続き最新の共有データを使います。
 
 - カードの使い方と対策は `scripts/tips.json` の順に「使う時」「相手が使った時」「関連する豆知識の番号（任意）」です。更新後に再生成します。調整があれば、数値を含む解説と `faq.html` も見直してください。
 - HTMLの `public:start` と `public:end` の間、`deck-library.html`、`deck-投稿ID.html`、`assets/published-decks.js`、サイトマップのlibrary部分は自動生成です。投稿本文を直接編集せず、元データを修正して再生成します。
 - 生成時に削除済みの個別ページも消えるため、公開前に差分と削除対象を確認してください。取得異常や大量削除のときは公開せず調査します。過去のGit履歴・検索キャッシュは別途対応が必要です。
 - ローカル検証には公開APIの応答を list.json と tier.json に保存し、`node scripts/publish.mjs --local` を使えます。生の応答はコミットしません。
+
+### SNSの共有画像
+
+日次更新には Node.js 20以上、curl、Noto Sans CJK JP（Linuxでは fonts-noto-cjk）、@napi-rs/canvas 0.1.100 を使います。未導入なら npm install --no-save --no-package-lock @napi-rs/canvas@0.1.100 を実行してください。node_modules は公開しません。
+
+- 公開デッキの作成・変更・削除時は、assets/share/ 内の同名JPGとHTMLを同じコミットで反映します。投稿者名や解説文は画像に含めません。
+- scripts/share.cjs で文字とカードの配置を編集します。共通デザインやカード画像を変えたら node scripts/publish.mjs --all-images で再生成します。
+- 同じURLの画像をSNSがキャッシュすることがあります。画像が不要な場合は個別ページの「このデッキを共有」からDiscord用のリンクをコピーできます。

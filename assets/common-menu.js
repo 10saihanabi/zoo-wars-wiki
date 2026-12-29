@@ -106,6 +106,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
     ['デッキメーカー', './'],
     ['よくある質問', 'faq.html'],
     ['投稿デッキ一覧', 'deck-library.html'],
+    ['CPU攻略', 'cpu.html', '勝てない 体験版 シロクマ 初心者'],
     ['初めての方はこちら', 'beginner.html'],
     ['体験版プレイ', 'https://zoowars.studiogg.jp/?v=1.5.1'],
     [
@@ -175,6 +176,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
       ['trajectories.html', '軌道', 'section.trajectory[id]', 'h2'],
       ['trivia.html', '豆知識', 'details[id]', 'summary'],
       ['clips.html', '小ネタ動画', 'article[id]', 'h2'],
+      ['cpu.html', 'CPU攻略', 'section[id]', 'h2'],
       ['faq.html', 'よくある質問', 'section[id]', 'h2'],
       ['beginner.html', '初心者向け', 'section[id]', 'h2'],
       ['ringo-zan.html', '攻略', 'main', 'h1'],
@@ -462,16 +464,34 @@ if (!document.querySelector('link[rel~="icon"]')) {
         else link.querySelector('[data-menu-new]')?.remove();
       }
     }
+    // 動画APIは新着順。最近の更新には先頭の公開動画だけを渡す。
+    function announceLatest(clip) {
+      const list = document.getElementById('wiki-recent-list');
+      if (!list) return;
+      const seen = readJSON(seenKey);
+      list.latestClip = clip && /^[a-zA-Z0-9_-]+$/.test(clip.id)
+        ? { ...clip, unread: !Array.isArray(seen) || !seen.includes(clip.id) }
+        : null;
+      list.dispatchEvent(new Event('latest-clip'));
+    }
     function rememberList(items, onList) {
       const ids = items.map((item) => item.id);
-      saveJSON(cacheKey, { ids, time: Date.now() });
+      const latest = items.length ? {
+        id: items[0].id, title: String(items[0].title || '無題の小ネタ'),
+        author: String(items[0].author || '匿名')
+      } : null;
+      saveJSON(cacheKey, { ids, latest, time: Date.now() });
+      announceLatest(latest);
       updateClips(ids, onList);
     }
     async function checkClips() {
       const cached = readJSON(cacheKey);
       if (Array.isArray(cached?.ids)) {
         updateClips(cached.ids, false);
-        if (Date.now() - cached.time < 300000) return;
+        if (Date.now() - cached.time < 300000 && 'latest' in cached) {
+          announceLatest(cached.latest);
+          return;
+        }
       }
       try {
         if (!window.ZOO_CLIP_ENDPOINT)

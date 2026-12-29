@@ -1,6 +1,8 @@
-// リポジトリのルートで node scripts/publish.mjs を実行。外部ライブラリ不要。
+// リポジトリのルートで node scripts/publish.mjs を実行。画像生成の準備は README.md 参照。
 import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { social, renderer, site } from './share.cjs';
+import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const read = file => readFileSync(file, 'utf8');
@@ -86,7 +88,14 @@ for (const d of decks) {
     .map(x => ({x, common:x.cards.filter(id => d.cards.includes(id)).length}))
     .filter(v => v.common >= 3 && v.common < 6)
     .sort((a,b) => b.common-a.common).slice(0,3);
-  output.set(file, html(file,title(d), '動物園ウォーズの投稿デッキ。'+cardNames(d)+'。平均コスト'+average+'。',`
+  const sameName = decks.filter(other => title(other) === title(d));
+  const suffix = sameName.length > 1 ? '（'+esc(d.author || '匿名')+'・'+esc(d.publishedAt)+'）' : '';
+  const identical = sameName.filter(x=>x.author===d.author && x.publishedAt===d.publishedAt);
+  const number = identical.length > 1 ? ' #'+(identical.indexOf(d)+1) : '';
+  const label = title(d) + suffix + number;
+  const description = '動物園ウォーズの投稿デッキ「'+(d.title?.trim() || '無題')+'」。'+
+    cardNames(d)+'。平均コスト'+average+'。投稿者 '+(d.author || '匿名')+'・'+d.publishedAt+number;
+  output.set(file, html(file,label, description,`
       <p class="small">投稿者　${esc(d.author || '匿名')} ／ ${esc(d.publishedAt)} ／ ${version(d)}</p>
       <h2>編成 <small>平均コスト ${average}（現行値）</small></h2>
       <div class="lineup">${d.cards.map(id=>link(id,true)).join('')}</div>
@@ -98,7 +107,7 @@ for (const d of decks) {
 }
 const listing = decks.map(d=>`<li>${deckLink(d)}<small>${version(d)} ／ ${esc(d.author || '匿名')}</small><div>${esc(cardNames(d))}</div></li>`).join('\n');
 output.set('deck-library.html', html('deck-library.html','みんなのデッキ一覧',
-  '動物園ウォーズの公開デッキを名称・バージョン・6枚のカードから確認できます。',
+  '投稿デッキのカード6枚とバージョンを一覧で比較。個別ページでカードの役割や投稿者の解説、似た編成を確認できます。',
   `<p>全${decks.length}件（全バージョン・毎日更新）。<a href="find-decks.html">カードを指定して探す</a></p><ol class="catalog">${listing}</ol>`));
 output.set('assets/published-decks.js','window.publishedDecks = new Set('+JSON.stringify(decks.map(d=>d.id).sort(),null,2)+');\n');
 
@@ -153,7 +162,7 @@ for (const c of cards) {
   insert(file,(dynamic ? stats : '') + body,dynamic ? '</main>' : '<h2>調整履歴</h2>');
 }
 const sitemap = read('sitemap.xml').replace(/ *<!-- library:start -->[\s\S]*?<!-- library:end -->\n?/,'');
-const urls = ['faq.html','deck-library.html',...decks.map(pathFor).sort()]
+const urls = ['cpu.html','faq.html','deck-library.html',...decks.map(pathFor).sort()]
   .filter(file=>!sitemap.includes('<loc>'+base+file+'</loc>'))
   .map(file=>'  <url><loc>'+base+file+'</loc></url>');
 assert(sitemap.includes('</urlset>'));
@@ -161,6 +170,29 @@ output.set('sitemap.xml',sitemap.replace('</urlset>', '  <!-- library:start -->\
 const stale = readdirSync('.').filter(f=>f.startsWith('deck-') && f.endsWith('.html') &&
   idPattern.test(f.slice(5,-5)) && !output.has(f) && read(f).includes('data-reference'));
 assert(stale.length <= Math.max(3, decks.length / 4),'大量削除の可能性。公開元と照合してください');
-for (const [file,body] of output) writeFileSync(file, body);
+// 共有用画像の再生成は新規・変更デッキのみ。共通デザインの変更時は --all-images。
+const render = await renderer();
+const allImages = process.argv.includes('--all-images');
+const cover = 'assets/share/wiki.jpg';
+if (allImages || !existsSync(cover)) render('wiki', site);
+const oldImages = readdirSync('assets/share');
+for (const d of decks) {
+  const file = pathFor(d);
+  const name = file.slice(0,-5);
+  const path = 'assets/share/'+name+'.jpg';
+  const page = social(output.get(file),file,path,'デッキの6枚：'+esc(cardNames(d)));
+  if (allImages || !existsSync(path) || !existsSync(file) || read(file)!==page)
+    render(name, d.title?.trim() || 'みんなのデッキ', d.cards);
+  output.set(file,page);
+}
+for (const [file,body] of output) {
+  const content = file.endsWith('.html') && !idPattern.test(file.slice(5,-5))
+    ? social(body,file,cover,site+'と眠るシロクマ') : body;
+  writeFileSync(file,content);
+}
+for (const file of stale) {
+  const image = file.replace('.html','.jpg');
+  if (oldImages.includes(image)) unlinkSync('assets/share/'+image);
+}
 for (const file of stale) unlinkSync(file);
 console.log({decks:decks.length,current:current.length,tiers:entries.length,cards:cards.length,removed:stale.length});

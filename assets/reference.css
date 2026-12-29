@@ -11,3 +11,5 @@
 .catalog div { font-size:14px; }
 .reference section { scroll-margin-top:12px; }
 @media(max-width:560px){ .reference .lineup {grid-template-columns:repeat(3,minmax(0,1fr));} }
+.reference .snapshot button { margin:8px 6px 0 0; border:1px solid #aac4a8; border-radius:6px; background:#f2f8ef; color:#205e42; padding:10px; cursor:pointer; }
+.reference .snapshot p:empty { display:none; }
