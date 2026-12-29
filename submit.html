@@ -1,101 +1,90 @@
 <!doctype html>
 <html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta
+  <head>
+    <meta charset="utf-8">
+    <meta
     name="viewport"
     content="width=device-width, initial-scale=1"
   >
-  <title>投稿する - 動物園ウォーズ攻略Wiki</title>
-  <link rel="stylesheet" href="assets/style.css?v=20260914-3">
-  <link rel="stylesheet" href="assets/community.css?v=20260914-3">
-</head>
-<body>
-  <header class="header">
-    <div class="header-inner">
+    <title>投稿する - 動物園ウォーズ攻略Wiki</title>
+    <link rel="stylesheet" href="assets/style.css?v=20260914-3">
+    <link rel="stylesheet" href="assets/community.css?v=20260914-3">
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-inner">
       <a class="site-title" href="./">
         動物園ウォーズ攻略Wiki
       </a>
     </div>
-  </header>
-
-  <div class="layout">
-    <aside class="sidebar"></aside>
-
-    <main class="content">
-      <nav class="crumb">
+    </header>
+    <div class="layout">
+      <aside class="sidebar"></aside>
+      <main class="content">
+        <nav class="crumb">
         <a href="./">トップ</a> &gt; 投稿する
       </nav>
-
-      <h1>投稿する</h1>
-
-      <div class="box info">
+        <h1>投稿する</h1>
+        <div class="box info">
         投稿はメールで受け付けています。
         内容を確認し、掲載OKのものだけWikiに公開します。
         ファンアートも歓迎です。
       </div>
-
-      <form id="communityForm" class="community-form">
-        <label>
+        <form id="communityForm" class="community-form">
+          <label>
           投稿者名
-          <input
+            <input
             name="author_name"
             type="text"
             maxlength="40"
             placeholder="匿名でもOK"
           >
         </label>
-
-        <label>
+          <label>
           種類
-          <select name="category" required>
-            <option value="攻略">攻略</option>
-            <option value="小ネタ">小ネタ</option>
-            <option value="デッキ">デッキ</option>
-            <option value="ファンアート">ファンアート</option>
-            <option value="その他">その他</option>
-          </select>
+            <select name="category" required>
+              <option value="攻略">攻略</option>
+              <option value="小ネタ">小ネタ</option>
+              <option value="デッキ">デッキ</option>
+              <option value="ファンアート">ファンアート</option>
+              <option value="その他">その他</option>
+            </select>
         </label>
-
-        <label>
+          <label>
           タイトル
-          <input
+            <input
             name="title"
             type="text"
             maxlength="80"
             required
           >
         </label>
-
-        <label>
+          <label>
           本文
-          <textarea
+            <textarea
             name="body"
             rows="8"
             maxlength="2000"
             required
           ></textarea>
         </label>
-
-        <div class="box warn">
+          <div class="box warn">
           <strong>画像を投稿する場合</strong><br>
           メール作成画面が開いたあと、画像を添付してください。
           ブラウザから画像を自動添付することはできません。
         </div>
-
-        <label class="community-check">
+          <label class="community-check">
           <input
             name="rights_confirmed"
             type="checkbox"
             required
           >
-          <span>
+            <span>
             投稿する文章・画像は、自分で制作したもの、
             または掲載許可を得たものです。
           </span>
         </label>
-
-        <div class="community-actions">
+          <div class="community-actions">
           <button
             id="mailButton"
             class="answer-button"
@@ -103,8 +92,7 @@
           >
             メールを作成
           </button>
-
-          <button
+            <button
             id="gmailButton"
             class="answer-button"
             type="button"
@@ -112,21 +100,17 @@
             Gmailで作成
           </button>
         </div>
-
-        <p class="small">
+          <p class="small">
           宛先：dbwdbw@gmail.com
         </p>
-
-        <div id="submitMessage" class="community-submit-message"></div>
-      </form>
-    </main>
-  </div>
-
-  <footer class="footer">
+          <div id="submitMessage" class="community-submit-message"></div>
+        </form>
+      </main>
+    </div>
+    <footer class="footer">
     動物園ウォーズ攻略Wiki（非公式・ファン制作）
   </footer>
-
-  <script src="assets/common-menu.js?v=20261222-board"></script>
-  <script src="assets/submit.js?v=20260914-3"></script>
-</body>
+    <script src="assets/common-menu.js?v=20261222-board"></script>
+    <script src="assets/submit.js?v=20260914-3"></script>
+  </body>
 </html>

@@ -6,6 +6,7 @@
   const pieces = [];
   let selected;
 
+  // 盤面用のアイコン。動物の向きはここで指定します。
   function icon(card, direction) {
     const img = document.createElement('img');
     img.src = window.CARD_IMAGES[card.slug];
@@ -15,7 +16,10 @@
     return img;
   }
 
-  for (const [direction, label] of [['right', '右向き'], ['left', '左向き']]) {
+  for (const [direction, label] of [
+    ['right', '右向き'],
+    ['left', '左向き'],
+  ]) {
     const palette = document.getElementById('board-' + direction);
     const fruits = document.createElement('div');
     fruits.className = 'board-fruits';
@@ -31,7 +35,7 @@
       control.append(icon(card, direction));
       control.onclick = () => {
         selected?.control.setAttribute('aria-pressed', 'false');
-        selected = {card, direction, control, name};
+        selected = { card, direction, control, name };
         control.setAttribute('aria-pressed', 'true');
         status.textContent = name + 'を選択中';
       };
@@ -44,7 +48,7 @@
     undo.disabled = clear.disabled = !pieces.length;
   }
 
-  field.onclick = event => {
+  field.onclick = (event) => {
     if (!selected) {
       status.textContent = '下から動物・果物を選んでください。';
       return;
@@ -52,13 +56,13 @@
     const rect = field.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     // Keyboard activation places the icon in the center.
-    const x = event.detail === 0 ? .5 : (event.clientX - rect.left) / rect.width;
-    const y = event.detail === 0 ? .5 : (event.clientY - rect.top) / rect.height;
+    const x = event.detail === 0 ? 0.5 : (event.clientX - rect.left) / rect.width;
+    const y = event.detail === 0 ? 0.5 : (event.clientY - rect.top) / rect.height;
     const piece = icon(selected.card, selected.direction);
     piece.classList.add('board-piece');
     piece.title = selected.name;
-    piece.style.left = (Math.min(1, Math.max(0, x)) * 100) + '%';
-    piece.style.top = (Math.min(1, Math.max(0, y)) * 100) + '%';
+    piece.style.left = Math.min(1, Math.max(0, x)) * 100 + '%';
+    piece.style.top = Math.min(1, Math.max(0, y)) * 100 + '%';
     field.append(piece);
     pieces.push(piece);
     status.textContent = selected.name + 'を配置しました。';
@@ -74,7 +78,7 @@
     save.disabled = true;
     try {
       const snapshot = pieces.slice();
-      await Promise.all([background, ...snapshot].map(img => img.decode()));
+      await Promise.all([background, ...snapshot].map((img) => img.decode()));
       // Map the rendered icon bounds to the original field, excluding its border.
       const bounds = background.getBoundingClientRect();
       const width = background.naturalWidth;
@@ -106,7 +110,8 @@
       download.href = png;
       preview.showModal();
     } catch {
-      status.textContent = '画像を作成できませんでした。ページの読み込み後にもう一度お試しください。';
+      status.textContent =
+        '画像を作成できませんでした。ページの読み込み後にもう一度お試しください。';
     } finally {
       save.disabled = false;
     }

@@ -1,221 +1,522 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ダメージ計算機 - 動物園ウォーズ攻略Wiki</title>
-<link rel="canonical" href="https://10saihanabi.github.io/zoo-wars-wiki/damage-calculator.html">
-<link rel="stylesheet" href="assets/style.css">
-<style>
-#calc{min-width:0}
-#calc button,#calc input,#calc select{font:inherit;min-height:40px;box-sizing:border-box;accent-color:#175735}
-#calc button{border:1px solid #abbbae;border-radius:6px;background:#f6f9f5;color:#234932;cursor:pointer;padding:4px 10px}
-#calc button:disabled{opacity:.5;cursor:default}
-#calc .icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px;margin:9px 0}
-#calc .icons button{padding:2px;position:relative;background:white}
-#calc .icons img{width:100%;display:block}
-#calc [aria-pressed=true]{box-shadow:inset 0 0 0 3px #17683a}
-#calc [aria-pressed=true]:after{content:'✓';position:absolute;right:0;bottom:0;background:#17683a;color:white;font:bold 14px/17px sans-serif;width:17px;border-radius:5px}
-#calc .line{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}
-#hp{width:5em;text-align:center}
-#slider{width:100%;margin:0}
-#calc table{display:table;width:100%;table-layout:fixed;font-size:14px}
-#calc th,#calc td{padding:6px 3px;white-space:normal;text-align:center}
-#calc :is(td,th):first-child{text-align:left}
-#calc th:nth-child(2){width:5em}
-#calc th:last-child{width:4em}
-#calc .hit{display:inline-flex;align-items:center;gap:3px;margin:2px 6px 2px 0;font-size:13px}
-.hit img{width:30px;height:30px}
-.best{background:#e8f7e8;color:#154e28;font-weight:bold}
-#calc #page{width:8em}
-#calc .line[hidden],#calc [hidden]{display:none}
-#calc .choices-title{display:flex;align-items:center;gap:6px;min-height:38px;flex-wrap:wrap}
-#calc #count{font-size:12px;font-weight:400;color:#555}
-#calc #none{margin-left:auto;min-height:32px;padding:3px 6px;font-size:13px;font-weight:400;color:#526356;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px}
-#calc #total{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
-#calc .opponent{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:#555;font-size:13px}
-#calc .opponent img{width:34px;height:34px}
-@media(max-width:480px){#calc #total{font-size:16px}}
-</style></head>
-<body><header class="header"><div class="header-inner"><a class="site-title" href="./">動物園ウォーズ攻略Wiki</a></div></header>
-<div class="layout"><aside class="sidebar"></aside><main class="content"><div id="calc">
-<h1>ダメージ計算機</h1>
-<p class="small" id="ver"></p>
-<h2>1. 相手動物</h2>
-<div id="targets" class="icons"></div>
-<div class="line"><strong id="who"></strong><label>残りHP <input type="number" min="10" step="10" inputmode="numeric" id="hp" required></label><span id="max"></span></div>
-<input type="range" min="10" step="10" aria-label="残りHP" id="slider">
-<h2 class="choices-title">2. 使えるカード<span id="count"></span><button id="none" type="button" hidden>全解除</button></h2>
-<div id="choices" class="icons"></div>
-<div id="options">
-<label class="line" id="owl">フクロウの命中数（毎回）<select id="shots"></select></label>
-<label class="line" id="grape">ブドウの当たり方（毎個）<select id="bits"></select></label>
-<label class="line" id="castle"><input type="checkbox" id="near">対象が相手の城の周辺にいる</label>
-</div>
-<p id="note" class="small"></p>
-<p id="hint" role="status"></p>
-<section id="results" hidden>
-<h2 id="total" aria-live="polite"></h2>
-<div class="line" id="nav"><button id="prev">前へ</button><input id="page" aria-label="ページ番号" type="number" min="1"><span id="pages"></span><button id="next">次へ</button></div>
-<table><thead><tr><th>組み合わせ</th><th>ダメージ</th><th>コスト</th></tr></thead><tbody id="rows"></tbody></table>
-</section>
-<details><summary>計算のルールと特殊攻撃</summary>
-<p>動物は各1体で何回攻撃しても出撃コストは1回分。果物は1個ごとに加算します。どの攻撃も1回減らすと倒せない組み合わせだけを、順番を区別せずに表示します。</p>
-<p>ウサギ・イノシシの突撃とトラの飛びかかりは各1回まで。トラの通常攻撃は別に数えます。ウサギとイノシシの突撃がぶつかると、双方にダメージが入ります。メロンは地上のみ。ブドウは直撃か飛散した粒のどちらかを数えます。ニワトリは本体のみです。</p>
-<p>地中のモグラは地上に出た状態で計算します。射程、攻撃間隔、生存時間、攻撃順は考慮しません。</p><p>飛行する相手に攻撃できる動物は、コウモリ・ウサギ・サル・タカ・パンダ・フクロウ・ゴリラ・キリン・ゾウです。</p></details>
-</div></main></div><footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
-<script src="assets/common-menu.js"></script><script src="data/wiki-data.js"></script><script src="assets/card-sprite.js"></script>
-<script>
-(()=>{
-const $=id=>document.getElementById(id),cards=window.ZOO_WIKI.cards,animals=cards.filter(c=>c.kind.startsWith('動物'));
-const selected=new Set(),find=id=>cards.find(c=>c.slug===id);
-const antiAir=new Set(['koumori','usagi','saru','taka','panda','fukurou','gorilla','kirin','zou']);
-let target,attacks,solution,page;
-$('ver').textContent='Ver. '+window.ZOO_WIKI.currentVersion+' ｜ 残りHPから撃破に必要な攻撃とコストを調べます。';
-function icon(c){
- const img=document.createElement('img');img.src=window.CARD_IMAGES[c.slug];img.alt=img.title=c.name;return img;
-}
-function grid(id,list,click){
- for(const c of list){
-  const b=document.createElement('button');b.title=c.name;b.append(icon(c));b.dataset.id=c.slug;
-  b.onclick=()=>{click(c);update()};$(id).append(b);
- }
-}
-function choose(c){
- target=c;$('who').textContent=c.name;$('max').textContent='/ '+c.hp;
- for(const id of ['hp','slider']){$(id).max=c.hp;$(id).value=c.hp}
-}
-grid('targets',animals,choose);
-grid('choices',cards,c=>selected.has(c.slug)?selected.delete(c.slug):selected.add(c.slug));
-$('none').onclick=()=>{selected.clear();update()};
-const owl=String(find('fukurou')?.damage).match(/^(\d+)×(\d+)$/);
-const grape=find('budou')?.extra?.match(/粒ダメージ：\s*(\d+)×(\d+)/);
-$('bits').add(new Option('直撃','0'));
-for(const [id,m] of [['shots',owl],['bits',grape]])if(m)for(let i=+m[2];i;i--)$(id).add(new Option(i+(id==='shots'?'発':'粒')+'（'+i*m[1]+'）',i));
-let timer;
-function calculate(){
- timer=undefined;
- solution=solve(attacks,+$('hp').value);
- show(1,false);
-}
-function update(sliding=false){
- for(const b of document.querySelectorAll('#calc .icons button'))b.setAttribute('aria-pressed',b.parentElement.id==='targets'?target.slug===b.dataset.id:selected.has(b.dataset.id));
- $('none').hidden=!selected.size;
- $('count').textContent=selected.size?selected.size+'枚選択':'';
- const air=target.kind.includes('飛行'),skip=[];
- $('owl').hidden=!selected.has('fukurou')||!owl;
- $('grape').hidden=!selected.has('budou')||!grape;
- $('castle').hidden=!selected.has('suika');
- attacks=[];
- for(const c of cards){
-  const id=c.slug,fruit=c.kind==='果物';
-  if(!selected.has(id))continue;
-  if(air && (fruit?id==='melon':!antiAir.has(id))){skip.push(c.name+'（地上限定）');continue}
-  if(id==='suika'&&!$('near').checked){skip.push('スイカ（城周辺のみ）');continue}
-  let dmg=Number(String(c.damage).replace(/^(突撃|範囲)/,'')),label='',once=String(c.damage).startsWith('突撃');
-  if(id==='fukurou'&&owl){dmg=owl[1]*$('shots').value;label=$('shots').value+'発命中 '}
-  if(id==='budou'){label='直撃 ';if(+$('bits').value&&grape){dmg=grape[1]*$('bits').value;label=$('bits').value+'粒命中 '}}
-  if(!Number.isSafeInteger(dmg)||dmg<=0){skip.push(c.name);continue}
-  if(id==='tora'){
-   const jump=c.extra.match(/とびかかり\s*(\d+)/);
-   if(jump&&+jump[1]>0)attacks.push({c,dmg:+jump[1],once:true,jump:true,label:'飛びかかり '});
-   else skip.push('トラの飛びかかり');
-   label='通常 ';
-  }
-  attacks.push({c,dmg,fruit,once,label:once?'突撃 ':label});
- }
- $('note').textContent=skip.length?'計算対象外：'+skip.join('、'):'';
- const message=!$('hp').validity.valid||!$('hp').value?'残りHPを10〜'+target.hp+'の範囲で10刻みで入力してください。':
-  !selected.size?'カードを選ぶと自動で計算します。':!attacks.length?'この条件で使えるカードを選んでください。':'';
- $('hint').textContent=message;
- $('hint').hidden=!message;
- if(sliding===true && !message){
-  if(timer===undefined)timer=setTimeout(calculate,100);
-  return;
- }
- clearTimeout(timer);
- timer=undefined;
- if(message){$('results').hidden=true;solution=null;return}
- calculate();
-}
-$('slider').oninput=()=>{$('hp').value=$('slider').value;update(true)};
-$('hp').oninput=()=>{$('slider').value=$('hp').value;update()};
-$('options').onchange=update;
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>ダメージ計算機 - 動物園ウォーズ攻略Wiki</title>
+    <link rel="canonical" href="https://10saihanabi.github.io/zoo-wars-wiki/damage-calculator.html">
+    <link rel="stylesheet" href="assets/style.css">
+    <style>
+      #calc {
+        min-width: 0;
+      }
 
-// Largest hits first: the hit that reaches HP is the smallest used.
-// Removing any hit must therefore drop the total below HP.
-function solve(list,hp){
- const a=list.slice().sort((x,y)=>y.dmg-x.dmg || Number(!!y.jump)-Number(!!x.jump)),memo=new Map(),end=new Map([[0,1]]),empty=new Map();
- function branches(i,h,tiger,visit){
-  const x=a[i],cat=x.c.slug==='tora',limit=x.once?1:Math.ceil(h/x.dmg);
-  for(let step=0;step<=limit;step++){
-   const n=x.jump?limit-step:step;
-   const cost=n?(cat&&tiger?0:x.c.cost*(x.fruit?n:1)):0;
-   if(visit(n,cost,h-n*x.dmg,tiger||(cat&&n>0)))break;
-  }
- }
- function counts(i,h,t){
-  if(h<=0)return end;
-  if(i===a.length)return empty;
-  const key=[i,h,+t].join('/');
-  if(memo.has(key))return memo.get(key);
-  const out=new Map();
-  branches(i,h,t,(n,c,r,u)=>{
-   for(const [k,v] of counts(i+1,r,u))out.set(k+c,(out.get(k+c)||0)+v);
-  });
-  memo.set(key,out);return out;
- }
- const costs=[...counts(0,hp,false)].sort((x,y)=>x[0]-y[0]);
- function slice(offset,size){
-  const rows=[],hits=[];
-  function walk(i,h,t,budget,cost){
-   if(h<=0){rows.push({hits:hits.slice().sort(([x],[y])=>Number(!!x.fruit)-Number(!!y.fruit)),damage:hp-h,cost});return}
-   branches(i,h,t,(n,c,r,u)=>{
-    const amount=counts(i+1,r,u).get(budget-c)||0;
-    if(offset>=amount){offset-=amount;return}
-    if(n)hits.push([a[i],n]);
-    walk(i+1,r,u,budget-c,cost);
-    if(n)hits.pop();
-    return rows.length>=size;
-   });
-  }
-  for(const [cost,num] of costs){
-   if(offset>=num){offset-=num;continue}
-   walk(0,hp,false,cost,cost);
-   if(rows.length>=size)break;
-  }
-  return rows;
- }
- return {total:costs.reduce((s,x)=>s+x[1],0),best:costs[0]?.[0],slice};
-}
-const size=20;
-choose(find('gorilla')||animals[0]);update();
-function show(p,scroll=true){
- if(!solution)return;
- const {total,best,slice}=solution,last=Math.ceil(total/size);
- page=Math.min(last,Math.max(1,Math.floor(p)||1));
- $('total').textContent=total?'全'+total.toLocaleString('ja-JP')+'通り ｜ 最小コスト '+best:'全0通り（撃破できません）';
- const opponent=icon(target);
- const label=document.createElement('span');
- label.className='opponent';
- label.append('相手',opponent);
- opponent.width=opponent.height=34;
- $('total').append(label);
- $('nav').hidden=last<=1;$('page').max=last;$('page').value=page;
- $('pages').textContent='/ '+last;$('prev').disabled=page<=1;$('next').disabled=page>=last;
- $('rows').replaceChildren();
- if(total)for(const row of slice((page-1)*size,size)){
-  const tr=$('rows').insertRow(),cell=tr.insertCell();
-  if(row.cost===best)tr.className='best';
-  for(const [x,n] of row.hits){
-   const tag=document.createElement('span');tag.className='hit';
-   tag.append(icon(x.c),x.label+n+(x.fruit?'個':'回'));cell.append(tag);
-  }
-  tr.insertCell().textContent=row.damage.toLocaleString('ja-JP');
-  tr.insertCell().textContent=row.cost;
- }
- $('results').hidden=false;
- if(scroll)$('results').scrollIntoView({block:'start'});
-}
-$('prev').onclick=()=>show(page-1);
-$('next').onclick=()=>show(page+1);
-$('page').onchange=()=>show(+$('page').value);
-})();
-</script></body></html>
+      #calc button,#calc input,#calc select {
+        font: inherit;
+        min-height: 40px;
+        box-sizing: border-box;
+        accent-color: #175735;
+      }
+
+      #calc button {
+        border: 1px solid #abbbae;
+        border-radius: 6px;
+        background: #f6f9f5;
+        color: #234932;
+        cursor: pointer;
+        padding: 4px 10px;
+      }
+
+      #calc button:disabled {
+        opacity: .5;
+        cursor: default;
+      }
+
+      #calc .icons {
+        display: grid;
+        grid-template-columns: repeat(auto-fill,minmax(44px,1fr));
+        gap: 5px;
+        margin: 9px 0;
+      }
+
+      #calc .icons button {
+        padding: 2px;
+        position: relative;
+        background: white;
+      }
+
+      #calc .icons img {
+        width: 100%;
+        display: block;
+      }
+
+      #calc [aria-pressed=true] {
+        box-shadow: inset 0 0 0 3px #17683a;
+      }
+
+      #calc [aria-pressed=true]:after {
+        content: '✓';
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        background: #17683a;
+        color: white;
+        font: bold 14px/17px sans-serif;
+        width: 17px;
+        border-radius: 5px;
+      }
+
+      #calc .line {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin: 8px 0;
+      }
+
+      #hp {
+        width: 5em;
+        text-align: center;
+      }
+
+      #slider {
+        width: 100%;
+        margin: 0;
+      }
+
+      #calc table {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+        font-size: 14px;
+      }
+
+      #calc th,#calc td {
+        padding: 6px 3px;
+        white-space: normal;
+        text-align: center;
+      }
+
+      #calc :is(td,th):first-child {
+        text-align: left;
+      }
+
+      #calc th:nth-child(2) {
+        width: 5em;
+      }
+
+      #calc th:last-child {
+        width: 4em;
+      }
+
+      #calc .hit {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        margin: 2px 6px 2px 0;
+        font-size: 13px;
+      }
+
+      .hit img {
+        width: 30px;
+        height: 30px;
+      }
+
+      .best {
+        background: #e8f7e8;
+        color: #154e28;
+        font-weight: bold;
+      }
+
+      #calc #page {
+        width: 8em;
+      }
+
+      #calc .line[hidden],#calc [hidden] {
+        display: none;
+      }
+
+      #calc .choices-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 38px;
+        flex-wrap: wrap;
+      }
+
+      #calc #count {
+        font-size: 12px;
+        font-weight: 400;
+        color: #555;
+      }
+
+      #calc #none {
+        margin-left: auto;
+        min-height: 32px;
+        padding: 3px 6px;
+        font-size: 13px;
+        font-weight: 400;
+        color: #526356;
+        background: transparent;
+        border: 0;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      #calc #total {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+      }
+
+      #calc .opponent {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+        color: #555;
+        font-size: 13px;
+      }
+
+      #calc .opponent img {
+        width: 34px;
+        height: 34px;
+      }
+
+      @media(max-width:480px) {
+        #calc #total {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-inner"><a class="site-title" href="./">動物園ウォーズ攻略Wiki</a></div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar"></aside>
+      <main class="content">
+        <div id="calc">
+          <h1>ダメージ計算機</h1>
+          <p class="small" id="ver"></p>
+          <h2>1. 相手動物</h2>
+          <div id="targets" class="icons"></div>
+          <div class="line"><strong id="who"></strong><label>残りHP <input type="number" min="10" step="10" inputmode="numeric" id="hp" required></label><span id="max"></span></div>
+          <input type="range" min="10" step="10" aria-label="残りHP" id="slider">
+          <h2 class="choices-title">2. 使えるカード<span id="count"></span><button id="none" type="button" hidden>全解除</button></h2>
+          <div id="choices" class="icons"></div>
+          <div id="options">
+            <label class="line" id="owl">フクロウの命中数（毎回）<select id="shots"></select></label>
+            <label class="line" id="grape">ブドウの当たり方（毎個）<select id="bits"></select></label>
+            <label class="line" id="castle"><input type="checkbox" id="near">対象が相手の城の周辺にいる</label>
+          </div>
+          <p id="note" class="small"></p>
+          <p id="hint" role="status"></p>
+          <section id="results" hidden>
+            <h2 id="total" aria-live="polite"></h2>
+            <div class="line" id="nav"><button id="prev">前へ</button><input id="page" aria-label="ページ番号" type="number" min="1"><span id="pages"></span><button id="next">次へ</button></div>
+            <table>
+              <thead>
+                <tr>
+                  <th>組み合わせ</th>
+                  <th>ダメージ</th>
+                  <th>コスト</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </section>
+          <details>
+            <summary>計算のルールと特殊攻撃</summary>
+            <p>動物は各1体で何回攻撃しても出撃コストは1回分。果物は1個ごとに加算します。どの攻撃も1回減らすと倒せない組み合わせだけを、順番を区別せずに表示します。</p>
+            <p>ウサギ・イノシシの突撃とトラの飛びかかりは各1回まで。トラの通常攻撃は別に数えます。ウサギとイノシシの突撃がぶつかると、双方にダメージが入ります。メロンは地上のみ。ブドウは直撃か飛散した粒のどちらかを数えます。ニワトリは本体のみです。</p>
+            <p>地中のモグラは地上に出た状態で計算します。射程、攻撃間隔、生存時間、攻撃順は考慮しません。</p>
+            <p>飛行する相手に攻撃できる動物は、コウモリ・ウサギ・サル・タカ・パンダ・フクロウ・ゴリラ・キリン・ゾウです。</p>
+          </details>
+        </div>
+      </main>
+    </div>
+    <footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
+    <script src="assets/common-menu.js"></script>
+    <script src="data/wiki-data.js"></script>
+    <script src="assets/card-sprite.js"></script>
+    <script>
+      (() => {
+        const $ = (id) => document.getElementById(id),
+          cards = window.ZOO_WIKI.cards,
+          animals = cards.filter((c) => c.kind.startsWith('動物'));
+        const selected = new Set(),
+          find = (id) => cards.find((c) => c.slug === id);
+        const antiAir = new Set([
+          'koumori',
+          'usagi',
+          'saru',
+          'taka',
+          'panda',
+          'fukurou',
+          'gorilla',
+          'kirin',
+          'zou',
+        ]);
+        let target, attacks, solution, page;
+        $('ver').textContent =
+          'Ver. ' + window.ZOO_WIKI.currentVersion + ' ｜ 残りHPから撃破に必要な攻撃とコストを調べます。';
+        function icon(c) {
+          const img = document.createElement('img');
+          img.src = window.CARD_IMAGES[c.slug];
+          img.alt = img.title = c.name;
+          return img;
+        }
+        function grid(id, list, click) {
+          for (const c of list) {
+            const b = document.createElement('button');
+            b.title = c.name;
+            b.append(icon(c));
+            b.dataset.id = c.slug;
+            b.onclick = () => {
+              click(c);
+              update();
+            };
+            $(id).append(b);
+          }
+        }
+        function choose(c) {
+          target = c;
+          $('who').textContent = c.name;
+          $('max').textContent = '/ ' + c.hp;
+          for (const id of ['hp', 'slider']) {
+            $(id).max = c.hp;
+            $(id).value = c.hp;
+          }
+        }
+        grid('targets', animals, choose);
+        grid('choices', cards, (c) =>
+          selected.has(c.slug) ? selected.delete(c.slug) : selected.add(c.slug)
+        );
+        $('none').onclick = () => {
+          selected.clear();
+          update();
+        };
+        const owl = String(find('fukurou')?.damage).match(/^(\d+)×(\d+)$/);
+        const grape = find('budou')?.extra?.match(/粒ダメージ：\s*(\d+)×(\d+)/);
+        $('bits').add(new Option('直撃', '0'));
+        for (const [id, m] of [
+          ['shots', owl],
+          ['bits', grape],
+        ])
+          if (m)
+            for (let i = +m[2]; i; i--)
+              $(id).add(new Option(i + (id === 'shots' ? '発' : '粒') + '（' + i * m[1] + '）', i));
+        let timer;
+        function calculate() {
+          timer = undefined;
+          solution = solve(attacks, +$('hp').value);
+          show(1, false);
+        }
+        // 選択したカードから攻撃候補を作ります。特殊攻撃の条件はここで判定します。
+        function update(sliding = false) {
+          for (const b of document.querySelectorAll('#calc .icons button'))
+            b.setAttribute(
+              'aria-pressed',
+              b.parentElement.id === 'targets' ? target.slug === b.dataset.id : selected.has(b.dataset.id)
+            );
+          $('none').hidden = !selected.size;
+          $('count').textContent = selected.size ? selected.size + '枚選択' : '';
+          const air = target.kind.includes('飛行'),
+            skip = [];
+          $('owl').hidden = !selected.has('fukurou') || !owl;
+          $('grape').hidden = !selected.has('budou') || !grape;
+          $('castle').hidden = !selected.has('suika');
+          attacks = [];
+          for (const c of cards) {
+            const id = c.slug,
+              fruit = c.kind === '果物';
+            if (!selected.has(id)) continue;
+            if (air && (fruit ? id === 'melon' : !antiAir.has(id))) {
+              skip.push(c.name + '（地上限定）');
+              continue;
+            }
+            if (id === 'suika' && !$('near').checked) {
+              skip.push('スイカ（城周辺のみ）');
+              continue;
+            }
+            let dmg = Number(String(c.damage).replace(/^(突撃|範囲)/, '')),
+              label = '',
+              once = String(c.damage).startsWith('突撃');
+            if (id === 'fukurou' && owl) {
+              dmg = owl[1] * $('shots').value;
+              label = $('shots').value + '発命中 ';
+            }
+            if (id === 'budou') {
+              label = '直撃 ';
+              if (+$('bits').value && grape) {
+                dmg = grape[1] * $('bits').value;
+                label = $('bits').value + '粒命中 ';
+              }
+            }
+            if (!Number.isSafeInteger(dmg) || dmg <= 0) {
+              skip.push(c.name);
+              continue;
+            }
+            if (id === 'tora') {
+              const jump = c.extra.match(/とびかかり\s*(\d+)/);
+              if (jump && +jump[1] > 0)
+                attacks.push({ c, dmg: +jump[1], once: true, jump: true, label: '飛びかかり ' });
+              else skip.push('トラの飛びかかり');
+              label = '通常 ';
+            }
+            attacks.push({ c, dmg, fruit, once, label: once ? '突撃 ' : label });
+          }
+          $('note').textContent = skip.length ? '計算対象外：' + skip.join('、') : '';
+          const message =
+            !$('hp').validity.valid || !$('hp').value
+              ? '残りHPを10〜' + target.hp + 'の範囲で10刻みで入力してください。'
+              : !selected.size
+                ? 'カードを選ぶと自動で計算します。'
+                : !attacks.length
+                  ? 'この条件で使えるカードを選んでください。'
+                  : '';
+          $('hint').textContent = message;
+          $('hint').hidden = !message;
+          if (sliding === true && !message) {
+            if (timer === undefined) timer = setTimeout(calculate, 100);
+            return;
+          }
+          clearTimeout(timer);
+          timer = undefined;
+          if (message) {
+            $('results').hidden = true;
+            solution = null;
+            return;
+          }
+          calculate();
+        }
+        $('slider').oninput = () => {
+          $('hp').value = $('slider').value;
+          update(true);
+        };
+        $('hp').oninput = () => {
+          $('slider').value = $('hp').value;
+          update();
+        };
+        $('options').onchange = update;
+
+        // Largest hits first: the hit that reaches HP is the smallest used.
+        // Removing any hit must therefore drop the total below HP.
+        // 小さい攻撃を最後に加えて撃破できた時点で終了。コスト別に件数を記録します。
+        function solve(list, hp) {
+          const a = list.slice().sort((x, y) => y.dmg - x.dmg || Number(!!y.jump) - Number(!!x.jump)),
+            memo = new Map(),
+            end = new Map([[0, 1]]),
+            empty = new Map();
+          function branches(i, h, tiger, visit) {
+            const x = a[i],
+              cat = x.c.slug === 'tora',
+              limit = x.once ? 1 : Math.ceil(h / x.dmg);
+            for (let step = 0; step <= limit; step++) {
+              const n = x.jump ? limit - step : step;
+              const cost = n ? (cat && tiger ? 0 : x.c.cost * (x.fruit ? n : 1)) : 0;
+              if (visit(n, cost, h - n * x.dmg, tiger || (cat && n > 0))) break;
+            }
+          }
+          function counts(i, h, t) {
+            if (h <= 0) return end;
+            if (i === a.length) return empty;
+            const key = [i, h, +t].join('/');
+            if (memo.has(key)) return memo.get(key);
+            const out = new Map();
+            branches(i, h, t, (n, c, r, u) => {
+              for (const [k, v] of counts(i + 1, r, u)) out.set(k + c, (out.get(k + c) || 0) + v);
+            });
+            memo.set(key, out);
+            return out;
+          }
+          const costs = [...counts(0, hp, false)].sort((x, y) => x[0] - y[0]);
+          function slice(offset, size) {
+            const rows = [],
+              hits = [];
+            function walk(i, h, t, budget, cost) {
+              if (h <= 0) {
+                rows.push({
+                  hits: hits.slice().sort(([x], [y]) => Number(!!x.fruit) - Number(!!y.fruit)),
+                  damage: hp - h,
+                  cost,
+                });
+                return;
+              }
+              branches(i, h, t, (n, c, r, u) => {
+                const amount = counts(i + 1, r, u).get(budget - c) || 0;
+                if (offset >= amount) {
+                  offset -= amount;
+                  return;
+                }
+                if (n) hits.push([a[i], n]);
+                walk(i + 1, r, u, budget - c, cost);
+                if (n) hits.pop();
+                return rows.length >= size;
+              });
+            }
+            for (const [cost, num] of costs) {
+              if (offset >= num) {
+                offset -= num;
+                continue;
+              }
+              walk(0, hp, false, cost, cost);
+              if (rows.length >= size) break;
+            }
+            return rows;
+          }
+          return { total: costs.reduce((s, x) => s + x[1], 0), best: costs[0]?.[0], slice };
+        }
+        // 結果の1ページあたりの件数。
+        const size = 20;
+        choose(find('gorilla') || animals[0]);
+        update();
+        // 結果表の表示。自動更新ではスクロール位置を変えません。
+        function show(p, scroll = true) {
+          if (!solution) return;
+          const { total, best, slice } = solution,
+            last = Math.ceil(total / size);
+          page = Math.min(last, Math.max(1, Math.floor(p) || 1));
+          $('total').textContent = total
+            ? '全' + total.toLocaleString('ja-JP') + '通り ｜ 最小コスト ' + best
+            : '全0通り（撃破できません）';
+          const opponent = icon(target);
+          const label = document.createElement('span');
+          label.className = 'opponent';
+          label.append('相手', opponent);
+          opponent.width = opponent.height = 34;
+          $('total').append(label);
+          $('nav').hidden = last <= 1;
+          $('page').max = last;
+          $('page').value = page;
+          $('pages').textContent = '/ ' + last;
+          $('prev').disabled = page <= 1;
+          $('next').disabled = page >= last;
+          $('rows').replaceChildren();
+          if (total)
+            for (const row of slice((page - 1) * size, size)) {
+              const tr = $('rows').insertRow(),
+                cell = tr.insertCell();
+              if (row.cost === best) tr.className = 'best';
+              for (const [x, n] of row.hits) {
+                const tag = document.createElement('span');
+                tag.className = 'hit';
+                tag.append(icon(x.c), x.label + n + (x.fruit ? '個' : '回'));
+                cell.append(tag);
+              }
+              tr.insertCell().textContent = row.damage.toLocaleString('ja-JP');
+              tr.insertCell().textContent = row.cost;
+            }
+          $('results').hidden = false;
+          if (scroll) $('results').scrollIntoView({ block: 'start' });
+        }
+        $('prev').onclick = () => show(page - 1);
+        $('next').onclick = () => show(page + 1);
+        $('page').onchange = () => show(+$('page').value);
+      })();
+    </script>
+  </body>
+</html>

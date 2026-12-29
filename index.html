@@ -1,116 +1,281 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>動物園ウォーズ攻略Wiki｜デッキメーカー・みんなのデッキ</title>
-<meta name="description" content="動物園ウォーズのカードを6枚選んでデッキを作成・共有。みんなの投稿デッキを探したり、初心者向けの組み方や組み合わせTier表、カード別の性能を確認したりできます。">
-<link rel="canonical" href="https://10saihanabi.github.io/zoo-wars-wiki/">
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>動物園ウォーズ攻略Wiki｜デッキメーカー・みんなのデッキ</title>
+    <meta name="description" content="動物園ウォーズのカードを6枚選んでデッキを作成・共有。みんなの投稿デッキを探したり、初心者向けの組み方や組み合わせTier表、カード別の性能を確認したりできます。">
+    <link rel="canonical" href="https://10saihanabi.github.io/zoo-wars-wiki/">
+    <script>
+      if (location.pathname.endsWith('/index.html')) {
+        history.replaceState(history.state, '', './' + location.search + location.hash);
+      }
+    </script>
+    <link rel="stylesheet" href="assets/style.css?v=20261217-bear2">
+    <link rel="stylesheet" href="assets/deck-community.css?v=20261224-simple">
+    <style>
+      main.content .wiki-edit-tools, main.content .wiki-edit-panel {
+        display: none;
+      }
 
-<script>
-  if (location.pathname.endsWith('/index.html')) {
-    history.replaceState(history.state, '', './' + location.search + location.hash);
-  }
-</script>
+      .wiki-recent-wrap {
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 0 18px;
+      }
 
-<link rel="stylesheet" href="assets/style.css?v=20261217-bear2"><link rel="stylesheet" href="assets/deck-community.css?v=20261224-simple">
-<style>
-  main.content .wiki-edit-tools, main.content .wiki-edit-panel { display: none; }
-  .wiki-recent-wrap { max-width: 1160px; margin: 0 auto; padding: 0 18px; }
-  .wiki-recent { overflow-wrap: anywhere; }
-  .wiki-recent.sidebox ul { list-style: none; margin: 0; padding: 0 10px; }
-  .wiki-recent.sidebox li { margin: 0; padding: 8px 0; line-height: 1.45; }
-  .wiki-recent li + li { border-top: 1px solid var(--border, #c9c9c9); }
-  .wiki-recent li > a { display: block; font-weight: 600; }
-  .wiki-recent-meta { display: block; font-size: 11px; color: #555; }
-  .wiki-recent > p { margin: 0; padding: 8px 10px; border-top: 1px solid var(--border, #c9c9c9); }
-  @media (max-width: 760px) {
-    .wiki-recent { margin-bottom: 8px; }
-    .deck-desktop-tip { display: none; }
-    .wiki-recent.sidebox > h2 { padding: 3px 8px; font-size: 12px; }
-    .wiki-recent.sidebox ul { padding: 0 8px; }
-    .wiki-recent.sidebox li {
-      display: grid;
-      grid-template-columns: max-content minmax(0, 1fr);
-      column-gap: 6px;
-      align-items: baseline;
-      padding: 4px 0;
-      font-size: 12px;
-    }
-    .wiki-recent.sidebox li + li, .wiki-recent > p { display: none; }
-    .wiki-recent li > a { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    .wiki-recent li > .wiki-recent-meta:last-child { grid-column: 2; }
-  }
-  .home-guide li { margin: 6px 0; }
-  .home-guide a { font-weight: bold; }
-  .deck-heading { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; border-bottom:3px double #777; padding-bottom:7px; margin-bottom:12px; }
-  .content .deck-heading h1 { border:0; padding:0; margin:0; }
-  .deck-shortcuts { display:flex; gap:5px; flex-wrap:wrap; }
-  .deck-shortcuts a { display:inline-flex; align-items:center; min-height:34px; padding:0 9px; border:1px solid #aac4a8; border-radius:6px; color:#305d37; background:#f2f8ef; font-size:13px; font-weight:bold; }
-  .deck-shortcuts a:hover, .deck-shortcuts a:focus-visible { background:#dfefd9; }
-  @media(max-width:480px) {
-    .deck-heading { column-gap:6px; margin-bottom:6px; padding-bottom:5px; }
-    .content .deck-heading h1 { font-size:clamp(16px,4.8vw,21px); }
-    .deck-shortcuts a { font-size:12px; padding:0 5px; }
-  }
-</style>
-</head><body><header class="header"><div class="header-inner"><a class="site-title" href="./">動物園ウォーズ攻略Wiki</a></div></header>
-<div class="layout"><aside class="sidebar"></aside><main class="content">
-<div class="deck-heading">
-  <h1>デッキメーカー</h1>
-  <nav class="deck-shortcuts" aria-label="おすすめページ">
-    <a href="find-decks.html">デッキを探す</a>
-    <a href="clips.html"><span aria-hidden="true" style="margin-right:4px;font-size:10px">▶</span>小ネタ動画</a>
-  </nav>
-</div>
-<p>枠を選び、カードをタップして配置します。<span class="deck-desktop-tip">PCではドラッグ＆ドロップも使えます。</span></p>
-<section class="deck-panel"><h2>編成</h2><div id="deckSlots" class="deck-slots"></div><p id="deckHint" role="status" class="small"></p><div class="deck-actions"><button id="resetDeck" type="button">初期編成に戻す</button><button id="clearDeck" type="button">全解除</button></div><h2>カード一覧</h2><div id="deckCards" class="deck-cards"></div></section>
-<details id="deckIntro"><summary>デッキを紹介・投稿する</summary>
-<form id="deckForm"><p class="small">投稿後1時間以内のみ編集できます。1時間経過後は削除申請をご利用ください。</p><div class="rating-box">
-<label><input type="checkbox" id="addRadar"> デッキの特徴を五角形で表示する（任意）</label>
-<div id="ratingPanel" hidden>
-<p class="small">各項目を1〜5で自己評価してください。5が最も高い評価です。</p>
-<div class="rating-grid"><div id="ratingPreview"></div><div id="ratingControls"></div></div>
-</div></div>
-<div class="deck-fields"><label>デッキ名（任意）<input name="title" maxlength="80"></label><label>投稿者名（任意）<input name="author" maxlength="40"></label><label>ゲームバージョン（任意）<input name="version" maxlength="20" value="1.5.1" placeholder="例：1.5.1"></label><label>特徴・勝ち筋<textarea name="concept" maxlength="1200" rows="3"></textarea></label><label>序盤<textarea name="early" maxlength="1200" rows="3"></textarea></label><label>中盤<textarea name="mid" maxlength="1200" rows="3"></textarea></label><label>終盤<textarea name="late" maxlength="1200" rows="3"></textarea></label><label>コンボ<textarea name="combo" maxlength="1200" rows="3"></textarea></label><label>苦手な相手・対策<textarea name="counter" maxlength="1200" rows="3"></textarea></label></div>
-<div class="deck-actions"><button type="button" id="previewDeck">紹介プレビュー</button><button type="button" id="copyDeck">共有URLをコピー</button><button type="button" id="saveDeck">下書き保存</button><button type="submit" id="submitDeck">投稿する</button></div><p id="deckStatus" role="status" class="small"></p></form>
-<div id="deckPreview" hidden><h2>紹介プレビュー</h2><div id="previewContent"></div></div>
-</details>
-<section id="community-decks"><h2>みんなのデッキ</h2><p id="listStatus" class="small" role="status"></p><div id="deckPosts"></div><p><a class="use-deck" href="find-decks.html">もっとデッキを探す →</a></p></section>
-<section aria-labelledby="guide-title" class="home-guide">
-  <h2 id="guide-title">動物園ウォーズ攻略ガイド</h2>
-  <ul>
-    <li><a href="beginner.html">初心者向けデッキの組み方</a>　6枚の役割と対戦中に見るポイントを知る。</li>
-    <li><a href="cards.html">全カード一覧</a>　動物や果物のコストと攻撃の特徴を調べる。</li>
-    <li><a href="tier.html">組み合わせTier表</a>　出す順番や枚数ごとにコンボの評価を見る。</li>
-    <li><a href="ringo-zan.html">リンゴ算の使い方</a>　城のHPに換算してコストの損得を考える。</li>
-    <li><a href="trivia.html">対戦の小技・豆知識</a>　カードを出すタイミングや相手の動きを止める方法を調べる。</li>
-    <li><a href="trajectories.html">動物と果物の軌道</a>　リンゴやウサギがどこで跳ねるかを画像で確認する。</li>
-    <li><a href="board.html">盤面編集</a>　動物や果物を置いて、作戦を画像で共有する。</li>
-  </ul>
-</section>
-</main></div>
-<div class="wiki-recent-wrap">
-<section class="sidebox wiki-recent" aria-labelledby="wiki-recent-heading">
-  <h2 id="wiki-recent-heading">みんなの最近の更新</h2>
-  <ul id="wiki-recent-list">
-    <li><span class="wiki-recent-meta"><time datetime="2026-12-20">12/20</time> · 小ネタ動画</span><a href="clips.html#koala-dance">コアラダンス</a></li>
-  </ul>
-  <p class="small"><a href="#community-decks">みんなのデッキ</a> ／ <a href="wiki-history.html">Wiki更新履歴</a></p>
-</section>
-</div>
-<footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
-<script src="assets/common-menu.js?v=20261224-simple"></script>
-<script>
-  (() => {
-    const sidebarMenu = document.querySelector('.sidebar nav.sidebox');
-    if (!sidebarMenu) return;
-    const recentBottom = document.querySelector('.wiki-recent-wrap');
-    const recent = recentBottom.querySelector('.wiki-recent');
-    const mobile = matchMedia('(max-width: 760px)');
-    const placeRecent = () => {
-      if (mobile.matches) recentBottom.append(recent);
-      else sidebarMenu.after(recent);
-    };
-    placeRecent();
-    mobile.addEventListener('change', placeRecent);
-  })();
-</script>
-<script src="data/wiki-data.js?v=20261218-weekly"></script><script src="assets/card-sprite.js"></script><script src="data/deck-config.js?v=20261223-admin"></script><script src="assets/deck-community.js?v=20261224-simple"></script></body></html>
+      .wiki-recent {
+        overflow-wrap: anywhere;
+      }
+
+      .wiki-recent.sidebox ul {
+        list-style: none;
+        margin: 0;
+        padding: 0 10px;
+      }
+
+      .wiki-recent.sidebox li {
+        margin: 0;
+        padding: 8px 0;
+        line-height: 1.45;
+      }
+
+      .wiki-recent li + li {
+        border-top: 1px solid var(--border, #c9c9c9);
+      }
+
+      .wiki-recent li > a {
+        display: block;
+        font-weight: 600;
+      }
+
+      .wiki-recent-meta {
+        display: block;
+        font-size: 11px;
+        color: #555;
+      }
+
+      .wiki-recent > p {
+        margin: 0;
+        padding: 8px 10px;
+        border-top: 1px solid var(--border, #c9c9c9);
+      }
+
+      @media (max-width: 760px) {
+        .wiki-recent {
+          margin-bottom: 8px;
+        }
+        .deck-desktop-tip {
+          display: none;
+        }
+        .wiki-recent.sidebox > h2 {
+          padding: 3px 8px;
+          font-size: 12px;
+        }
+        .wiki-recent.sidebox ul {
+          padding: 0 8px;
+        }
+        .wiki-recent.sidebox li {
+          display: grid;
+          grid-template-columns: max-content minmax(0, 1fr);
+          column-gap: 6px;
+          align-items: baseline;
+          padding: 4px 0;
+          font-size: 12px;
+        }
+        .wiki-recent.sidebox li + li, .wiki-recent > p {
+          display: none;
+        }
+        .wiki-recent li > a {
+          overflow: hidden;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+        }
+        .wiki-recent li > .wiki-recent-meta:last-child {
+          grid-column: 2;
+        }
+      }
+
+      .home-guide li {
+        margin: 6px 0;
+      }
+
+      .home-guide a {
+        font-weight: bold;
+      }
+
+      .deck-heading {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        border-bottom: 3px double #777;
+        padding-bottom: 7px;
+        margin-bottom: 12px;
+      }
+
+      .content .deck-heading h1 {
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+
+      .deck-shortcuts {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+
+      .deck-shortcuts a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 34px;
+        padding: 0 9px;
+        border: 1px solid #aac4a8;
+        border-radius: 6px;
+        color: #305d37;
+        background: #f2f8ef;
+        font-size: 13px;
+        font-weight: bold;
+      }
+
+      .deck-shortcuts a:hover, .deck-shortcuts a:focus-visible {
+        background: #dfefd9;
+      }
+
+      @media(max-width:480px) {
+        .deck-heading {
+          column-gap: 6px;
+          margin-bottom: 6px;
+          padding-bottom: 5px;
+        }
+        .content .deck-heading h1 {
+          font-size: clamp(16px,4.8vw,21px);
+        }
+        .deck-shortcuts a {
+          font-size: 12px;
+          padding: 0 5px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-inner"><a class="site-title" href="./">動物園ウォーズ攻略Wiki</a></div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar"></aside>
+      <main class="content">
+        <!-- デッキメーカー上部のショートカット -->
+        <div class="deck-heading">
+          <h1>デッキメーカー</h1>
+          <nav class="deck-shortcuts" aria-label="おすすめページ">
+            <a href="find-decks.html">デッキを探す</a>
+            <a href="clips.html"><span aria-hidden="true" style="margin-right:4px;font-size:10px">▶</span>小ネタ動画</a>
+          </nav>
+        </div>
+        <p>枠を選び、カードをタップして配置します。<span class="deck-desktop-tip">PCではドラッグ＆ドロップも使えます。</span></p>
+        <section class="deck-panel">
+          <h2>編成</h2>
+          <div id="deckSlots" class="deck-slots"></div>
+          <p id="deckHint" role="status" class="small"></p>
+          <div class="deck-actions">
+            <button id="resetDeck" type="button">初期編成に戻す</button>
+            <button id="clearDeck" type="button">全解除</button>
+          </div>
+          <h2>カード一覧</h2>
+          <div id="deckCards" class="deck-cards"></div>
+        </section>
+        <!-- 投稿フォーム。入力欄の name は保存データと対応します。 -->
+        <details id="deckIntro">
+          <summary>デッキを紹介・投稿する</summary>
+          <form id="deckForm">
+            <p class="small">投稿後1時間以内のみ編集できます。1時間経過後は削除申請をご利用ください。</p>
+            <div class="rating-box">
+              <label><input type="checkbox" id="addRadar"> デッキの特徴を五角形で表示する（任意）</label>
+              <div id="ratingPanel" hidden>
+                <p class="small">各項目を1〜5で自己評価してください。5が最も高い評価です。</p>
+                <div class="rating-grid">
+                  <div id="ratingPreview"></div>
+                  <div id="ratingControls"></div>
+                </div>
+              </div>
+            </div>
+            <div class="deck-fields">
+              <label>デッキ名（任意）<input name="title" maxlength="80"></label>
+              <label>投稿者名（任意）<input name="author" maxlength="40"></label>
+              <label>ゲームバージョン（任意）<input name="version" maxlength="20" value="1.5.1" placeholder="例：1.5.1"></label>
+              <label>特徴・勝ち筋<textarea name="concept" maxlength="1200" rows="3"></textarea></label>
+              <label>序盤<textarea name="early" maxlength="1200" rows="3"></textarea></label>
+              <label>中盤<textarea name="mid" maxlength="1200" rows="3"></textarea></label>
+              <label>終盤<textarea name="late" maxlength="1200" rows="3"></textarea></label>
+              <label>コンボ<textarea name="combo" maxlength="1200" rows="3"></textarea></label>
+              <label>苦手な相手・対策<textarea name="counter" maxlength="1200" rows="3"></textarea></label>
+            </div>
+            <div class="deck-actions">
+              <button type="button" id="previewDeck">紹介プレビュー</button>
+              <button type="button" id="copyDeck">共有URLをコピー</button>
+              <button type="button" id="saveDeck">下書き保存</button>
+              <button type="submit" id="submitDeck">投稿する</button>
+            </div>
+            <p id="deckStatus" role="status" class="small"></p>
+          </form>
+          <div id="deckPreview" hidden>
+            <h2>紹介プレビュー</h2>
+            <div id="previewContent"></div>
+          </div>
+        </details>
+        <!-- みんなのデッキ。投稿一覧は assets/deck-community.js で作ります。 -->
+        <section id="community-decks">
+          <h2>みんなのデッキ</h2>
+          <p id="listStatus" class="small" role="status"></p>
+          <div id="deckPosts"></div>
+          <p><a class="use-deck" href="find-decks.html">もっとデッキを探す →</a></p>
+        </section>
+        <!-- トップページ下部の攻略ガイド -->
+        <section aria-labelledby="guide-title" class="home-guide">
+          <h2 id="guide-title">動物園ウォーズ攻略ガイド</h2>
+          <ul>
+            <li><a href="beginner.html">初心者向けデッキの組み方</a>　6枚の役割と対戦中に見るポイントを知る。</li>
+            <li><a href="cards.html">全カード一覧</a>　動物や果物のコストと攻撃の特徴を調べる。</li>
+            <li><a href="tier.html">組み合わせTier表</a>　出す順番や枚数ごとにコンボの評価を見る。</li>
+            <li><a href="ringo-zan.html">リンゴ算の使い方</a>　城のHPに換算してコストの損得を考える。</li>
+            <li><a href="trivia.html">対戦の小技・豆知識</a>　カードを出すタイミングや相手の動きを止める方法を調べる。</li>
+            <li><a href="trajectories.html">動物と果物の軌道</a>　リンゴやウサギがどこで跳ねるかを画像で確認する。</li>
+            <li><a href="board.html">盤面編集</a>　動物や果物を置いて、作戦を画像で共有する。</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+    <div class="wiki-recent-wrap">
+      <section class="sidebox wiki-recent" aria-labelledby="wiki-recent-heading">
+        <h2 id="wiki-recent-heading">みんなの最近の更新</h2>
+        <ul id="wiki-recent-list">
+          <li><span class="wiki-recent-meta"><time datetime="2026-12-20">12/20</time> · 小ネタ動画</span><a href="clips.html#koala-dance">コアラダンス</a></li>
+        </ul>
+        <p class="small"><a href="#community-decks">みんなのデッキ</a> ／ <a href="wiki-history.html">Wiki更新履歴</a></p>
+      </section>
+    </div>
+    <footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
+    <script src="assets/common-menu.js?v=20261224-simple"></script>
+    <script>
+      (() => {
+        const sidebarMenu = document.querySelector('.sidebar nav.sidebox');
+        if (!sidebarMenu) return;
+        const recentBottom = document.querySelector('.wiki-recent-wrap');
+        const recent = recentBottom.querySelector('.wiki-recent');
+        const mobile = matchMedia('(max-width: 760px)');
+        const placeRecent = () => {
+          if (mobile.matches) recentBottom.append(recent);
+          else sidebarMenu.after(recent);
+        };
+        placeRecent();
+        mobile.addEventListener('change', placeRecent);
+      })();
+    </script>
+    <script src="data/wiki-data.js?v=20261218-weekly"></script>
+    <script src="assets/card-sprite.js"></script>
+    <script src="data/deck-config.js?v=20261223-admin"></script>
+    <script src="assets/deck-community.js?v=20261224-simple"></script>
+  </body>
+</html>

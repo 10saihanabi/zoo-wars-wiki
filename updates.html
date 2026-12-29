@@ -1,80 +1,73 @@
 <!doctype html>
 <html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta
+  <head>
+    <meta charset="utf-8">
+    <meta
     name="viewport"
     content="width=device-width, initial-scale=1"
   >
-  <title>アップデート履歴｜カードのバランス調整 - 動物園ウォーズ攻略Wiki</title>
-<meta name="description" content="動物園ウォーズのバージョンごとの変更点を掲載。新カードの追加や動物・果物の性能調整を確認できます。">
-<link rel="canonical" href="https://10saihanabi.github.io/zoo-wars-wiki/updates.html">
-  <link rel="stylesheet" href="assets/style.css?v=20260914-1">
-</head>
-<body>
-  <header class="header">
-    <div class="header-inner">
-      <a class="site-title" href="./">
-        動物園ウォーズ攻略Wiki
-      </a>
-    </div>
-  </header>
-
-  <div class="layout">
-    <aside class="sidebar"></aside>
-
-    <main class="content">
-      <nav class="crumb">
+    <title>アップデート履歴｜カードのバランス調整 - 動物園ウォーズ攻略Wiki</title>
+    <meta name="description" content="動物園ウォーズのバージョンごとの変更点を掲載。新カードの追加や動物・果物の性能調整を確認できます。">
+    <link rel="canonical" href="https://10saihanabi.github.io/zoo-wars-wiki/updates.html">
+    <link rel="stylesheet" href="assets/style.css?v=20260914-1">
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-inner">
+        <a class="site-title" href="./">
+          動物園ウォーズ攻略Wiki
+        </a>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar"></aside>
+      <main class="content">
+        <nav class="crumb">
         <a href="./">トップ</a>
         &gt;
         アップデート履歴
       </nav>
-
-      <h1>アップデート履歴</h1>
-
-      <p>
+        <h1>アップデート履歴</h1>
+        <p>
         環境が変わりやすいゲームのため、カード評価・攻略記事を見るときは
         掲載時のバージョンも参考にしてみてください。
       </p>
+        <p class="small">公式情報の確認日：2026.12.18（更新日は公式日本語ページに準拠）</p>
+        <div id="updatesContent"></div>
+        <h2>出典</h2>
+        <ul>
+          <li>
+            <a
+              href="https://studiogg.jp/zoowars/updates"
+              target="_blank"
+              rel="noopener"
+            >
+              Studio GG 動物園ウォーズ公式アップデート情報
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://steamcommunity.com/app/3989360/allnews/"
+              target="_blank"
+              rel="noopener"
+            >
+              Steam Community - Zoo Wars All News
+            </a>
+          </li>
+        </ul>
+      </main>
+    </div>
+    <footer class="footer">
+      動物園ウォーズ攻略Wiki（非公式・ファン制作）
+    </footer>
+    <script src="assets/common-menu.js?v=20261223-video"></script>
+    <script src="data/wiki-data.js?v=20261218-weekly"></script>
+    <script>
+const D = window.ZOO_WIKI;
 
-      <p class="small">公式情報の確認日：2026.12.18（更新日は公式日本語ページに準拠）</p>
-      <div id="updatesContent"></div>
-
-      <h2>出典</h2>
-      <ul>
-        <li>
-          <a
-            href="https://studiogg.jp/zoowars/updates"
-            target="_blank"
-            rel="noopener"
-          >
-            Studio GG 動物園ウォーズ公式アップデート情報
-          </a>
-        </li>
-        <li>
-          <a
-            href="https://steamcommunity.com/app/3989360/allnews/"
-            target="_blank"
-            rel="noopener"
-          >
-            Steam Community - Zoo Wars All News
-          </a>
-        </li>
-      </ul>
-    </main>
-  </div>
-
-  <footer class="footer">
-    動物園ウォーズ攻略Wiki（非公式・ファン制作）
-  </footer>
-
-  <script src="assets/common-menu.js?v=20261223-video"></script>
-  <script src="data/wiki-data.js?v=20261218-weekly"></script>
-  <script>
-    const D = window.ZOO_WIKI;
-
-    document.getElementById('updatesContent').innerHTML =
-      D.versions.map((version) => `
+document.getElementById('updatesContent').innerHTML = D.versions
+  .map(
+    (version) => `
         <section class="update-entry">
           <h2>
             ${version.label}
@@ -82,7 +75,9 @@
           </h2>
           <p>${version.text}</p>
         </section>
-      `).join('');
-  </script>
-</body>
+      `
+  )
+  .join('');
+    </script>
+  </body>
 </html>

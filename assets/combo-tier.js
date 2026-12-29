@@ -1,25 +1,33 @@
 (() => {
+  // 上位から順にランクと背景色を対応させます。
   const ranks = ['S', 'A', 'B', 'C', 'D'];
   const colors = ['#f6a6a1', '#ffd1a3', '#fff1af', '#d7edb5', '#bddded'];
-  const cards = new Map(window.ZOO_WIKI.cards.map(card => [card.slug, card]));
+  const cards = new Map(window.ZOO_WIKI.cards.map((card) => [card.slug, card]));
   const endpoint = window.ZOO_DECK_CONFIG.endpoint;
-  const $ = id => document.getElementById(id);
+  const $ = (id) => document.getElementById(id);
   const board = $('tier-board');
   const add = $('tier-add');
   const status = $('tier-status');
   const selection = [];
   const storageKey = 'zoo-combo-tier-preview-v1';
-  const emptyVotes = () => ({up: 0, stay: 0, down: 0});
-  const countsOf = entry => entry.counts || entry.cards.map(() => 1);
-  const key = entry => entry.cards.map((id, index) => {
-    const count = countsOf(entry)[index];
-    return count === 1 ? id : id + '*' + count;
-  }).join('+');
-  const name = entry => entry.cards.map((id, index) => {
-    const count = countsOf(entry)[index];
-    return cards.get(id).name + (count > 1 ? '×' + count : '');
-  }).join(' → ');
-  const cost = entry => entry.cards.reduce((sum, id, index) => sum + cards.get(id).cost * countsOf(entry)[index], 0);
+  const emptyVotes = () => ({ up: 0, stay: 0, down: 0 });
+  const countsOf = (entry) => entry.counts || entry.cards.map(() => 1);
+  const key = (entry) =>
+    entry.cards
+      .map((id, index) => {
+        const count = countsOf(entry)[index];
+        return count === 1 ? id : id + '*' + count;
+      })
+      .join('+');
+  const name = (entry) =>
+    entry.cards
+      .map((id, index) => {
+        const count = countsOf(entry)[index];
+        return cards.get(id).name + (count > 1 ? '×' + count : '');
+      })
+      .join(' → ');
+  const cost = (entry) =>
+    entry.cards.reduce((sum, id, index) => sum + cards.get(id).cost * countsOf(entry)[index], 0);
   const quantities = [];
   const editWindow = 60 * 60 * 1000;
   let selectedRank = '';
@@ -30,9 +38,7 @@
   let sharedEditWindow = false;
   let ready = false;
   let busy = false;
-  let entries = [
-    {cards: ['gorilla', 'fukurou'], rank: 'S', votes: emptyVotes()}
-  ];
+  let entries = [{ cards: ['gorilla', 'fukurou'], rank: 'S', votes: emptyVotes() }];
 
   function el(tag, text, cls) {
     const node = document.createElement(tag);
@@ -62,114 +68,139 @@
     selectedRank = rank;
     status.textContent = '';
     updateSelection();
-    if (!editing) $('tier-form-title').scrollIntoView({block: 'start'});
+    if (!editing) $('tier-form-title').scrollIntoView({ block: 'start' });
   }
   function updateSelection() {
-    $('tier-placement').textContent = selectedRank ? '配置先 ' + selectedRank : selection.length ? '上の表からTierを選択' : 'Tier未選択';
+    $('tier-placement').textContent = selectedRank
+      ? '配置先 ' + selectedRank
+      : selection.length
+        ? '上の表からTierを選択'
+        : 'Tier未選択';
     for (const row of board.children) {
       const active = row.dataset.rank === selectedRank;
       row.dataset.selected = String(active);
       row.firstElementChild.setAttribute('aria-pressed', String(active));
     }
-    $('tier-picks').replaceChildren(...selection.map((id, index) => {
-      const pick = button('', () => {
-        if (busy) return;
-        quantities[index]--;
-        if (quantities[index] === 0) {
-          selection.splice(index, 1);
-          quantities.splice(index, 1);
-        }
-        status.textContent = '';
-        updateSelection();
-      }, busy);
-      pick.className = 'tier-pick';
-      const cardName = cards.get(id).name;
-      const image = icon(id);
-      image.alt = '';
-      pick.setAttribute('aria-label', cardName + '×' + quantities[index] + '、1体減らす');
-      pick.append(image, el('small', '×' + quantities[index]));
-      return pick;
-    }));
-    const total = selection.length ? String(cost({cards: selection, counts: quantities})) : '';
+    $('tier-picks').replaceChildren(
+      ...selection.map((id, index) => {
+        const pick = button(
+          '',
+          () => {
+            if (busy) return;
+            quantities[index]--;
+            if (quantities[index] === 0) {
+              selection.splice(index, 1);
+              quantities.splice(index, 1);
+            }
+            status.textContent = '';
+            updateSelection();
+          },
+          busy
+        );
+        pick.className = 'tier-pick';
+        const cardName = cards.get(id).name;
+        const image = icon(id);
+        image.alt = '';
+        pick.setAttribute('aria-label', cardName + '×' + quantities[index] + '、1体減らす');
+        pick.append(image, el('small', '×' + quantities[index]));
+        return pick;
+      })
+    );
+    const total = selection.length ? String(cost({ cards: selection, counts: quantities })) : '';
     const singleBlocked = selection.length === 1 && shared && !sharedSingles;
     const units = quantities.reduce((sum, count) => sum + count, 0);
-    $('tier-pick-cost').textContent = singleBlocked ? total + ' · 1種類の共有登録は再デプロイ後に利用できます' : total;
-    add.disabled = !ready || busy || !selectedRank || units < 2 || singleBlocked || Boolean(editing && !canEdit(editing));
+    $('tier-pick-cost').textContent = singleBlocked
+      ? total + ' · 1種類の共有登録は再デプロイ後に利用できます'
+      : total;
+    add.disabled =
+      !ready ||
+      busy ||
+      !selectedRank ||
+      units < 2 ||
+      singleBlocked ||
+      Boolean(editing && !canEdit(editing));
     for (const card of $('tier-cards').children) {
       const index = selection.indexOf(card.dataset.card);
       const selected = index !== -1;
       card.disabled = busy;
       card.dataset.selected = selected;
       const count = selected ? quantities[index] : 0;
-      card.lastElementChild.textContent = count ? '選択 ×' + count : 'コスト ' + cards.get(card.dataset.card).cost;
+      card.lastElementChild.textContent = count
+        ? '選択 ×' + count
+        : 'コスト ' + cards.get(card.dataset.card).cost;
     }
   }
   function render() {
     const openId = board.querySelector('.tier-entry[open]')?.id;
-    board.replaceChildren(...ranks.map((rank, index) => {
-      const row = el('section', '', 'tier-row');
-      row.style.setProperty('--rank-color', colors[index]);
-      row.dataset.rank = rank;
-      row.onclick = event => {
-        if (!event.target.closest('.tier-entry, button, a')) chooseRank(rank);
-      };
-      const rankButton = button(rank, () => chooseRank(rank), busy);
-      rankButton.className = 'tier-rank';
-      rankButton.setAttribute('aria-label', rank + 'に配置');
-      const group = el('div', '', 'tier-entries');
-      for (const entry of entries.filter(item => item.rank === rank)) {
-        const item = el('details', '', 'tier-entry');
-        item.id = 'combo-' + key(entry);
-        item.setAttribute('name', 'tier-combos');
-        item.open = item.id === openId;
-        const total = cost(entry);
-        const icons = el('span', '', 'tier-icons');
-        entry.cards.forEach((id, index) => {
-          const wrapped = el('span', '', 'tier-icon');
-          const image = icon(id);
-          image.alt = cards.get(id).name;
-          wrapped.append(image);
-          const count = countsOf(entry)[index];
-          if (count > 1) wrapped.append(el('small', '×' + count));
-          icons.append(wrapped);
-        });
-        const amount = el('span', String(total), 'tier-cost');
-        amount.title = '合計コスト ' + total;
-        const votes = el('div', '', 'tier-votes');
-        for (const [vote, symbol, label] of [['up', '↑', '上へ'], ['down', '↓', '下へ']]) {
-          if ((rank === 'S' && vote === 'up') || (rank === 'D' && vote === 'down')) continue;
-          const control = button(symbol, () => voteFor(entry, vote), !ready || busy);
-          const description = label + '（' + entry.votes[vote] + '票）';
-          control.setAttribute('aria-label', description);
-          control.title = description;
-          votes.append(control);
+    board.replaceChildren(
+      ...ranks.map((rank, index) => {
+        const row = el('section', '', 'tier-row');
+        row.style.setProperty('--rank-color', colors[index]);
+        row.dataset.rank = rank;
+        row.onclick = (event) => {
+          if (!event.target.closest('.tier-entry, button, a')) chooseRank(rank);
+        };
+        const rankButton = button(rank, () => chooseRank(rank), busy);
+        rankButton.className = 'tier-rank';
+        rankButton.setAttribute('aria-label', rank + 'に配置');
+        const group = el('div', '', 'tier-entries');
+        for (const entry of entries.filter((item) => item.rank === rank)) {
+          const item = el('details', '', 'tier-entry');
+          item.id = 'combo-' + key(entry);
+          item.setAttribute('name', 'tier-combos');
+          item.open = item.id === openId;
+          const total = cost(entry);
+          const icons = el('span', '', 'tier-icons');
+          entry.cards.forEach((id, index) => {
+            const wrapped = el('span', '', 'tier-icon');
+            const image = icon(id);
+            image.alt = cards.get(id).name;
+            wrapped.append(image);
+            const count = countsOf(entry)[index];
+            if (count > 1) wrapped.append(el('small', '×' + count));
+            icons.append(wrapped);
+          });
+          const amount = el('span', String(total), 'tier-cost');
+          amount.title = '合計コスト ' + total;
+          const votes = el('div', '', 'tier-votes');
+          for (const [vote, symbol, label] of [
+            ['up', '↑', '上へ'],
+            ['down', '↓', '下へ'],
+          ]) {
+            if ((rank === 'S' && vote === 'up') || (rank === 'D' && vote === 'down')) continue;
+            const control = button(symbol, () => voteFor(entry, vote), !ready || busy);
+            const description = label + '（' + entry.votes[vote] + '票）';
+            control.setAttribute('aria-label', description);
+            control.title = description;
+            votes.append(control);
+          }
+          if (canEdit(entry)) {
+            const edit = button('✎', () => startEdit(entry), !ready || busy);
+            edit.setAttribute('aria-label', name(entry) + 'を編集');
+            votes.append(edit);
+          }
+          const summary = el('summary', '', 'tier-summary');
+          summary.setAttribute('aria-label', name(entry) + '、合計コスト ' + total);
+          summary.append(icons, amount);
+          item.append(summary, votes);
+          group.append(item);
         }
-        if (canEdit(entry)) {
-          const edit = button('✎', () => startEdit(entry), !ready || busy);
-          edit.setAttribute('aria-label', name(entry) + 'を編集');
-          votes.append(edit);
-        }
-        const summary = el('summary', '', 'tier-summary');
-        summary.setAttribute('aria-label', name(entry) + '、合計コスト ' + total);
-        summary.append(icons, amount);
-        item.append(summary, votes);
-        group.append(item);
-      }
-      if (!group.children.length) group.append(el('span', '登録なし', 'small'));
-      row.append(rankButton, group);
-      return row;
-    }));
+        if (!group.children.length) group.append(el('span', '登録なし', 'small'));
+        row.append(rankButton, group);
+        return row;
+      })
+    );
     updateSelection();
     clearTimeout(editTimer);
-    const next = Math.min(...entries.filter(canEdit).map(entry => entry.editableUntil));
+    const next = Math.min(...entries.filter(canEdit).map((entry) => entry.editableUntil));
     if (Number.isFinite(next)) editTimer = setTimeout(render, Math.max(50, next - Date.now() + 20));
   }
   async function request(payload) {
     const url = new URL(endpoint);
-    const options = {signal: AbortSignal.timeout(12000)};
+    const options = { signal: AbortSignal.timeout(12000) };
     if (payload) {
       options.method = 'POST';
-      options.body = new URLSearchParams({payload: JSON.stringify(payload)});
+      options.body = new URLSearchParams({ payload: JSON.stringify(payload) });
     } else {
       url.searchParams.set('action', 'tierRead');
       options.cache = 'no-store';
@@ -218,10 +249,14 @@
         return;
       }
     }
-    submit({action: 'tierVote', cards: entry.cards, counts: countsOf(entry), vote, voter}, () => {
-      entry.votes = emptyVotes();
-      entry.votes[vote] = 1;
-    }, '投票を反映しました。');
+    submit(
+      { action: 'tierVote', cards: entry.cards, counts: countsOf(entry), vote, voter },
+      () => {
+        entry.votes = emptyVotes();
+        entry.votes[vote] = 1;
+      },
+      '投票を反映しました。'
+    );
   }
 
   for (const [id, card] of cards) {
@@ -261,7 +296,7 @@
     quantities.splice(0, quantities.length, ...countsOf(entry));
     status.textContent = '変更するTierやカードを選んでください。';
     syncForm();
-    $('tier-form-title').scrollIntoView({block: 'start'});
+    $('tier-form-title').scrollIntoView({ block: 'start' });
   }
   $('tier-clear').onclick = () => {
     selection.length = 0;
@@ -278,24 +313,37 @@
   add.onclick = async () => {
     if (add.disabled) return;
     const original = editing;
-    const entry = {cards: [...selection], counts: [...quantities], rank: selectedRank};
-    const existing = entries.find(item => key(item) === key(entry));
+    const entry = { cards: [...selection], counts: [...quantities], rank: selectedRank };
+    const existing = entries.find((item) => key(item) === key(entry));
     if (existing && (existing !== original || existing.rank === entry.rank)) {
-      status.textContent = existing === original ? '変更する内容がありません。' : 'この組み合わせは登録済みです。';
-      if (!original) document.getElementById('combo-' + key(entry))?.scrollIntoView({block: 'nearest'});
+      status.textContent =
+        existing === original ? '変更する内容がありません。' : 'この組み合わせは登録済みです。';
+      if (!original)
+        document.getElementById('combo-' + key(entry))?.scrollIntoView({ block: 'nearest' });
       return;
     }
-    const payload = original ? {
-      action: 'tierEdit', ...entry, previousCards: original.cards,
-      previousCounts: countsOf(original), previousUpdatedAt: original.updatedAt
-    } : {action: 'tierCreate', ...entry};
-    if (await submit(payload, () => {
-      entry.votes = emptyVotes();
-      entry.updatedAt = Date.now();
-      entry.editableUntil = entry.updatedAt + editWindow;
-      if (original) entries[entries.indexOf(original)] = entry;
-      else entries.push(entry);
-    }, original ? '変更を保存しました。' : 'Tier表に配置しました。')) {
+    const payload = original
+      ? {
+          action: 'tierEdit',
+          ...entry,
+          previousCards: original.cards,
+          previousCounts: countsOf(original),
+          previousUpdatedAt: original.updatedAt,
+        }
+      : { action: 'tierCreate', ...entry };
+    if (
+      await submit(
+        payload,
+        () => {
+          entry.votes = emptyVotes();
+          entry.updatedAt = Date.now();
+          entry.editableUntil = entry.updatedAt + editWindow;
+          if (original) entries[entries.indexOf(original)] = entry;
+          else entries.push(entry);
+        },
+        original ? '変更を保存しました。' : 'Tier表に配置しました。'
+      )
+    ) {
       editing = null;
       selectedRank = '';
       selection.length = 0;
@@ -304,26 +352,34 @@
     }
   };
   render();
-  request().then(data => {
-    shared = true;
-    sharedSingles = data.singleCardCombos === true;
-    sharedEditWindow = data.editWindow === true;
-    entries = data.entries;
-    $('tier-mode').textContent = '次回集計 ' + new Date(data.nextReview).toLocaleDateString('ja-JP', {timeZone: 'Asia/Tokyo'}) + ' 0:00（日本時間）' + (sharedEditWindow ? '' : ' · 編集は再デプロイ後に利用できます');
-  }).catch(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey));
-      if (Array.isArray(saved)) {
-        entries = saved;
-        if (localStorage.getItem(storageKey + '-ordered') !== '1') {
-          entries = entries.filter(entry => key(entry) !== 'usagi+usagi');
-          savePreview();
+  request()
+    .then((data) => {
+      shared = true;
+      sharedSingles = data.singleCardCombos === true;
+      sharedEditWindow = data.editWindow === true;
+      entries = data.entries;
+      $('tier-mode').textContent =
+        '次回集計 ' +
+        new Date(data.nextReview).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' }) +
+        ' 0:00（日本時間）' +
+        (sharedEditWindow ? '' : ' · 編集は再デプロイ後に利用できます');
+    })
+    .catch(() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (Array.isArray(saved)) {
+          entries = saved;
+          if (localStorage.getItem(storageKey + '-ordered') !== '1') {
+            entries = entries.filter((entry) => key(entry) !== 'usagi+usagi');
+            savePreview();
+          }
         }
-      }
-    } catch {}
-    $('tier-mode').textContent = 'お試し版。配置・編集・投票はこのブラウザに保存されます。共有・隔日集計は準備中です。';
-  }).finally(() => {
-    ready = true;
-    render();
-  });
+      } catch {}
+      $('tier-mode').textContent =
+        'お試し版。配置・編集・投票はこのブラウザに保存されます。共有・隔日集計は準備中です。';
+    })
+    .finally(() => {
+      ready = true;
+      render();
+    });
 })();

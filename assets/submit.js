@@ -46,8 +46,7 @@
 
   const showValidationMessage = () => {
     message.className = 'community-submit-message warn';
-    message.textContent =
-      'タイトル・本文・種類・権利確認を入力してください。';
+    message.textContent = 'タイトル・本文・種類・権利確認を入力してください。';
   };
 
   const openMailClient = () => {

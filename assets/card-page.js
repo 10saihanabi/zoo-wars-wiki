@@ -7,31 +7,22 @@
 
   const D = window.ZOO_WIKI;
 
-  const slug =
-    document.body.dataset.slug ||
-    new URLSearchParams(location.search).get('card');
+  const slug = document.body.dataset.slug || new URLSearchParams(location.search).get('card');
 
   const card = D.cards.find((item) => item.slug === slug);
 
   if (!card) {
-    document.getElementById('content').innerHTML =
-      '<h1>カードが見つかりません</h1>';
+    document.getElementById('content').innerHTML = '<h1>カードが見つかりません</h1>';
     return;
   }
 
-  let guide = window.CARD_GUIDES[slug] || [
-    '情報整理中。',
-    '実戦データを募集中です。',
-  ];
+  let guide = window.CARD_GUIDES[slug] || ['情報整理中。', '実戦データを募集中です。'];
 
   let history = window.CARD_HISTORY[slug] || [
     '現時点で、公式公開テキストから個別の調整履歴は確認できていません。',
   ];
 
-
-  const value = (item) => (
-    item === undefined || item === null ? '—' : item
-  );
+  const value = (item) => (item === undefined || item === null ? '—' : item);
 
   const sameCostCards = D.cards
     .filter((item) => item.cost === card.cost && item.slug !== slug)
@@ -59,13 +50,15 @@
         </div>
         <p class="card-lead">${card.desc}</p>
         <p class="small">
-          ${['fukurou','gorilla'].includes(slug) ? '基本数値は2026-12-18提供のゲーム内画像から確認。' : '2026-09-10のゲーム内表示に、以降の公式調整を反映。'}
+          ${['fukurou', 'gorilla'].includes(slug) ? '基本数値は2026-12-18提供のゲーム内画像から確認。' : '2026-09-10のゲーム内表示に、以降の公式調整を反映。'}
           公式情報の確認日：${D.lastChecked}。
         </p>
       </div>
     </div>
 
-    ${['ringo', 'usagi', 'melon'].includes(slug) ? `
+    ${
+      ['ringo', 'usagi', 'melon'].includes(slug)
+        ? `
       <section class="box" id="trajectory">
         <h2>軌道</h2>
         <a href="assets/trajectories/${slug}.png">
@@ -73,7 +66,9 @@
         </a>
         <p class="small"><a href="trajectories.html#${slug}">動物と果物の軌道で見る</a></p>
       </section>
-    ` : ''}
+    `
+        : ''
+    }
 
     <h2>基本性能</h2>
     <div class="table-wrap">
@@ -119,19 +114,25 @@
 
     <h2>同コストのカード</h2>
     <div class="mini-card-grid">
-      ${sameCostCards.map((item) => `
+      ${
+        sameCostCards
+          .map(
+            (item) => `
         <a href="${item.slug}.html">
           ${item.name}
           <span>コスト${item.cost}</span>
         </a>
-      `).join('') || 'なし'}
+      `
+          )
+          .join('') || 'なし'
+      }
     </div>
 
     <h2>出典・確認状況</h2>
     <ul>
       <li>
         基本ステータス：ゲーム内カード詳細画面
-        （${['fukurou','gorilla'].includes(slug) ? '2026-12-18提供画像' : '2026-09-10確認'}）
+        （${['fukurou', 'gorilla'].includes(slug) ? '2026-12-18提供画像' : '2026-09-10確認'}）
       </li>
       <li>
         <a href="https://studiogg.jp/zoowars/updates" target="_blank" rel="noopener noreferrer">Studio GG公式アップデート</a>

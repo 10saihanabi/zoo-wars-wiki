@@ -1,95 +1,328 @@
 <!doctype html>
 <html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>組み合わせTier表｜コスト効率で選ぶ強いコンボ - 動物園ウォーズ攻略Wiki</title>
-<meta name="description" content="動物園ウォーズのコンボを合計コストに対する強さでS〜Dにランク付け。動物や果物の出す順番と枚数を指定して、組み合わせの登録や投票ができます。">
-<link rel="canonical" href="https://10saihanabi.github.io/zoo-wars-wiki/tier.html">
-  <link rel="stylesheet" href="assets/style.css">
-  <style>
-    .tier-row[data-selected="true"] {outline:2px solid #487b52;outline-offset:1px}
-    .tier-row {display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px;margin:.25rem 0;border:1px solid var(--border);border-radius:6px;overflow:hidden;cursor:pointer}
-    .tier-rank {display:grid;place-items:center;margin:0;border:0;min-height:36px;font:inherit;font-size:17px;font-weight:bold;color:#25251f;background:var(--rank-color);cursor:pointer}
-    .tier-entries {display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:2px 4px 2px 0}
-    .tier-entry {flex:none;max-width:100%;border:1px solid var(--border);border-radius:5px;box-sizing:border-box}
-    .tier-entry[open] {border-color:#719470}
-    .tier-summary {display:flex;align-items:center;justify-content:center;gap:3px;min-height:30px;padding:2px 5px;box-sizing:border-box;list-style:none;cursor:pointer}
-    .tier-summary::-webkit-details-marker {display:none}
-    .tier-summary::marker {content:""}
-    .tier-cost {font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
-    .tier-icons {display:flex;align-items:center}
-    .tier-icons img {width:24px;height:24px;object-fit:contain}
-    .tier-entry .tier-votes {flex-wrap:nowrap;justify-content:center;gap:2px;padding:0 3px 3px}
-    .tier-card img {width:38px;height:38px;object-fit:contain}
-    .tier-votes,.tier-controls {display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-    .tier-controls {margin:12px 0}
-    .tier-picks,.tier-pick {display:inline-flex;align-items:center;gap:5px}
-    .tier-pick img {width:34px;height:34px;object-fit:contain}
-    .tier-pick {cursor:pointer}
-    .tier-pick small {font-size:12px}
-    .tier-card[data-selected="true"] small {font-weight:bold}
-    .tier-icons .tier-icon {position:relative;display:inline-flex}
-    .tier-icons .tier-icon + .tier-icon {margin-left:-7px}
-    .tier-icon small {position:absolute;z-index:1;bottom:0;right:0;background:#fff;color:#222;border-radius:3px;padding:0 2px;font-size:9px;line-height:1.2}
-    .tier-icon:first-child:not(:only-child) small {right:auto;left:0}
-    .tier-guide {margin:8px 0}
-    .tier-guide summary {cursor:pointer}
-    .tier-guide dl {display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0}
-    .tier-guide dd {margin:0}
-    .tier-cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:7px}
-    .tier-card {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px;overflow-wrap:anywhere}
-    .tier-card > span {font-size:12px;white-space:nowrap}
-    .tier-card[data-selected="true"] {border-color:#487b52;background:#e2f1cc}
-    .tier-cards button,.tier-controls button,.tier-controls select,.tier-votes button {min-height:38px;color:#263a28;border:1px solid #98ad93;border-radius:6px;background-color:#fff;font:inherit;cursor:pointer}
-    .tier-controls button:disabled,.tier-votes button:disabled {opacity:.55;cursor:default}
-    #tier-add:enabled {background-color:#28713b;color:#fff;border-color:#205c30;font-weight:700;box-shadow:0 2px 5px rgba(32,92,48,.25);animation:tier-add-ready .32s ease-out}
-    #tier-add:enabled:hover {background-color:#205c30}
-    #tier-add:enabled:focus-visible {outline:2px solid #28713b;outline-offset:3px}
-    @keyframes tier-add-ready {0%,100% {transform:scale(1)} 50% {transform:scale(1.06)}}
-    @media (prefers-reduced-motion:reduce) {#tier-add:enabled {animation:none}}
-    .tier-votes button {display:grid;place-items:center;width:24px;height:24px;min-height:24px;padding:0;box-sizing:border-box;font-size:12px;line-height:1}
-  </style>
-</head>
-<body>
-  <header class="header"><div class="header-inner"><a class="site-title" href="./">動物園ウォーズ攻略Wiki</a></div></header>
-  <div class="layout">
-    <aside class="sidebar"></aside>
-    <main class="content">
-      <h1>組み合わせTier表</h1>
-      <p>合計コストに対する強さを評価します。コンボをタップして投票できます。隔日集計で、↑か↓が単独最多ならTierが1段階動きます。</p>
-      <details class="tier-guide">
-        <summary>S〜Dの評価の目安</summary>
-        <dl>
-          <dt>S</dt><dd>合計コストに対して非常に強く、多くの場面で大きな有利を取れる。</dd>
-          <dt>A</dt><dd>コスト効率が良く、実戦で安定して有利を取れる。</dd>
-          <dt>B</dt><dd>コストに見合う強さがあり、使う場面を選べば有利を取れる。</dd>
-          <dt>C</dt><dd>刺さる場面はあるが、同じコストで他の組み合わせを選ぶことが多い。</dd>
-          <dt>D</dt><dd>コストに見合う有利を取りにくい。</dd>
-        </dl>
-      </details>
-      <p id="tier-mode" class="small" role="status">共有データを確認中…</p>
-      <div id="tier-board"></div>
-      <h2 id="tier-form-title">組み合わせを追加</h2>
-      <p>① Tierとカードを選ぶ（順不同）　② 配置</p>
-      <p class="small">1〜2種類・合計2体以上。選んだアイコンをタップすると1体減らせます。配置・更新後は1時間編集できます。</p>
-      <div class="tier-controls" id="tier-control">
-        <span id="tier-picks" class="tier-picks"></span>
-        <span id="tier-pick-cost" class="small tier-cost" title="合計コスト" aria-live="polite"></span>
-        <button id="tier-clear" type="button">選び直す</button>
-        <button id="tier-cancel" type="button" hidden>編集をやめる</button>
-        <span id="tier-placement" aria-live="polite">Tier未選択</span>
-        <button id="tier-add" type="button" disabled>Tier表に配置</button>
-      </div>
-      <p id="tier-status" class="small" role="status"></p>
-      <div id="tier-cards" class="tier-cards"></div>
-    </main>
-  </div>
-  <footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
-  <script src="assets/common-menu.js?v=20261223-video"></script>
-  <script src="data/wiki-data.js?v=20261218-weekly"></script>
-  <script src="assets/card-sprite.js"></script>
-  <script src="data/deck-config.js?v=20261223-admin"></script>
-  <script src="assets/combo-tier.js?v=20261225-card-first"></script>
-</body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>組み合わせTier表｜コスト効率で選ぶ強いコンボ - 動物園ウォーズ攻略Wiki</title>
+    <meta name="description" content="動物園ウォーズのコンボを合計コストに対する強さでS〜Dにランク付け。動物や果物の出す順番と枚数を指定して、組み合わせの登録や投票ができます。">
+    <link rel="canonical" href="https://10saihanabi.github.io/zoo-wars-wiki/tier.html">
+    <link rel="stylesheet" href="assets/style.css">
+    <style>
+      .tier-row[data-selected="true"] {
+        outline: 2px solid #487b52;
+        outline-offset: 1px;
+      }
+
+      .tier-row {
+        display: grid;
+        grid-template-columns: 34px minmax(0,1fr);
+        gap: 4px;
+        margin: .25rem 0;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+        cursor: pointer;
+      }
+
+      .tier-rank {
+        display: grid;
+        place-items: center;
+        margin: 0;
+        border: 0;
+        min-height: 36px;
+        font: inherit;
+        font-size: 17px;
+        font-weight: bold;
+        color: #25251f;
+        background: var(--rank-color);
+        cursor: pointer;
+      }
+
+      .tier-entries {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 4px 2px 0;
+      }
+
+      .tier-entry {
+        flex: none;
+        max-width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        box-sizing: border-box;
+      }
+
+      .tier-entry[open] {
+        border-color: #719470;
+      }
+
+      .tier-summary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 30px;
+        padding: 2px 5px;
+        box-sizing: border-box;
+        list-style: none;
+        cursor: pointer;
+      }
+
+      .tier-summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .tier-summary::marker {
+        content: "";
+      }
+
+      .tier-cost {
+        font-size: 12px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tier-icons {
+        display: flex;
+        align-items: center;
+      }
+
+      .tier-icons img {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+      }
+
+      .tier-entry .tier-votes {
+        flex-wrap: nowrap;
+        justify-content: center;
+        gap: 2px;
+        padding: 0 3px 3px;
+      }
+
+      .tier-card img {
+        width: 38px;
+        height: 38px;
+        object-fit: contain;
+      }
+
+      .tier-votes,.tier-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .tier-controls {
+        margin: 12px 0;
+      }
+
+      .tier-picks,.tier-pick {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .tier-pick img {
+        width: 34px;
+        height: 34px;
+        object-fit: contain;
+      }
+
+      .tier-pick {
+        cursor: pointer;
+      }
+
+      .tier-pick small {
+        font-size: 12px;
+      }
+
+      .tier-card[data-selected="true"] small {
+        font-weight: bold;
+      }
+
+      .tier-icons .tier-icon {
+        position: relative;
+        display: inline-flex;
+      }
+
+      .tier-icons .tier-icon + .tier-icon {
+        margin-left: -7px;
+      }
+
+      .tier-icon small {
+        position: absolute;
+        z-index: 1;
+        bottom: 0;
+        right: 0;
+        background: #fff;
+        color: #222;
+        border-radius: 3px;
+        padding: 0 2px;
+        font-size: 9px;
+        line-height: 1.2;
+      }
+
+      .tier-icon:first-child:not(:only-child) small {
+        right: auto;
+        left: 0;
+      }
+
+      .tier-guide {
+        margin: 8px 0;
+      }
+
+      .tier-guide summary {
+        cursor: pointer;
+      }
+
+      .tier-guide dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 4px 12px;
+        margin: 8px 0;
+      }
+
+      .tier-guide dd {
+        margin: 0;
+      }
+
+      .tier-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill,minmax(78px,1fr));
+        gap: 7px;
+      }
+
+      .tier-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 6px;
+        overflow-wrap: anywhere;
+      }
+
+      .tier-card > span {
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .tier-card[data-selected="true"] {
+        border-color: #487b52;
+        background: #e2f1cc;
+      }
+
+      .tier-cards button,.tier-controls button,.tier-controls select,.tier-votes button {
+        min-height: 38px;
+        color: #263a28;
+        border: 1px solid #98ad93;
+        border-radius: 6px;
+        background-color: #fff;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .tier-controls button:disabled,.tier-votes button:disabled {
+        opacity: .55;
+        cursor: default;
+      }
+
+      #tier-add:enabled {
+        background-color: #28713b;
+        color: #fff;
+        border-color: #205c30;
+        font-weight: 700;
+        box-shadow: 0 2px 5px rgba(32,92,48,.25);
+        animation: tier-add-ready .32s ease-out;
+      }
+
+      #tier-add:enabled:hover {
+        background-color: #205c30;
+      }
+
+      #tier-add:enabled:focus-visible {
+        outline: 2px solid #28713b;
+        outline-offset: 3px;
+      }
+
+      @keyframes tier-add-ready {
+        0%,100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.06);
+        }
+      }
+
+      @media (prefers-reduced-motion:reduce) {
+        #tier-add:enabled {
+          animation: none;
+        }
+      }
+
+      .tier-votes button {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        min-height: 24px;
+        padding: 0;
+        box-sizing: border-box;
+        font-size: 12px;
+        line-height: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-inner"><a class="site-title" href="./">動物園ウォーズ攻略Wiki</a></div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar"></aside>
+      <main class="content">
+        <h1>組み合わせTier表</h1>
+        <p>合計コストに対する強さを評価します。コンボをタップして投票できます。隔日集計で、↑か↓が単独最多ならTierが1段階動きます。</p>
+        <details class="tier-guide">
+          <summary>S〜Dの評価の目安</summary>
+          <dl>
+            <dt>S</dt>
+            <dd>合計コストに対して非常に強く、多くの場面で大きな有利を取れる。</dd>
+            <dt>A</dt>
+            <dd>コスト効率が良く、実戦で安定して有利を取れる。</dd>
+            <dt>B</dt>
+            <dd>コストに見合う強さがあり、使う場面を選べば有利を取れる。</dd>
+            <dt>C</dt>
+            <dd>刺さる場面はあるが、同じコストで他の組み合わせを選ぶことが多い。</dd>
+            <dt>D</dt>
+            <dd>コストに見合う有利を取りにくい。</dd>
+          </dl>
+        </details>
+        <p id="tier-mode" class="small" role="status">共有データを確認中…</p>
+        <!-- ランクごとの配置は assets/combo-tier.js で作ります。 -->
+        <div id="tier-board"></div>
+        <h2 id="tier-form-title">組み合わせを追加</h2>
+        <p>① Tierとカードを選ぶ（順不同）　② 配置</p>
+        <p class="small">1〜2種類・合計2体以上。選んだアイコンをタップすると1体減らせます。配置・更新後は1時間編集できます。</p>
+        <div class="tier-controls" id="tier-control">
+          <span id="tier-picks" class="tier-picks"></span>
+          <span id="tier-pick-cost" class="small tier-cost" title="合計コスト" aria-live="polite"></span>
+          <button id="tier-clear" type="button">選び直す</button>
+          <button id="tier-cancel" type="button" hidden>編集をやめる</button>
+          <span id="tier-placement" aria-live="polite">Tier未選択</span>
+          <button id="tier-add" type="button" disabled>Tier表に配置</button>
+        </div>
+        <p id="tier-status" class="small" role="status"></p>
+        <div id="tier-cards" class="tier-cards"></div>
+      </main>
+    </div>
+    <footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
+    <script src="assets/common-menu.js?v=20261223-video"></script>
+    <script src="data/wiki-data.js?v=20261218-weekly"></script>
+    <script src="assets/card-sprite.js"></script>
+    <script src="data/deck-config.js?v=20261223-admin"></script>
+    <script src="assets/combo-tier.js?v=20261225-card-first"></script>
+  </body>
 </html>

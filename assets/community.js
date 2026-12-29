@@ -7,12 +7,13 @@
   const todayRoot = document.getElementById('todayPost');
   const listRoot = document.getElementById('communityList');
 
-  const escapeHtml = (value = '') => String(value)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;');
+  const escapeHtml = (value = '') =>
+    String(value)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
 
   const renderPost = (post, featured = false) => {
     const image = post.image
@@ -28,9 +29,7 @@
       `
       : '';
 
-    const date = post.publishedAt
-      ? `<span>${escapeHtml(post.publishedAt)}</span>`
-      : '';
+    const date = post.publishedAt ? `<span>${escapeHtml(post.publishedAt)}</span>` : '';
 
     return `
       <article class="community-post${featured ? ' featured' : ''}">
@@ -48,17 +47,12 @@
     `;
   };
 
-  const posts = Array.isArray(data.posts)
-    ? [...data.posts]
-    : [];
+  const posts = Array.isArray(data.posts) ? [...data.posts] : [];
 
-  posts.sort((a, b) => String(b.publishedAt || '')
-    .localeCompare(String(a.publishedAt || '')));
+  posts.sort((a, b) => String(b.publishedAt || '').localeCompare(String(a.publishedAt || '')));
 
   if (todayRoot) {
-    const featured = posts.find(
-      (post) => post.id === data.featuredId,
-    ) || posts[0];
+    const featured = posts.find((post) => post.id === data.featuredId) || posts[0];
 
     todayRoot.innerHTML = featured
       ? renderPost(featured, true)
