@@ -70,7 +70,6 @@
       <hr>
       <h3>その他</h3>
       <ul>
-        <li><a href="clips.html">小ネタ動画</a></li>
         <li><a href="tournament.html">大会（仮）</a></li>
         <li><a href="https://discord.gg/shvw73ctFb" target="_blank" rel="noopener noreferrer">Discordに参加する</a></li>
 
