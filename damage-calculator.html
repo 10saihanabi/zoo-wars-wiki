@@ -66,6 +66,23 @@
         border-radius: 5px;
       }
 
+      #calc #choices [data-quantity]::after {
+        content: attr(data-quantity);
+        width: auto;
+        padding: 1px 4px;
+      }
+
+      #counts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      #calc #counts button {
+        font-size: 13px;
+        padding: 3px 8px;
+      }
+
       #calc .line {
         display: flex;
         align-items: center;
@@ -111,6 +128,7 @@
 
       #calc .hit {
         display: inline-flex;
+        max-width: 100%;
         align-items: center;
         gap: 3px;
         margin: 2px 6px 2px 0;
@@ -206,7 +224,9 @@
           <div class="line"><strong id="who"></strong><label>残りHP <input type="number" min="10" step="10" inputmode="numeric" id="hp" required></label><span id="max"></span></div>
           <input type="range" min="10" step="10" aria-label="残りHP" id="slider">
           <h2 class="choices-title">2. 使えるカード<span id="count"></span><button id="none" type="button" hidden>全解除</button></h2>
+          <p class="small">動物はタップで1体追加、下の「−」で1体減らせます。</p>
           <div id="choices" class="icons"></div>
+          <div id="counts"></div>
           <div id="options">
             <label class="line" id="owl">フクロウの命中数（毎回）<select id="shots"></select></label>
             <label class="line" id="grape">ブドウの当たり方（毎個）<select id="bits"></select></label>
@@ -230,8 +250,8 @@
           </section>
           <details>
             <summary>計算のルールと特殊攻撃</summary>
-            <p>動物は各1体で何回攻撃しても出撃コストは1回分。果物は1個ごとに加算します。どの攻撃も1回減らすと倒せない組み合わせだけを、順番を区別せずに表示します。</p>
-            <p>ウサギ・イノシシの突撃とトラの飛びかかりは各1回まで。トラの通常攻撃は別に数えます。ウサギとイノシシの突撃がぶつかると、双方にダメージが入ります。メロンは地上のみ。ブドウは直撃か飛散した粒のどちらかを数えます。ニワトリは本体のみです。</p>
+            <p>動物を使う場合は指定した体数で出撃し、各1回以上攻撃します。回数は全員の合計で、出撃コストは体数分です。果物は1個ごとに加算します。どの攻撃も1回減らすと倒せない組み合わせだけを、順番を区別せずに表示します。</p>
+            <p>ウサギ・イノシシの突撃とトラの飛びかかりは1体につき1回まで。トラの通常攻撃は別に数えます。ウサギとイノシシの突撃がぶつかると、双方にダメージが入ります。メロンは地上のみ。ブドウは直撃か飛散した粒のどちらかを数えます。ニワトリは本体のみです。</p>
             <p>地中のモグラは地上に出た状態で計算します。射程、攻撃間隔、生存時間、攻撃順は考慮しません。</p>
             <p>飛行する相手に攻撃できる動物は、コウモリ・ウサギ・サル・タカ・パンダ・フクロウ・ゴリラ・キリン・ゾウです。</p>
           </details>
@@ -247,7 +267,7 @@
         const $ = (id) => document.getElementById(id),
           cards = window.ZOO_WIKI.cards,
           animals = cards.filter((c) => c.kind.startsWith('動物'));
-        const selected = new Set(),
+        const selected = new Map(),
           find = (id) => cards.find((c) => c.slug === id);
         const antiAir = new Set([
           'koumori',
@@ -292,9 +312,25 @@
           }
         }
         grid('targets', animals, choose);
-        grid('choices', cards, (c) =>
-          selected.has(c.slug) ? selected.delete(c.slug) : selected.add(c.slug)
-        );
+        // 動物は出撃数を指定。果物の使用数は計算時に求めます。
+        grid('choices', cards, (c) => {
+          if (c.kind === '果物' && selected.has(c.slug)) selected.delete(c.slug);
+          else selected.set(c.slug, (selected.get(c.slug) || 0) + 1);
+        });
+        const counters = new Map();
+        for (const c of animals) {
+          const minus = document.createElement('button');
+          minus.type = 'button';
+          minus.setAttribute('aria-label', c.name + 'を1体減らす');
+          minus.onclick = () => {
+            const n = selected.get(c.slug);
+            if (n > 1) selected.set(c.slug, n - 1);
+            else selected.delete(c.slug);
+            update();
+          };
+          $('counts').append(minus);
+          counters.set(c.slug, minus);
+        }
         $('none').onclick = () => {
           selected.clear();
           update();
@@ -322,8 +358,17 @@
               'aria-pressed',
               b.parentElement.id === 'targets' ? target.slug === b.dataset.id : selected.has(b.dataset.id)
             );
+          for (const [id, minus] of counters) {
+            const n = selected.get(id) || 0;
+            const button = $('choices').querySelector('[data-id="' + id + '"]');
+            minus.hidden = !n;
+            minus.textContent = '− ' + find(id).name + ' ×' + n;
+            if (n) button.dataset.quantity = '×' + n;
+            else delete button.dataset.quantity;
+            button.setAttribute('aria-label', find(id).name + (n ? ' ' + n + '体' : ''));
+          }
           $('none').hidden = !selected.size;
-          $('count').textContent = selected.size ? selected.size + '枚選択' : '';
+          $('count').textContent = selected.size ? selected.size + '種類' : '';
           const air = target.kind.includes('飛行'),
             skip = [];
           $('owl').hidden = !selected.has('fukurou') || !owl;
@@ -407,22 +452,33 @@
         // Removing any hit must therefore drop the total below HP.
         // 小さい攻撃を最後に加えて撃破できた時点で終了。コスト別に件数を記録します。
         function solve(list, hp) {
-          const a = list.slice().sort((x, y) => y.dmg - x.dmg || Number(!!y.jump) - Number(!!x.jump)),
+          const a = list
+              .map((x) => ({ ...x, units: selected.get(x.c.slug) || 1 }))
+              .sort((x, y) => y.dmg - x.dmg || Number(!!y.jump) - Number(!!x.jump)),
             memo = new Map(),
             end = new Map([[0, 1]]),
             empty = new Map();
           function branches(i, h, tiger, visit) {
             const x = a[i],
               cat = x.c.slug === 'tora',
-              limit = x.once ? 1 : Math.ceil(h / x.dmg);
+              limit = Math.min(x.once ? x.units : Infinity, Math.ceil(h / x.dmg));
+            // tiger は飛びかかり未使用なら 0。使用済みなら残りの未攻撃体数 + 1。
             for (let step = 0; step <= limit; step++) {
               const n = x.jump ? limit - step : step;
-              const cost = n ? (cat && tiger ? 0 : x.c.cost * (x.fruit ? n : 1)) : 0;
-              if (visit(n, cost, h - n * x.dmg, tiger || (cat && n > 0))) break;
+              let next = tiger;
+              if (x.jump) {
+                next = n ? x.units - n + 1 : 0;
+              } else if (cat && tiger) {
+                if (n < tiger - 1) continue;
+                next = 0;
+              } else if (!x.fruit && n && n < x.units) continue;
+
+              const units = x.fruit ? n : n && !(cat && tiger) ? x.units : 0;
+              if (visit(n, units * x.c.cost, h - n * x.dmg, next)) break;
             }
           }
           function counts(i, h, t) {
-            if (h <= 0) return end;
+            if (h <= 0) return t > 1 ? empty : end;
             if (i === a.length) return empty;
             const key = [i, h, +t].join('/');
             if (memo.has(key)) return memo.get(key);
@@ -501,10 +557,16 @@
               const tr = $('rows').insertRow(),
                 cell = tr.insertCell();
               if (row.cost === best) tr.className = 'best';
+              const groups = new Map();
               for (const [x, n] of row.hits) {
+                if (!groups.has(x.c)) groups.set(x.c, []);
+                groups.get(x.c).push(x.label + n + (x.fruit ? '個' : '回'));
+              }
+              for (const [card, parts] of groups) {
                 const tag = document.createElement('span');
                 tag.className = 'hit';
-                tag.append(icon(x.c), x.label + n + (x.fruit ? '個' : '回'));
+                const units = selected.get(card.slug);
+                tag.append(icon(card), (units > 1 ? '×' + units + ' 合計' : '') + parts.join('＋'));
                 cell.append(tag);
               }
               tr.insertCell().textContent = row.damage.toLocaleString('ja-JP');
