@@ -56,6 +56,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
       <h3>はじめに</h3>
       <ul>
         <li><a href="beginner.html">初めての方はこちら</a></li>
+        <li><a href="faq.html">よくある質問</a></li>
         <li><a href="https://zoowars.studiogg.jp/?v=1.5.1" target="_blank" rel="noopener noreferrer">体験版プレイ</a></li>
         <li><a href="stores.html">各ストアリンク</a></li>
       </ul>
@@ -104,6 +105,8 @@ if (!document.querySelector('link[rel~="icon"]')) {
   // Wiki内検索の候補。ページ名、リンク先、追加の検索語の順で登録します。
   const items = [
     ['デッキメーカー', './'],
+    ['よくある質問', 'faq.html'],
+    ['投稿デッキ一覧', 'deck-library.html'],
     ['初めての方はこちら', 'beginner.html'],
     ['体験版プレイ', 'https://zoowars.studiogg.jp/?v=1.5.1'],
     [
@@ -173,6 +176,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
       ['trajectories.html', '軌道', 'section.trajectory[id]', 'h2'],
       ['trivia.html', '豆知識', 'details[id]', 'summary'],
       ['clips.html', '小ネタ動画', 'article[id]', 'h2'],
+      ['faq.html', 'よくある質問', 'section[id]', 'h2'],
       ['beginner.html', '初心者向け', 'section[id]', 'h2'],
       ['ringo-zan.html', '攻略', 'main', 'h1'],
       ['notes.html', 'note紹介', 'main', 'h1'],
@@ -619,6 +623,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
 (() => {
   const load = () => {
     if (
+      document.body.hasAttribute('data-reference') ||
       /\/(find-decks|adoption|tournament|kifu-001)\.html$/.test(location.pathname) ||
       document.querySelector('script[data-wiki-editor]')
     )

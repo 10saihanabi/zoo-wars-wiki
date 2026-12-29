@@ -5,6 +5,7 @@
     document.head.appendChild(menuScript);
   }
 
+  const matchup = document.querySelector('#content .matchup');
   const D = window.ZOO_WIKI;
 
   const slug = document.body.dataset.slug || new URLSearchParams(location.search).get('card');
@@ -104,8 +105,7 @@
     <h2>特徴</h2>
     <p>${guide[0]}</p>
 
-    <h2>使い方・考察</h2>
-    <p>${guide[1]}</p>
+    <div id="matchup-slot"></div>
 
     <h2>調整履歴</h2>
     <ul>
@@ -144,4 +144,18 @@
       <a href="cards.html">← カード一覧へ戻る</a>
     </p>
   `;
+  const slot = document.getElementById('matchup-slot');
+  if (matchup) {
+    const note = document.createElement("details");
+    note.innerHTML = "<summary>そのほかの考察</summary><p></p>";
+    note.querySelector("p").textContent = guide[1];
+    slot.replaceWith(matchup, note);
+  }
+  else {
+    const heading = document.createElement('h2');
+    heading.textContent = '使い方・考察';
+    const text = document.createElement('p');
+    text.textContent = guide[1];
+    slot.replaceWith(heading, text);
+  }
 })();

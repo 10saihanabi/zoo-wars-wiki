@@ -54,7 +54,7 @@
       for (const n of main.querySelectorAll(selector)) {
         if (
           n.closest(
-            'form,nav,button,select,textarea,#deckPosts,#cardRelatedDecks,#deckPreview,.deck-panel,.wiki-edit-panel,svg'
+            '.snapshot,form,nav,button,select,textarea,#deckPosts,#cardRelatedDecks,#deckPreview,.deck-panel,.wiki-edit-panel,svg'
           ) ||
           n.matches('.small[role="status"],[role="status"]') ||
           n.querySelector('a,button,input,select,textarea,img,svg,table,ul,ol,p,div,script,style')

@@ -1,0 +1,13 @@
+.reference { overflow-wrap:anywhere; min-width:0; }
+.reference .comment { white-space:pre-line; }
+.reference small { font-size:13px; color:#52675b; }
+.reference .lineup { display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px; }
+.lineup a { display:grid;justify-items:center;align-content:start;background:#f2f8ef;border:1px solid #cadac6;border-radius:7px;padding:8px 2px;font-size:13px; }
+.lineup img { width:min(64px,90%);margin-bottom:5px; }
+.reference .catalog { padding:0;list-style:none; }
+.catalog li { border-bottom:1px solid #ddd;padding:12px 0; }
+.catalog a { font-weight:bold; }
+.catalog small { display:block;margin:3px 0; }
+.catalog div { font-size:14px; }
+.reference section { scroll-margin-top:12px; }
+@media(max-width:560px){ .reference .lineup {grid-template-columns:repeat(3,minmax(0,1fr));} }

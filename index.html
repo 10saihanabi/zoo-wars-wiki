@@ -190,6 +190,7 @@
         <!-- 投稿フォーム。入力欄の name は保存データと対応します。 -->
         <details id="deckIntro">
           <summary>デッキを紹介・投稿する</summary>
+          <p class="small">投稿者名・編成・解説は個別ページでも公開され、検索結果に表示される場合があります。個人情報は記載しないでください。個別ページへの編集・削除の反映は日次です。</p>
           <form id="deckForm">
             <p class="small">投稿後1時間以内のみ編集できます。1時間経過後は削除申請をご利用ください。</p>
             <div class="rating-box">
@@ -234,8 +235,13 @@
           <p><a class="use-deck" href="find-decks.html">もっとデッキを探す →</a></p>
         </section>
         <!-- トップページ下部の攻略ガイド -->
-        <section aria-labelledby="guide-title" class="home-guide">
+        <!-- public:start -->
+<details class="snapshot"><summary>公開デッキの紹介（毎日更新）</summary><ul><li><a href="deck-9fedfb42-f17d-4833-8af2-9dc777dec66a.html">ライオンに抗いたいゾウニワトリレモン</a>　コウモリ・ニワトリ・ゾウ・レモン・ブドウ・スイカ</li><li><a href="deck-ed9c1b69-f6dc-4ceb-a183-d47d5bc7594c.html">りんご牽制&amp;大型対策モグラ</a>　ネズミ・モグラ・ウサギ・シロクマ・ゴリラ・スイカ</li><li><a href="deck-7411df4e-9a0b-45ee-9421-9a63b58c3a29.html">ゾウ編成ゴリラ対策ver.</a>　ゾウ・メロン・スイカ・レモン・ネズミ・リンゴ</li><li><a href="deck-3e1f2ecf-7cd1-462d-ac2b-d5ae5c0b7ab0.html">初見殺しデッキ</a>　コアラ・ライオン・リンゴ・メロン・パイナポー・スイカ</li></ul>
+<a href="deck-library.html">全34件の編成を見る</a></details>
+<!-- public:end -->
+<section aria-labelledby="guide-title" class="home-guide">
           <h2 id="guide-title">動物園ウォーズ攻略ガイド</h2>
+          <p><a href="faq.html">よくある質問</a> ／ <a href="deck-library.html">投稿デッキ一覧</a></p>
           <p>動物園ウォーズで最初の6枚に迷ったら、使いたい動物を1体決めて<a href="find-decks.html">その動物を含むデッキ</a>を探してみましょう。同じ動物を使う人が、どの果物と組み合わせているかを比べられます。</p>
           <ul>
             <li><a href="beginner.html">初心者向けデッキの組み方</a>　6枚の役割と対戦中に見るポイントを知る。</li>
@@ -280,6 +286,7 @@
     <script src="data/wiki-data.js?v=20261218-weekly"></script>
     <script src="assets/card-sprite.js"></script>
     <script src="data/deck-config.js?v=20261223-admin"></script>
-    <script src="assets/deck-community.js?v=20261224-simple"></script>
+    <script src="assets/published-decks.js"></script>
+    <script src="assets/deck-community.js?links=1&amp;v=20261224-simple"></script>
   </body>
 </html>

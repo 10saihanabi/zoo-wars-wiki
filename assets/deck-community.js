@@ -378,6 +378,11 @@
     }
     if (detail.childElementCount === 1)
       detail.append(make('p', 'small', '詳細コメントはありません。'));
+    if (!expanded && window.publishedDecks?.has(d.id)) {
+      const permalink = make('a', '', 'このデッキの個別ページ →');
+      permalink.href = 'deck-' + d.id + '.html';
+      detail.append(permalink);
+    }
     if (d.id && !expanded) {
       const actions = make('div', 'deck-post-tools');
       const edit = make('button', '', '編集');
