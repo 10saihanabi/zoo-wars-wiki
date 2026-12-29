@@ -112,7 +112,7 @@ function update(sliding=false){
   if(!Number.isSafeInteger(dmg)||dmg<=0){skip.push(c.name);continue}
   if(id==='tora'){
    const jump=c.extra.match(/とびかかり\s*(\d+)/);
-   if(jump&&+jump[1]>0)attacks.push({c,dmg:+jump[1],once:true,label:'飛びかかり '});
+   if(jump&&+jump[1]>0)attacks.push({c,dmg:+jump[1],once:true,jump:true,label:'飛びかかり '});
    else skip.push('トラの飛びかかり');
    label='通常 ';
   }
@@ -139,10 +139,11 @@ $('options').onchange=update;
 // Largest hits first: the hit that reaches HP is the smallest used.
 // Removing any hit must therefore drop the total below HP.
 function solve(list,hp){
- const a=list.slice().sort((x,y)=>y.dmg-x.dmg),memo=new Map(),end=new Map([[0,1]]),empty=new Map();
+ const a=list.slice().sort((x,y)=>y.dmg-x.dmg || Number(!!y.jump)-Number(!!x.jump)),memo=new Map(),end=new Map([[0,1]]),empty=new Map();
  function branches(i,h,tiger,visit){
   const x=a[i],cat=x.c.slug==='tora',limit=x.once?1:Math.ceil(h/x.dmg);
-  for(let n=0;n<=limit;n++){
+  for(let step=0;step<=limit;step++){
+   const n=x.jump?limit-step:step;
    const cost=n?(cat&&tiger?0:x.c.cost*(x.fruit?n:1)):0;
    if(visit(n,cost,h-n*x.dmg,tiger||(cat&&n>0)))break;
   }
@@ -162,7 +163,7 @@ function solve(list,hp){
  function slice(offset,size){
   const rows=[],hits=[];
   function walk(i,h,t,budget,cost){
-   if(h<=0){rows.push({hits:hits.slice(),damage:hp-h,cost});return}
+   if(h<=0){rows.push({hits:hits.slice().sort(([x],[y])=>Number(!!x.fruit)-Number(!!y.fruit)),damage:hp-h,cost});return}
    branches(i,h,t,(n,c,r,u)=>{
     const amount=counts(i+1,r,u).get(budget-c)||0;
     if(offset>=amount){offset-=amount;return}
