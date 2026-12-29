@@ -135,6 +135,19 @@
         font-size: 13px;
       }
 
+      .hit .copies {
+        display: grid;
+        grid-template-columns: repeat(var(--columns), 21px);
+        padding-right: 9px;
+        flex: none;
+      }
+
+      .hit .attacks {
+        display: grid;
+        line-height: 1.4;
+        word-break: keep-all;
+      }
+
       .hit img {
         width: 30px;
         height: 30px;
@@ -372,6 +385,39 @@
           img.alt = img.title = c.name;
           return img;
         }
+        // 同じ動物の攻撃は出撃数を一度だけ表示し、攻撃の種類ごとに回数を添える。
+        function hitGroup(card, hits) {
+          const tag = document.createElement('span');
+          tag.className = 'hit';
+          const [[first, n]] = hits;
+          const count = first.fruit ? n : selected.get(card.slug);
+          const compact = first.fruit && count >= 4;
+          const copies = compact ? 1 : count;
+          const stack = document.createElement('span');
+          stack.className = 'copies';
+          stack.style.setProperty('--columns', Math.min(copies, 5));
+          stack.setAttribute('role', 'img');
+          stack.setAttribute('aria-label', card.name + count + (first.fruit ? '個' : '体'));
+          for (let i = 0; i < copies; i++) stack.append(icon(card));
+          tag.append(stack);
+
+          const labels = document.createElement('span');
+          labels.className = 'attacks';
+          for (const [attack, times] of hits) {
+            const label = attack.label.trim();
+            const line = document.createElement('span');
+            if (attack.fruit) {
+              line.textContent = (compact ? '×' + times + ' ' : '') + label;
+            } else {
+              line.textContent = label ? label + times + '回' : times + '回攻撃';
+              if (card.slug === 'fukurou') line.textContent = label + ' ' + times + '回攻撃';
+            }
+            if (line.textContent) labels.append(line);
+          }
+          if (labels.childElementCount) tag.append(labels);
+          return tag;
+        }
+
         function grid(id, list, click) {
           for (const c of list) {
             const b = document.createElement('button');
@@ -662,15 +708,9 @@
               const groups = new Map();
               for (const [x, n] of row.hits) {
                 if (!groups.has(x.c)) groups.set(x.c, []);
-                groups.get(x.c).push(x.label + n + (x.fruit ? '個' : '回'));
+                groups.get(x.c).push([x, n]);
               }
-              for (const [card, parts] of groups) {
-                const tag = document.createElement('span');
-                tag.className = 'hit';
-                const units = selected.get(card.slug);
-                tag.append(icon(card), (units > 1 ? '×' + units + ' ' : '') + parts.join('＋'));
-                cell.append(tag);
-              }
+              for (const [card, hits] of groups) cell.append(hitGroup(card, hits));
               tr.insertCell().textContent = row.damage.toLocaleString('ja-JP');
               tr.insertCell().textContent = row.cost;
             }
