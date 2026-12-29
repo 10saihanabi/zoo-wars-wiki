@@ -56,7 +56,6 @@ if (!document.querySelector('link[rel~="icon"]')) {
       <h3>はじめに</h3>
       <ul>
         <li><a href="beginner.html">初めての方はこちら</a></li>
-        <li><a href="faq.html">よくある質問</a></li>
         <li><a href="https://zoowars.studiogg.jp/?v=1.5.1" target="_blank" rel="noopener noreferrer">体験版プレイ</a></li>
         <li><a href="stores.html">各ストアリンク</a></li>
       </ul>
