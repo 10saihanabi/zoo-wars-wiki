@@ -1,3 +1,11 @@
+// トップ以外のページでも同じアイコンを表示します。
+if (!document.querySelector('link[rel~="icon"]')) {
+  const favicon = document.createElement('link');
+  favicon.rel = 'icon';
+  favicon.href = 'assets/sleeping-bear.png';
+  document.head.append(favicon);
+}
+
 // GA4: asynchronous loading; do not transmit deck-sharing hashes or query strings.
 (() => {
   if (window.__wikiAnalyticsLoaded || navigator.doNotTrack === '1') return;

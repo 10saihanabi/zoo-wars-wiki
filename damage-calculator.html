@@ -2,6 +2,7 @@
 <html lang="ja">
   <head>
     <meta charset="utf-8">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/sleeping-bear.png">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>ダメージ計算機 - 動物園ウォーズ攻略Wiki</title>
     <link rel="canonical" href="https://10saihanabi.github.io/zoo-wars-wiki/damage-calculator.html">
@@ -346,7 +347,7 @@
           <details>
             <summary>計算のルールと特殊攻撃</summary>
             <p>動物はタップで1体追加し、下の「−」で1体減らせます。動物を使う場合は指定した体数で出撃し、各1回以上攻撃します。回数は全員の合計で、出撃コストは体数分です。果物は1個ごとに加算します。どの攻撃も1回減らすと倒せない組み合わせだけを、順番を区別せずに表示します。</p>
-            <p>ウサギ・イノシシの突撃とトラの飛びかかりは1体につき1回まで。トラの通常攻撃は別に数えます。ウサギとイノシシの突撃がぶつかると、双方にダメージが入ります。メロンは地上のみ。ブドウは直撃か飛散した粒のどちらかを数えます。ニワトリは本体のみです。</p>
+            <p>ウサギは1体で繰り返し突撃できます。イノシシの突撃とトラの飛びかかりは1体につき1回まで。トラの通常攻撃は別に数えます。ウサギとイノシシの突撃がぶつかると、双方にダメージが入ります。メロンは地上のみ。ブドウは直撃か飛散した粒のどちらかを数えます。ニワトリは本体のみです。</p>
             <p>地中のモグラは地上に出た状態で計算します。射程、攻撃間隔、生存時間、攻撃順は考慮しません。</p>
             <p>飛行する相手に攻撃できる動物は、コウモリ・ウサギ・サル・タカ・パンダ・フクロウ・ゴリラ・キリン・ゾウです。</p>
           </details>
@@ -537,7 +538,8 @@
             }
             let dmg = Number(String(c.damage).replace(/^(突撃|範囲)/, '')),
               label = '',
-              once = String(c.damage).startsWith('突撃');
+              charge = String(c.damage).startsWith('突撃'),
+              once = charge && id !== 'usagi';
             if (id === 'fukurou' && owl) {
               dmg = owl[1] * $('shots').value;
               label = $('shots').value + '発命中 ';
@@ -560,7 +562,7 @@
               else skip.push('トラの飛びかかり');
               label = '通常 ';
             }
-            attacks.push({ c, dmg, fruit, once, label: once ? '突撃 ' : label });
+            attacks.push({ c, dmg, fruit, once, label: charge ? '突撃 ' : label });
           }
           $('note').textContent = skip.length ? '計算対象外：' + skip.join('、') : '';
           const message =
