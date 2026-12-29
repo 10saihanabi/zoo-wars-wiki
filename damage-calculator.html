@@ -26,6 +26,9 @@
 .best{background:#e8f7e8;color:#154e28;font-weight:bold}
 #calc #page{width:8em}
 #calc .line[hidden],#calc [hidden]{display:none}
+#calc .choices-title{display:flex;align-items:center;gap:6px;min-height:38px;flex-wrap:wrap}
+#calc #count{font-size:12px;font-weight:400;color:#555}
+#calc #none{margin-left:auto;min-height:32px;padding:3px 6px;font-size:13px;font-weight:400;color:#526356;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px}
 </style></head>
 <body><header class="header"><div class="header-inner"><a class="site-title" href="./">動物園ウォーズ攻略Wiki</a></div></header>
 <div class="layout"><aside class="sidebar"></aside><main class="content"><div id="calc">
@@ -35,8 +38,7 @@
 <div id="targets" class="icons"></div>
 <div class="line"><strong id="who"></strong><label>残りHP <input type="number" min="10" step="10" inputmode="numeric" id="hp" required></label><span id="max"></span></div>
 <input type="range" min="10" step="10" aria-label="残りHP" id="slider">
-<h2>2. 使えるカード</h2>
-<div class="line"><button id="all">全選択</button><button id="none">全解除</button><span id="count"></span></div>
+<h2 class="choices-title">2. 使えるカード<span id="count"></span><button id="none" type="button" hidden>全解除</button></h2>
 <div id="choices" class="icons"></div>
 <div id="options">
 <label class="line" id="owl">フクロウの命中数（毎回）<select id="shots"></select></label>
@@ -77,7 +79,6 @@ function choose(c){
 }
 grid('targets',animals,choose);
 grid('choices',cards,c=>selected.has(c.slug)?selected.delete(c.slug):selected.add(c.slug));
-$('all').onclick=()=>{cards.forEach(c=>selected.add(c.slug));update()};
 $('none').onclick=()=>{selected.clear();update()};
 const owl=String(find('fukurou')?.damage).match(/^(\d+)×(\d+)$/);
 const grape=find('budou')?.extra?.match(/粒ダメージ：\s*(\d+)×(\d+)/);
@@ -91,7 +92,8 @@ function calculate(){
 }
 function update(sliding=false){
  for(const b of document.querySelectorAll('#calc .icons button'))b.setAttribute('aria-pressed',b.parentElement.id==='targets'?target.slug===b.dataset.id:selected.has(b.dataset.id));
- $('count').textContent=selected.size+'枚選択';
+ $('none').hidden=!selected.size;
+ $('count').textContent=selected.size?selected.size+'枚選択':'';
  const air=target.kind.includes('飛行'),skip=[];
  $('owl').hidden=!selected.has('fukurou')||air||!owl;
  $('grape').hidden=!selected.has('budou')||!grape;
