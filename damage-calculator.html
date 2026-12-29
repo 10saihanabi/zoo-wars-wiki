@@ -56,14 +56,15 @@
 </section>
 <details><summary>計算のルールと特殊攻撃</summary>
 <p>動物は各1体で何回攻撃しても出撃コストは1回分。果物は1個ごとに加算します。どの攻撃も1回減らすと倒せない組み合わせだけを、順番を区別せずに表示します。</p>
-<p>ウサギ・イノシシの突撃とトラの飛びかかりは各1回まで。トラの通常攻撃は別に数えます。フクロウとメロンは地上のみ。ブドウは直撃か飛散した粒のどちらかを数えます。ニワトリは本体のみです。</p>
-<p>地中のモグラは地上に出た状態で計算します。射程、攻撃間隔、生存時間、攻撃順は考慮しません。対空性能が不明な動物は飛行対象への計算から除きます。</p></details>
+<p>ウサギ・イノシシの突撃とトラの飛びかかりは各1回まで。トラの通常攻撃は別に数えます。ウサギとイノシシの突撃がぶつかると、双方にダメージが入ります。メロンは地上のみ。ブドウは直撃か飛散した粒のどちらかを数えます。ニワトリは本体のみです。</p>
+<p>地中のモグラは地上に出た状態で計算します。射程、攻撃間隔、生存時間、攻撃順は考慮しません。</p><p>飛行する相手に攻撃できる動物は、コウモリ・ウサギ・サル・タカ・パンダ・フクロウ・ゴリラ・キリン・ゾウです。</p></details>
 </div></main></div><footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
 <script src="assets/common-menu.js"></script><script src="data/wiki-data.js"></script><script src="assets/card-sprite.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),cards=window.ZOO_WIKI.cards,animals=cards.filter(c=>c.kind.startsWith('動物'));
 const selected=new Set(),find=id=>cards.find(c=>c.slug===id);
+const antiAir=new Set(['koumori','usagi','saru','taka','panda','fukurou','gorilla','kirin','zou']);
 let target,attacks,solution,page;
 $('ver').textContent='Ver. '+window.ZOO_WIKI.currentVersion+' ｜ 残りHPから撃破に必要な攻撃とコストを調べます。';
 function icon(c){
@@ -97,14 +98,14 @@ function update(sliding=false){
  $('none').hidden=!selected.size;
  $('count').textContent=selected.size?selected.size+'枚選択':'';
  const air=target.kind.includes('飛行'),skip=[];
- $('owl').hidden=!selected.has('fukurou')||air||!owl;
+ $('owl').hidden=!selected.has('fukurou')||!owl;
  $('grape').hidden=!selected.has('budou')||!grape;
  $('castle').hidden=!selected.has('suika');
  attacks=[];
  for(const c of cards){
   const id=c.slug,fruit=c.kind==='果物';
   if(!selected.has(id))continue;
-  if(air && (id==='melon'||!fruit)){skip.push(c.name+(id==='melon'||id==='fukurou'?'（地上限定）':'（対空未確認）'));continue}
+  if(air && (fruit?id==='melon':!antiAir.has(id))){skip.push(c.name+'（地上限定）');continue}
   if(id==='suika'&&!$('near').checked){skip.push('スイカ（城周辺のみ）');continue}
   let dmg=Number(String(c.damage).replace(/^(突撃|範囲)/,'')),label='',once=String(c.damage).startsWith('突撃');
   if(id==='fukurou'&&owl){dmg=owl[1]*$('shots').value;label=$('shots').value+'発命中 '}
