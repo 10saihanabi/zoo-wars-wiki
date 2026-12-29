@@ -227,6 +227,7 @@
           <p class="small">動物はタップで1体追加、下の「−」で1体減らせます。</p>
           <div id="choices" class="icons"></div>
           <div id="counts"></div>
+          <p class="small" id="limitNotice" role="status" hidden></p>
           <div id="options">
             <label class="line" id="owl">フクロウの命中数（毎回）<select id="shots"></select></label>
             <label class="line" id="grape">ブドウの当たり方（毎個）<select id="bits"></select></label>
@@ -296,7 +297,7 @@
             b.append(icon(c));
             b.dataset.id = c.slug;
             b.onclick = () => {
-              click(c);
+              if (click(c) === false) return;
               update();
             };
             $(id).append(b);
@@ -313,9 +314,22 @@
         }
         grid('targets', animals, choose);
         // 動物は出撃数を指定。果物の使用数は計算時に求めます。
+        // 選択時の予算。果物は選択した種類ごとに1個分を数えます。
+        const maxCost = 10;
+        function selectedCost() {
+          let sum = 0;
+          for (const [id, n] of selected) sum += find(id).cost * n;
+          return sum;
+        }
+
         grid('choices', cards, (c) => {
           if (c.kind === '果物' && selected.has(c.slug)) selected.delete(c.slug);
-          else selected.set(c.slug, (selected.get(c.slug) || 0) + 1);
+          else if (selectedCost() + Number(c.cost) > maxCost) {
+            const notice = $('limitNotice');
+            notice.textContent = maxCost + 'コストを超えるため、' + c.name + 'の追加を取り消しました。';
+            notice.hidden = false;
+            return false;
+          } else selected.set(c.slug, (selected.get(c.slug) || 0) + 1);
         });
         const counters = new Map();
         for (const c of animals) {
@@ -368,7 +382,8 @@
             button.setAttribute('aria-label', find(id).name + (n ? ' ' + n + '体' : ''));
           }
           $('none').hidden = !selected.size;
-          $('count').textContent = selected.size ? selected.size + '種類' : '';
+          $('limitNotice').hidden = true;
+          $('count').textContent = 'コスト ' + selectedCost() + '/' + maxCost;
           const air = target.kind.includes('飛行'),
             skip = [];
           $('owl').hidden = !selected.has('fukurou') || !owl;
