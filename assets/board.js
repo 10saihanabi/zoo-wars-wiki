@@ -4,7 +4,11 @@
   const undo = document.getElementById('board-undo');
   const clear = document.getElementById('board-clear');
   const pieces = [];
-  let selected;
+  let selected, moving;
+  function stopMoving() {
+    moving?.classList.remove('is-moving');
+    moving = null;
+  }
 
   // 盤面用のアイコン。動物の向きはここで指定します。
   function icon(card, direction) {
@@ -34,6 +38,7 @@
       control.setAttribute('aria-pressed', 'false');
       control.append(icon(card, direction));
       control.onclick = () => {
+        stopMoving();
         selected?.control.setAttribute('aria-pressed', 'false');
         selected = { card, direction, control, name };
         control.setAttribute('aria-pressed', 'true');
@@ -48,25 +53,73 @@
     undo.disabled = clear.disabled = !pieces.length;
   }
 
+  function position(piece, x, y) {
+    piece.style.left = Math.min(1, Math.max(0, x)) * 100 + '%';
+    piece.style.top = Math.min(1, Math.max(0, y)) * 100 + '%';
+  }
+
+  function place(card, direction, x, y) {
+    const piece = icon(card, direction);
+    piece.classList.add('board-piece');
+    piece.title = card.name + (direction === 'right' ? '（右向き）' : '（左向き）');
+    position(piece, x, y);
+    field.append(piece);
+    pieces.push(piece);
+    updateControls();
+  }
+
+  // ダメージ計算機からの配置。カード名は既存データの識別名だけを受け付けます。
+  function importMatch() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    if (!params.has('mine')) return;
+    const cards = new Map(window.ZOO_WIKI.cards.map((c) => [c.slug, c]));
+    const rival = cards.get(params.get('rival'));
+    const ids = params.get('mine').split(',');
+    if (!rival || rival.kind === '果物' || ids.length > 10 || ids.some((id) => !cards.has(id))) return;
+    const team = ids.map((id) => cards.get(id));
+    if (team.reduce((sum, c) => sum + Number(c.cost), 0) > 10) return;
+
+    // 5体ごとに折り返し、手前の列から中央に向けて並べます。
+    team.sort((a, b) => Number(a.kind === '果物') - Number(b.kind === '果物'));
+    team.forEach((card, i) => {
+      const row = Math.floor(i / 5);
+      const length = Math.min(5, team.length - row * 5);
+      const x = 0.32 + ((i % 5) - (length - 1) / 2) * 0.073;
+      place(card, 'right', x, 0.68 - row * 0.26);
+    });
+    place(rival, 'left', 0.68, 0.68);
+    status.textContent = '配置しました。アイコンをタップしてから移動先をタップできます。';
+  }
+  importMatch();
+
   field.onclick = (event) => {
-    if (!selected) {
+    const hit = event.target.closest('.board-piece');
+    if (hit) {
+      const cancel = moving === hit;
+      stopMoving();
+      if (!cancel) {
+        moving = hit;
+        moving.classList.add('is-moving');
+      }
+      status.textContent = moving ? moving.title + 'の移動先をタップしてください。' : '移動をキャンセルしました。';
+      return;
+    }
+    if (!selected && !moving) {
       status.textContent = '下から動物・果物を選んでください。';
       return;
     }
     const rect = field.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    // Keyboard activation places the icon in the center.
     const x = event.detail === 0 ? 0.5 : (event.clientX - rect.left) / rect.width;
     const y = event.detail === 0 ? 0.5 : (event.clientY - rect.top) / rect.height;
-    const piece = icon(selected.card, selected.direction);
-    piece.classList.add('board-piece');
-    piece.title = selected.name;
-    piece.style.left = Math.min(1, Math.max(0, x)) * 100 + '%';
-    piece.style.top = Math.min(1, Math.max(0, y)) * 100 + '%';
-    field.append(piece);
-    pieces.push(piece);
+    if (moving) {
+      position(moving, x, y);
+      stopMoving();
+      status.textContent = '移動しました。';
+      return;
+    }
+    place(selected.card, selected.direction, x, y);
     status.textContent = selected.name + 'を配置しました。';
-    updateControls();
   };
 
   const save = document.getElementById('board-save');
@@ -118,12 +171,14 @@
   };
 
   undo.onclick = () => {
+    stopMoving();
     pieces.pop()?.remove();
     status.textContent = '最後に置いたアイコンを取り除きました。';
     updateControls();
   };
 
   clear.onclick = () => {
+    stopMoving();
     for (const piece of pieces) piece.remove();
     pieces.length = 0;
     status.textContent = '盤面を空にしました。';

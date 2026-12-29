@@ -29,7 +29,12 @@
         position: absolute;
         width: clamp(20px, 5%, 45px);
         transform: translate(-50%, -50%);
-        pointer-events: none;
+        cursor: pointer;
+      }
+
+      .board-field .is-moving {
+        outline: 2px solid #ffcf46;
+        border-radius: 4px;
       }
 
       .board-palette .board-mirrored {
@@ -176,6 +181,6 @@
     <script src="assets/common-menu.js?v=20261223-video"></script>
     <script src="data/wiki-data.js?v=20261218-weekly"></script>
     <script src="assets/card-sprite.js?v=20261216-images2"></script>
-    <script src="assets/board.js?v=20261222-fruits"></script>
+    <script src="assets/board.js?v=20261229-match"></script>
   </body>
 </html>

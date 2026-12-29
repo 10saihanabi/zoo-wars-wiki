@@ -154,12 +154,82 @@
         display: none;
       }
 
-      #calc .choices-title {
+      /* 左が自分、右が相手。左右でカードの位置をそろえます。 */
+      #ver { font-size: 12px; font-weight: normal; color: #666; }
+      .match {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      #calc .team {
+        min-width: 0;
+        padding: 10px;
+        border: 1px solid #bfd7eb;
+        border-radius: 9px;
+        background: #f0f7ff;
+      }
+      #calc .rival { background: #fff4f3; border-color: #eac8c3; }
+      #calc .team h2, .health, #count {
         display: flex;
         align-items: center;
-        gap: 6px;
-        min-height: 38px;
-        flex-wrap: wrap;
+        gap: 4px;
+        height: 34px;
+        margin: 0;
+        padding: 0;
+        border: none;
+      }
+      #calc .team h2 { font-size: 16px; color: #20568a; }
+      #calc .rival h2 { color: #94392f; justify-content: space-between; }
+      #who { font-size: 13px; }
+      #calc .health { font-size: 13px; }
+      #calc #hp {
+        min-height: 30px;
+        width: 4em;
+        border: 1px solid #d5b7b1;
+        border-radius: 5px;
+        font-size: 16px;
+      }
+      #calc #slider { display: block; accent-color: #a64037; }
+      #calc .team .icons {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin: 4px 0 0;
+      }
+      #calc .team .icons button {
+        min-height: 0;
+        min-width: 0;
+        aspect-ratio: 1;
+        width: 100%;
+        touch-action: manipulation;
+      }
+      #calc .rival [aria-pressed=true] { box-shadow: inset 0 0 0 3px #ad433a; }
+      #calc .rival [aria-pressed=true]:after { background: #ad433a; }
+      #calc #counts:not(:empty) { margin-top: 6px; }
+      #toBoard {
+        display: block;
+        margin: 7px 0;
+        background: #205e42;
+        border-radius: 6px;
+        padding: 10px;
+        color: white;
+        font-weight: bold;
+        text-align: center;
+      }
+      #conditions summary { cursor: pointer; padding: 6px 0; }
+      #note:empty { display: none; }
+      @media (min-width: 540px) {
+        #calc .team .icons { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      }
+      @media (max-width: 760px) {
+        .layout { padding: 6px; }
+        .content .deck-wiki-menu:not(:empty) { margin-bottom: 6px; }
+        #calc h1 { font-size: 18px; margin-bottom: 6px; padding-bottom: 3px; }
+        .match { gap: 5px; }
+        #calc .team { padding: 4px; }
+        #calc .team .icons { gap: 3px; }
+        #calc .team h2 { height: 30px; font-size: 14px; }
+        #calc .health { font-size: 12px; gap: 3px; }
+        #calc #hp { width: 3.6em; padding: 1px; }
+        #calc #total { margin-top: 10px; }
       }
 
       #calc #count {
@@ -217,21 +287,34 @@
       <aside class="sidebar"></aside>
       <main class="content">
         <div id="calc">
-          <h1>ダメージ計算機</h1>
-          <p class="small" id="ver"></p>
-          <h2>1. 相手動物</h2>
-          <div id="targets" class="icons"></div>
-          <div class="line"><strong id="who"></strong><label>残りHP <input type="number" min="10" step="10" inputmode="numeric" id="hp" required></label><span id="max"></span></div>
-          <input type="range" min="10" step="10" aria-label="残りHP" id="slider">
-          <h2 class="choices-title">2. 使えるカード<span id="count"></span><button id="none" type="button" hidden>全解除</button></h2>
-          <p class="small">動物はタップで1体追加、下の「−」で1体減らせます。</p>
-          <div id="choices" class="icons"></div>
+          <h1>ダメージ計算機 <small id="ver"></small></h1>
+          <div class="match">
+            <section class="team mine">
+              <h2>自分 <button id="none" type="button" hidden>全解除</button></h2>
+              <div id="count"></div>
+              <div id="choices" class="icons"></div>
+            </section>
+            <section class="team rival">
+              <h2>相手 <strong id="who"></strong></h2>
+              <div class="health">
+                <label for="hp">HP</label>
+                <input type="number" min="10" step="10" inputmode="numeric" id="hp" required>
+                <span id="max"></span>
+              </div>
+              <div id="targets" class="icons"></div>
+              <input type="range" min="10" step="10" aria-label="残りHP" id="slider">
+            </section>
+          </div>
           <div id="counts"></div>
-          <div id="options">
+          <a id="toBoard" hidden>この配置で盤面編集へ →</a>
+          <details id="conditions" hidden>
+            <summary>特殊攻撃の設定</summary>
+            <div id="options">
             <label class="line" id="owl">フクロウの命中数（毎回）<select id="shots"></select></label>
             <label class="line" id="grape">ブドウの当たり方（毎個）<select id="bits"></select></label>
             <label class="line" id="castle"><input type="checkbox" id="near">対象が相手の城の周辺にいる</label>
           </div>
+          </details>
           <p id="note" class="small"></p>
           <p id="hint" role="status"></p>
           <section id="results" hidden>
@@ -250,7 +333,7 @@
           </section>
           <details>
             <summary>計算のルールと特殊攻撃</summary>
-            <p>動物を使う場合は指定した体数で出撃し、各1回以上攻撃します。回数は全員の合計で、出撃コストは体数分です。果物は1個ごとに加算します。どの攻撃も1回減らすと倒せない組み合わせだけを、順番を区別せずに表示します。</p>
+            <p>動物はタップで1体追加し、下の「−」で1体減らせます。動物を使う場合は指定した体数で出撃し、各1回以上攻撃します。回数は全員の合計で、出撃コストは体数分です。果物は1個ごとに加算します。どの攻撃も1回減らすと倒せない組み合わせだけを、順番を区別せずに表示します。</p>
             <p>ウサギ・イノシシの突撃とトラの飛びかかりは1体につき1回まで。トラの通常攻撃は別に数えます。ウサギとイノシシの突撃がぶつかると、双方にダメージが入ります。メロンは地上のみ。ブドウは直撃か飛散した粒のどちらかを数えます。ニワトリは本体のみです。</p>
             <p>地中のモグラは地上に出た状態で計算します。射程、攻撃間隔、生存時間、攻撃順は考慮しません。</p>
             <p>飛行する相手に攻撃できる動物は、コウモリ・ウサギ・サル・タカ・パンダ・フクロウ・ゴリラ・キリン・ゾウです。</p>
@@ -282,7 +365,7 @@
         ]);
         let target, attacks, solution, page;
         $('ver').textContent =
-          'Ver. ' + window.ZOO_WIKI.currentVersion + ' ｜ 残りHPから撃破に必要な攻撃とコストを調べます。';
+          'Ver. ' + window.ZOO_WIKI.currentVersion;
         function icon(c) {
           const img = document.createElement('img');
           img.src = window.CARD_IMAGES[c.slug];
@@ -385,6 +468,14 @@
           $('owl').hidden = !selected.has('fukurou') || !owl;
           $('grape').hidden = !selected.has('budou') || !grape;
           $('castle').hidden = !selected.has('suika');
+          $('conditions').hidden = $('owl').hidden && $('grape').hidden && $('castle').hidden;
+          // 盤面には選択中の全カードを渡します。果物は種類ごとに1個です。
+          const mine = Array.from(selected, ([id, n]) => Array(n).fill(id)).flat();
+          $('toBoard').hidden = !mine.length;
+          $('toBoard').href = 'board.html#' + new URLSearchParams({
+            mine: mine.join(','),
+            rival: target.slug,
+          });
           attacks = [];
           for (const c of cards) {
             const id = c.slug,
