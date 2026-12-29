@@ -29,6 +29,8 @@
 #calc .choices-title{display:flex;align-items:center;gap:6px;min-height:38px;flex-wrap:wrap}
 #calc #count{font-size:12px;font-weight:400;color:#555}
 #calc #none{margin-left:auto;min-height:32px;padding:3px 6px;font-size:13px;font-weight:400;color:#526356;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px}
+#calc #total img{display:inline-block;vertical-align:middle;margin-left:6px;width:34px;height:34px}
+@media(max-width:480px){#calc #total{font-size:16px}}
 </style></head>
 <body><header class="header"><div class="header-inner"><a class="site-title" href="./">動物園ウォーズ攻略Wiki</a></div></header>
 <div class="layout"><aside class="sidebar"></aside><main class="content"><div id="calc">
@@ -186,6 +188,10 @@ function show(p,scroll=true){
  const {total,best,slice}=solution,last=Math.ceil(total/size);
  page=Math.min(last,Math.max(1,Math.floor(p)||1));
  $('total').textContent=total?'全'+total.toLocaleString('ja-JP')+'通り ｜ 最小コスト '+best:'全0通り（撃破できません）';
+ const opponent=icon(target);
+ opponent.alt='相手動物：'+target.name;
+ opponent.width=opponent.height=34;
+ $('total').append(opponent);
  $('nav').hidden=last<=1;$('page').max=last;$('page').value=page;
  $('pages').textContent='/ '+last;$('prev').disabled=page<=1;$('next').disabled=page>=last;
  $('rows').replaceChildren();
