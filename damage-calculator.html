@@ -227,7 +227,6 @@
           <p class="small">動物はタップで1体追加、下の「−」で1体減らせます。</p>
           <div id="choices" class="icons"></div>
           <div id="counts"></div>
-          <p class="small" id="limitNotice" role="status" hidden></p>
           <div id="options">
             <label class="line" id="owl">フクロウの命中数（毎回）<select id="shots"></select></label>
             <label class="line" id="grape">ブドウの当たり方（毎個）<select id="bits"></select></label>
@@ -297,7 +296,7 @@
             b.append(icon(c));
             b.dataset.id = c.slug;
             b.onclick = () => {
-              if (click(c) === false) return;
+              click(c);
               update();
             };
             $(id).append(b);
@@ -325,10 +324,8 @@
         grid('choices', cards, (c) => {
           if (c.kind === '果物' && selected.has(c.slug)) selected.delete(c.slug);
           else if (selectedCost() + Number(c.cost) > maxCost) {
-            const notice = $('limitNotice');
-            notice.textContent = maxCost + 'コストを超えるため、' + c.name + 'の追加を取り消しました。';
-            notice.hidden = false;
-            return false;
+            // 予算を超えたら、相手と残りHPを維持して使用カードを全解除します。
+            selected.clear();
           } else selected.set(c.slug, (selected.get(c.slug) || 0) + 1);
         });
         const counters = new Map();
@@ -382,7 +379,6 @@
             button.setAttribute('aria-label', find(id).name + (n ? ' ' + n + '体' : ''));
           }
           $('none').hidden = !selected.size;
-          $('limitNotice').hidden = true;
           $('count').textContent = 'コスト ' + selectedCost() + '/' + maxCost;
           const air = target.kind.includes('飛行'),
             skip = [];
