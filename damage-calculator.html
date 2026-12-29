@@ -31,10 +31,10 @@
 <div class="layout"><aside class="sidebar"></aside><main class="content"><div id="calc">
 <h1>ダメージ計算機</h1>
 <p class="small" id="ver"></p>
-<h2>1. 攻撃する相手</h2>
+<h2>1. 相手動物</h2>
 <div id="targets" class="icons"></div>
-<div class="line"><strong id="who"></strong><label>残りHP <input type="number" min="1" inputmode="numeric" id="hp" required></label><span id="max"></span></div>
-<input type="range" min="1" aria-label="残りHP" id="slider">
+<div class="line"><strong id="who"></strong><label>残りHP <input type="number" min="10" step="10" inputmode="numeric" id="hp" required></label><span id="max"></span></div>
+<input type="range" min="10" step="10" aria-label="残りHP" id="slider">
 <h2>2. 使えるカード</h2>
 <div class="line"><button id="all">全選択</button><button id="none">全解除</button><span id="count"></span></div>
 <div id="choices" class="icons"></div>
@@ -45,7 +45,6 @@
 </div>
 <p id="note" class="small"></p>
 <p id="hint" role="status"></p>
-<p class="small">選んだ命中条件で全攻撃が当たった場合の理論値です。実戦での撃破を保証するものではありません。</p>
 <section id="results" hidden>
 <h2 id="total" aria-live="polite"></h2>
 <div class="line" id="nav"><button id="prev">前へ</button><input id="page" aria-label="ページ番号" type="number" min="1"><span id="pages"></span><button id="next">次へ</button></div>
@@ -116,7 +115,7 @@ function update(sliding=false){
   attacks.push({c,dmg,fruit,once,label:once?'突撃 ':label});
  }
  $('note').textContent=skip.length?'計算対象外：'+skip.join('、'):'';
- const message=!$('hp').validity.valid||!$('hp').value?'残りHPを1〜'+target.hp+'の整数で入力してください。':
+ const message=!$('hp').validity.valid||!$('hp').value?'残りHPを10〜'+target.hp+'の範囲で10刻みで入力してください。':
   !selected.size?'カードを選ぶと自動で計算します。':!attacks.length?'この条件で使えるカードを選んでください。':'';
  $('hint').textContent=message;
  $('hint').hidden=!message;
