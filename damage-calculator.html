@@ -581,7 +581,7 @@
                 const tag = document.createElement('span');
                 tag.className = 'hit';
                 const units = selected.get(card.slug);
-                tag.append(icon(card), (units > 1 ? '×' + units + ' 合計' : '') + parts.join('＋'));
+                tag.append(icon(card), (units > 1 ? '×' + units + ' ' : '') + parts.join('＋'));
                 cell.append(tag);
               }
               tr.insertCell().textContent = row.damage.toLocaleString('ja-JP');
