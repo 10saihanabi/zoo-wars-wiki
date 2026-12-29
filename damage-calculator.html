@@ -16,8 +16,6 @@
 #calc .line{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}
 #hp{width:5em;text-align:center}
 #slider{width:100%;margin:0}
-#calc #go{width:100%;font-weight:bold;min-height:46px}
-#calc #go:enabled{background:#145633;color:white}
 #calc table{display:table;width:100%;table-layout:fixed;font-size:14px}
 #calc th,#calc td{padding:6px 3px;white-space:normal;text-align:center}
 #calc :is(td,th):first-child{text-align:left}
@@ -46,7 +44,7 @@
 <label class="line" id="castle"><input type="checkbox" id="near">対象が相手の城の周辺にいる</label>
 </div>
 <p id="note" class="small"></p>
-<button id="go" disabled>計算する</button>
+<p id="hint" role="status"></p>
 <p class="small">選んだ命中条件で全攻撃が当たった場合の理論値です。実戦での撃破を保証するものではありません。</p>
 <section id="results" hidden>
 <h2 id="total" aria-live="polite"></h2>
@@ -86,8 +84,13 @@ const owl=String(find('fukurou')?.damage).match(/^(\d+)×(\d+)$/);
 const grape=find('budou')?.extra?.match(/粒ダメージ：\s*(\d+)×(\d+)/);
 $('bits').add(new Option('直撃','0'));
 for(const [id,m] of [['shots',owl],['bits',grape]])if(m)for(let i=+m[2];i;i--)$(id).add(new Option(i+(id==='shots'?'発':'粒')+'（'+i*m[1]+'）',i));
-function update(){
- $('results').hidden=true;
+let timer;
+function calculate(){
+ timer=undefined;
+ solution=solve(attacks,+$('hp').value);
+ show(1,false);
+}
+function update(sliding=false){
  for(const b of document.querySelectorAll('#calc .icons button'))b.setAttribute('aria-pressed',b.parentElement.id==='targets'?target.slug===b.dataset.id:selected.has(b.dataset.id));
  $('count').textContent=selected.size+'枚選択';
  const air=target.kind.includes('飛行'),skip=[];
@@ -113,12 +116,23 @@ function update(){
   attacks.push({c,dmg,fruit,once,label:once?'突撃 ':label});
  }
  $('note').textContent=skip.length?'計算対象外：'+skip.join('、'):'';
- $('go').disabled=!attacks.length||!$('hp').value||!$('hp').validity.valid;
+ const message=!$('hp').validity.valid||!$('hp').value?'残りHPを1〜'+target.hp+'の整数で入力してください。':
+  !selected.size?'カードを選ぶと自動で計算します。':!attacks.length?'この条件で使えるカードを選んでください。':'';
+ $('hint').textContent=message;
+ $('hint').hidden=!message;
+ if(sliding===true && !message){
+  if(timer===undefined)timer=setTimeout(calculate,100);
+  return;
+ }
+ clearTimeout(timer);
+ timer=undefined;
+ if(message){$('results').hidden=true;solution=null;return}
+ calculate();
 }
-$('slider').oninput=()=>{$('hp').value=$('slider').value;update()};
+$('slider').oninput=()=>{$('hp').value=$('slider').value;update(true)};
 $('hp').oninput=()=>{$('slider').value=$('hp').value;update()};
 $('options').onchange=update;
-choose(find('gorilla')||animals[0]);update();
+
 // Largest hits first: the hit that reaches HP is the smallest used.
 // Removing any hit must therefore drop the total below HP.
 function solve(list,hp){
@@ -165,7 +179,9 @@ function solve(list,hp){
  return {total:costs.reduce((s,x)=>s+x[1],0),best:costs[0]?.[0],slice};
 }
 const size=20;
-function show(p){
+choose(find('gorilla')||animals[0]);update();
+function show(p,scroll=true){
+ if(!solution)return;
  const {total,best,slice}=solution,last=Math.ceil(total/size);
  page=Math.min(last,Math.max(1,Math.floor(p)||1));
  $('total').textContent=total?'全'+total.toLocaleString('ja-JP')+'通り ｜ 最小コスト '+best:'全0通り（撃破できません）';
@@ -183,9 +199,8 @@ function show(p){
   tr.insertCell().textContent=row.cost;
  }
  $('results').hidden=false;
- $('results').scrollIntoView({block:'start'});
+ if(scroll)$('results').scrollIntoView({block:'start'});
 }
-$('go').onclick=()=>{solution=solve(attacks,+$('hp').value);show(1)};
 $('prev').onclick=()=>show(page-1);
 $('next').onclick=()=>show(page+1);
 $('page').onchange=()=>show(+$('page').value);
