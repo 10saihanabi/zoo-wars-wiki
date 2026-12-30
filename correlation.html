@@ -10,13 +10,13 @@
 <div class="layout"><aside class="sidebar"></aside><main class="content">
 <nav class="crumb"><a href="./">トップ</a> &gt; 相関図メーカー</nav>
 <h1>相関図メーカー</h1>
-<p>みんなで1枚の相関図を編集します。カード、矢印、文字、枠を自由に配置して、保存すると全員に反映されます。初期図はWiki掲載情報から作ったたたき台です。点線は旧版報告・要再検証の情報です。</p>
+<p>みんなで編集できる共有相関図。<span style="color:#dc2626">赤→対策</span>・<span style="color:#2563eb">青→コンボ</span>・点線＝要検証</p>
 <section class="rel-editor">
 <div class="rel-tools"><button id="rel-publish" class="rel-primary" disabled>共有図を保存</button><button id="rel-refresh" disabled>最新を読み込む</button><button id="rel-share">共有URLをコピー</button></div><div id="rel-online" role="status" class="small">共有図を読み込んでいます…</div>
 <div class="rel-title"><label>図のタイトル<input id="rel-title" maxlength="80" placeholder="例：Ver.1.5.1 環境相関図"></label><label>バージョン<input maxlength="20" id="rel-version"></label></div>
 <div class="rel-tools" aria-label="編集ツール">
 <button data-tool="select" aria-pressed="true">移動・選択</button><button data-tool="arrow" aria-pressed="false">矢印 ↗</button><button data-tool="text" aria-pressed="false">文字</button><button data-tool="group" aria-pressed="false">グループ枠</button>
-<button id="rel-fit" aria-pressed="false">全体表示</button><button id="rel-undo" disabled>元に戻す</button><button id="rel-redo" disabled>やり直す</button>
+<button id="rel-fit" aria-pressed="false">全体表示</button><button id="rel-undo" title="元に戻す" aria-label="元に戻す" disabled style="min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:6px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12"/></svg></button><button id="rel-redo" title="やり直す" aria-label="やり直す" disabled style="min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:6px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 4 5 5-5 5m5-5H10a6 6 0 0 0 0 12"/></svg></button>
 </div>
 <div class="rel-scroll" tabindex="0" aria-label="相関図のキャンバス（横スクロール可能）"><svg id="rel-canvas" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 730" role="img" aria-label="編集可能な相関図"></svg></div>
 <div id="rel-status" role="status" class="small">カードを選ぶと図に追加されます。</div>
@@ -32,7 +32,7 @@
 <div class="rel-tools rel-save">
 <button id="rel-new">新規作成</button><button id="rel-example">操作例を見る</button><button id="rel-png">画像保存（PNG）</button><button id="rel-json">データ保存</button><button id="rel-import">データ読込</button><input type="file" accept=".json,application/json" id="rel-file" hidden>
 </div>
-<div class="rel-note small">編集内容は保存するまでは端末内にあります。同じ図を誰でも編集でき、過去の版は管理者が保持します。</div>
+<div class="rel-note small">保存すると全員に反映されます。</div>
 </section>
 </main></div>
 <script src="data/wiki-data.js"></script><script src="assets/card-sprite.js"></script><script src="data/correlation-config.js"></script><script src="assets/correlation.js"></script><script src="assets/common-menu.js"></script>
