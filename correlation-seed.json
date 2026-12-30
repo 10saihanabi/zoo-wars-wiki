@@ -1,0 +1,614 @@
+{
+  "title": "環境相関図（たたき台）",
+  "version": "1.5.1",
+  "nodes": [
+    {
+      "id": "g-air1",
+      "type": "group",
+      "slug": "",
+      "x": 169,
+      "y": 151,
+      "label": "対空：コウモリ",
+      "color": "#2563eb",
+      "size": 1.3
+    },
+    {
+      "id": "gorilla1",
+      "type": "card",
+      "slug": "gorilla",
+      "x": 79,
+      "y": 109,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "saru1",
+      "type": "card",
+      "slug": "saru",
+      "x": 259,
+      "y": 109,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "bat1",
+      "type": "card",
+      "slug": "koumori",
+      "x": 169,
+      "y": 201,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "g-tora",
+      "type": "group",
+      "slug": "",
+      "x": 500,
+      "y": 151,
+      "label": "トラの飛びかかり対策",
+      "color": "#dc2626",
+      "size": 1.3
+    },
+    {
+      "id": "apple1",
+      "type": "card",
+      "slug": "ringo",
+      "x": 410,
+      "y": 109,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "lemon1",
+      "type": "card",
+      "slug": "lemon",
+      "x": 590,
+      "y": 109,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "tora1",
+      "type": "card",
+      "slug": "tora",
+      "x": 500,
+      "y": 201,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "g-mole",
+      "type": "group",
+      "slug": "",
+      "x": 831,
+      "y": 151,
+      "label": "モグラの迎撃",
+      "color": "#16803d",
+      "size": 1.3
+    },
+    {
+      "id": "mouse1",
+      "type": "card",
+      "slug": "nezumi",
+      "x": 741,
+      "y": 109,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "boar1",
+      "type": "card",
+      "slug": "inoshishi",
+      "x": 921,
+      "y": 109,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "mole1",
+      "type": "card",
+      "slug": "mogura",
+      "x": 831,
+      "y": 201,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "g-swarm",
+      "type": "group",
+      "slug": "",
+      "x": 169,
+      "y": 365,
+      "label": "地上の小型・群れ対策",
+      "color": "#16803d",
+      "size": 1.3
+    },
+    {
+      "id": "melon1",
+      "type": "card",
+      "slug": "melon",
+      "x": 169,
+      "y": 312,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "mouse2",
+      "type": "card",
+      "slug": "nezumi",
+      "x": 79,
+      "y": 415,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "chicken1",
+      "type": "card",
+      "slug": "niwatori",
+      "x": 259,
+      "y": 415,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "g-lion",
+      "type": "group",
+      "slug": "",
+      "x": 500,
+      "y": 365,
+      "label": "大型を一撃で狙う",
+      "color": "#dc2626",
+      "size": 1.3
+    },
+    {
+      "id": "lion1",
+      "type": "card",
+      "slug": "lion",
+      "x": 500,
+      "y": 312,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "giraffe1",
+      "type": "card",
+      "slug": "kirin",
+      "x": 410,
+      "y": 415,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "elephant1",
+      "type": "card",
+      "slug": "zou",
+      "x": 590,
+      "y": 415,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "g-pine",
+      "type": "group",
+      "slug": "",
+      "x": 831,
+      "y": 365,
+      "label": "直撃：パイナポー500／ブドウ300",
+      "color": "#ca8a04",
+      "size": 1.3
+    },
+    {
+      "id": "pine1",
+      "type": "card",
+      "slug": "pine",
+      "x": 731,
+      "y": 312,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "panda1",
+      "type": "card",
+      "slug": "panda",
+      "x": 731,
+      "y": 415,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "bear1",
+      "type": "card",
+      "slug": "shirokuma",
+      "x": 831,
+      "y": 415,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "g-air2",
+      "type": "group",
+      "slug": "",
+      "x": 169,
+      "y": 579,
+      "label": "フクロウ・ウサギ・タカの迎撃",
+      "color": "#2563eb",
+      "size": 1.3
+    },
+    {
+      "id": "saru2",
+      "type": "card",
+      "slug": "saru",
+      "x": 65,
+      "y": 532,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "gorilla2",
+      "type": "card",
+      "slug": "gorilla",
+      "x": 273,
+      "y": 532,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "owl1",
+      "type": "card",
+      "slug": "fukurou",
+      "x": 65,
+      "y": 632,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "hawk1",
+      "type": "card",
+      "slug": "taka",
+      "x": 273,
+      "y": 632,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "g-bear",
+      "type": "group",
+      "slug": "",
+      "x": 500,
+      "y": 579,
+      "label": "密集シロクマ／城のコアラ",
+      "color": "#9333ea",
+      "size": 1.3
+    },
+    {
+      "id": "watermelon1",
+      "type": "card",
+      "slug": "suika",
+      "x": 396,
+      "y": 532,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "melon2",
+      "type": "card",
+      "slug": "melon",
+      "x": 603,
+      "y": 532,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "bear2",
+      "type": "card",
+      "slug": "shirokuma",
+      "x": 500,
+      "y": 632,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "g-support",
+      "type": "group",
+      "slug": "",
+      "x": 831,
+      "y": 579,
+      "label": "前衛と後衛の連携例",
+      "color": "#9333ea",
+      "size": 1.3
+    },
+    {
+      "id": "elephant2",
+      "type": "card",
+      "slug": "zou",
+      "x": 741,
+      "y": 532,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "bear3",
+      "type": "card",
+      "slug": "shirokuma",
+      "x": 921,
+      "y": 532,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "panda2",
+      "type": "card",
+      "slug": "panda",
+      "x": 741,
+      "y": 632,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "saru3",
+      "type": "card",
+      "slug": "saru",
+      "x": 921,
+      "y": 632,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "legend",
+      "type": "text",
+      "slug": "",
+      "x": 500,
+      "y": 704,
+      "label": "赤：対策候補（条件付き）　青：連携例　赤点線：旧版報告・要再検証",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "grape1",
+      "type": "card",
+      "slug": "budou",
+      "x": 931,
+      "y": 312,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "hawk2",
+      "type": "card",
+      "slug": "taka",
+      "x": 931,
+      "y": 415,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "rabbit1",
+      "type": "card",
+      "slug": "usagi",
+      "x": 169,
+      "y": 632,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    },
+    {
+      "id": "koala1",
+      "type": "card",
+      "slug": "koala",
+      "x": 396,
+      "y": 632,
+      "label": "",
+      "color": "#334155",
+      "size": 0.75
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "to": "bat1",
+      "label": "無傷例",
+      "color": "#dc2626",
+      "style": "solid",
+      "from": "gorilla1"
+    },
+    {
+      "id": "e2",
+      "to": "bat1",
+      "label": "対空迎撃",
+      "color": "#dc2626",
+      "style": "solid",
+      "from": "saru1"
+    },
+    {
+      "id": "e3",
+      "to": "tora1",
+      "label": "直前中断",
+      "color": "#dc2626",
+      "style": "dashed",
+      "from": "apple1"
+    },
+    {
+      "id": "e4",
+      "to": "tora1",
+      "label": "しぶき停止",
+      "color": "#dc2626",
+      "style": "dashed",
+      "from": "lemon1"
+    },
+    {
+      "id": "e5",
+      "to": "mole1",
+      "label": "1匹処理例",
+      "color": "#dc2626",
+      "style": "dashed",
+      "from": "mouse1"
+    },
+    {
+      "id": "e6",
+      "to": "mole1",
+      "label": "無傷例",
+      "color": "#dc2626",
+      "style": "dashed",
+      "from": "boar1"
+    },
+    {
+      "id": "e7",
+      "to": "mouse2",
+      "label": "範囲200",
+      "color": "#dc2626",
+      "style": "solid",
+      "from": "melon1"
+    },
+    {
+      "id": "e8",
+      "to": "chicken1",
+      "label": "ヒヨコ処理",
+      "color": "#dc2626",
+      "style": "solid",
+      "from": "melon1"
+    },
+    {
+      "id": "e9",
+      "to": "giraffe1",
+      "label": "直撃1500",
+      "color": "#dc2626",
+      "style": "solid",
+      "from": "lion1"
+    },
+    {
+      "id": "e10",
+      "to": "elephant1",
+      "label": "直撃1500",
+      "color": "#dc2626",
+      "style": "solid",
+      "from": "lion1"
+    },
+    {
+      "id": "e11",
+      "to": "panda1",
+      "label": "",
+      "color": "#dc2626",
+      "style": "solid",
+      "from": "pine1"
+    },
+    {
+      "id": "e12",
+      "to": "bear1",
+      "label": "",
+      "color": "#dc2626",
+      "style": "solid",
+      "from": "pine1"
+    },
+    {
+      "id": "e13",
+      "to": "owl1",
+      "label": "対空",
+      "color": "#dc2626",
+      "style": "solid",
+      "from": "saru2"
+    },
+    {
+      "id": "e14",
+      "to": "hawk1",
+      "label": "対空",
+      "color": "#dc2626",
+      "style": "solid",
+      "from": "gorilla2"
+    },
+    {
+      "id": "e15",
+      "to": "melon2",
+      "label": "重ねる",
+      "color": "#2563eb",
+      "style": "line",
+      "from": "watermelon1"
+    },
+    {
+      "id": "e16",
+      "to": "bear2",
+      "label": "",
+      "color": "#dc2626",
+      "style": "dashed",
+      "from": "watermelon1"
+    },
+    {
+      "id": "e17",
+      "to": "bear2",
+      "label": "地上200",
+      "color": "#dc2626",
+      "style": "dashed",
+      "from": "melon2"
+    },
+    {
+      "id": "e18",
+      "to": "panda2",
+      "label": "前衛役",
+      "color": "#2563eb",
+      "style": "solid",
+      "from": "elephant2"
+    },
+    {
+      "id": "e19",
+      "to": "saru3",
+      "label": "前衛役",
+      "color": "#2563eb",
+      "style": "solid",
+      "from": "bear3"
+    },
+    {
+      "id": "e20",
+      "from": "grape1",
+      "to": "hawk2",
+      "label": "射程内",
+      "color": "#dc2626",
+      "style": "dashed"
+    },
+    {
+      "id": "e21",
+      "from": "saru2",
+      "to": "rabbit1",
+      "label": "迎撃",
+      "color": "#dc2626",
+      "style": "solid"
+    },
+    {
+      "id": "e22",
+      "from": "watermelon1",
+      "to": "koala1",
+      "label": "城周辺",
+      "color": "#dc2626",
+      "style": "solid"
+    }
+  ]
+}

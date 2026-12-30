@@ -75,6 +75,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
         <li><a href="tier.html">組み合わせTier表</a></li>
         <li><a href="damage-calculator.html">ダメージ計算機</a></li>
         <li><a href="board.html">盤面編集</a></li>
+        <li><a href="correlation.html">相関図メーカー<small data-menu-new>NEW</small></a></li>
         <li><a href="trajectories.html">動物と果物の軌道</a></li>
         <li><a href="ringo-zan.html">リンゴ算とは？</a></li>
         <li><a href="trivia.html">豆知識</a></li>
@@ -122,6 +123,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
     ['組み合わせTier表', 'tier.html'],
     ['ダメージ計算機', 'damage-calculator.html'],
     ['盤面編集', 'board.html'],
+    ['相関図メーカー', 'correlation.html', '相性 関係 矢印 図 作成'],
     ['豆知識', 'trivia.html'],
     ['小ネタ動画', 'clips.html'],
     ['大会（仮）', 'tournament.html'],
