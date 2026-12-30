@@ -78,6 +78,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
         <li><a href="trajectories.html">動物と果物の軌道</a></li>
         <li><a href="ringo-zan.html">リンゴ算とは？</a></li>
         <li><a href="trivia.html">豆知識</a></li>
+        <li><a href="clips.html">小ネタ動画</a></li>
       </ul>
 
       <hr>
@@ -295,23 +296,16 @@ if (!document.querySelector('link[rel~="icon"]')) {
   const main = document.querySelector('main');
   const sidebarMenu = sidebar.querySelector('nav.sidebox');
   if (main && sidebarMenu) {
-    // NEW lasts seven calendar days in Japan. HOT is an editorial selection.
-    // NEW の表示終了日時（日本時間）。HOT は下の hotPages で指定します。
-    const newUntil = {
-      'damage-calculator.html': '2027-01-05T00:00:00+09:00',
-      'find-decks.html': '2026-12-31T00:00:00+09:00',
-    };
-    const hotPages = new Set(['./', 'tier.html']);
-    for (const link of sidebarMenu.querySelectorAll('a[href]')) {
-      const href = link.getAttribute('href');
-      const fresh =
-        Object.prototype.hasOwnProperty.call(newUntil, href) &&
-        Date.now() < Date.parse(newUntil[href]);
-      if (!fresh && !hotPages.has(href)) continue;
+    // 12月23〜24日の閲覧数上位3ページ。動画の新着時はNEWを優先。
+    const hotPages = new Set(['./', 'clips.html', 'tier.html']);
+    function markHot(link) {
       const badge = document.createElement('small');
-      badge.setAttribute(fresh ? 'data-menu-new' : 'data-menu-hot', '');
-      badge.textContent = fresh ? 'NEW' : 'HOT';
+      badge.dataset.menuHot = '';
+      badge.textContent = 'HOT';
       link.append(badge);
+    }
+    for (const link of sidebarMenu.querySelectorAll('a[href]')) {
+      if (hotPages.has(link.getAttribute('href'))) markHot(link);
     }
     const menu = document.createElement('nav');
     menu.className = 'deck-wiki-menu';
@@ -338,7 +332,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
       grid-template-columns: repeat(5, auto);
       overflow-x: auto;
     }
-    .deck-wiki-headings > a:last-child { justify-content:center; color:#305d37; background:#f2f8ef; border-radius:0 7px 7px 0; }
+    .deck-wiki-headings > a:last-child { position:relative; justify-content:center; color:#305d37; background:#f2f8ef; border-radius:0 7px 7px 0; }
     .deck-wiki-headings :is(button,a) {
       box-sizing: border-box;
       white-space: nowrap;
@@ -397,9 +391,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
     panel.id = 'deck-wiki-links';
     panel.hidden = true;
     // PCとスマホで同じ攻略メニューを使います。
-    const clips = document.createElement('a');
-    clips.href = 'clips.html';
-    clips.textContent = '小ネタ動画';
+    const clips = sidebarMenu.querySelector('a[href="clips.html"]');
     let strategyButton, strategyBadge;
     let activeButton;
     for (const heading of headings) {
@@ -409,9 +401,6 @@ if (!document.querySelector('link[rel~="icon"]')) {
       button.textContent = heading.textContent;
       if (links.querySelector('a[href="tier.html"]')) {
         strategyButton = button;
-        const li = document.createElement('li');
-        li.append(clips);
-        links.append(li);
       }
       const badge =
         links.querySelector('[data-menu-new]') || links.querySelector('[data-menu-hot]');
@@ -445,6 +434,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
     random.textContent = 'ランダム';
     random.title = 'Wiki内の別のページへ移動';
     random.rel = 'nofollow';
+    if (Date.now() < Date.parse('2027-01-06T00:00:00+09:00')) markNew(random);
     row.append(random);
 
     const desktopRandom = random.cloneNode(true);
@@ -496,8 +486,9 @@ if (!document.querySelector('link[rel~="icon"]')) {
       }
       const openLink = panel.querySelector('a[href="clips.html"]');
       for (const link of [clips, openLink].filter(Boolean)) {
+        link.querySelector('[data-menu-new],[data-menu-hot]')?.remove();
         if (!onList && fresh.length) markNew(link);
-        else link.querySelector('[data-menu-new]')?.remove();
+        else if (hotPages.has('clips.html')) markHot(link);
       }
       if (strategyButton) {
         strategyButton.querySelector('[data-menu-new],[data-menu-hot]')?.remove();
