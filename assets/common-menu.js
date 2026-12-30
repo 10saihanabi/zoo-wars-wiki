@@ -324,11 +324,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
     background:#fae3aa; color:#524012;
   }
   [data-menu-hot] { background:#ffe1dc; color:#a02616; }
-  .wiki-shortcuts { display:flex; background:#fff; }
-  .wiki-shortcuts a {
-    flex:1; text-align:center; color:inherit; background:#fff; font-weight:bold; padding:10px 0;
-    font-size:14px;
-  }
+  .wiki-shortcuts { background:#fff; }
   .deck-wiki-menu { display: none; }
   @media (max-width: 760px) {
     .deck-wiki-menu:not(:empty) {
@@ -452,9 +448,11 @@ if (!document.querySelector('link[rel~="icon"]')) {
     row.append(random);
 
     const desktopRandom = random.cloneNode(true);
-    const shortcuts = document.createElement('div');
+    const shortcuts = document.createElement('ul');
     shortcuts.className = 'wiki-shortcuts';
-    shortcuts.append(desktopRandom);
+    const randomItem = document.createElement('li');
+    randomItem.append(desktopRandom);
+    shortcuts.append(randomItem);
     sidebarMenu.prepend(shortcuts);
     function chooseDestination() {
       const href = destinations[Math.floor(Math.random() * destinations.length)];
