@@ -27,6 +27,9 @@
     counter: t('苦手な相手・対策'),
   };
   const key = 'zoo-deck-draft-v1';
+  // 自動保存はカード識別子6枠だけ。明示的な下書きとは別のキーを使う。
+  const selectionKey = 'zoo-deck-selection-v1';
+  let savedDraft = null;
   let slots = initial.slice(),
     roles = Array(6).fill(''),
     active = 0,
@@ -162,6 +165,33 @@
     ratingToggle.onchange = () => syncRating();
     syncRating(null);
   }
+  function normalizeSlots(value) {
+    if (!Array.isArray(value) || value.length !== 6) return null;
+    const seen = new Set();
+    return value.map(id => {
+      if (!cards.has(id) || seen.has(id)) return null;
+      seen.add(id);
+      return id;
+    });
+  }
+  function sameSlots(a, b) {
+    return Boolean(a && b && a.length === b.length && a.every((id, i) => id === b[i]));
+  }
+  function readStorage(storageKey) {
+    try {
+      const value = localStorage.getItem(storageKey);
+      return value === null ? null : JSON.parse(value);
+    } catch { return null; }
+  }
+  function saveSelection(force = false) {
+    // 公開投稿の編集中は個人の前回編成を上書きしない。
+    if (!form || (editing && !force)) return;
+    try { localStorage.setItem(selectionKey, JSON.stringify(slots)); } catch {}
+  }
+  function showDraftControl() {
+    const button = $('restoreDeckDraft');
+    if (button) button.hidden = !normalizeSlots(savedDraft?.cards) || Boolean(editing);
+  }
   function choose(id, target = active) {
     if (!cards.has(id)) return;
     const old = slots.indexOf(id);
@@ -174,6 +204,7 @@
     }
     const empty = slots.indexOf(null);
     active = empty >= 0 ? empty : (target + 1) % 6;
+    if (old !== target) saveSelection();
     render();
   }
   function render() {
@@ -205,6 +236,7 @@
           slots[i] = null;
           roles[i] = '';
           active = i;
+          saveSelection();
           render();
         }
       });
@@ -403,6 +435,7 @@
         $('deckIntro').open = true;
         load(d);
         editing = { id: d.id, editableUntil: d.editableUntil };
+        showDraftControl();
         $('submitDeck').textContent = t('変更を保存する');
         $('cancelDeckEdit').hidden = false;
         status.textContent = t('編集中：') + (d.title || t('無題'));
@@ -599,6 +632,7 @@
       roles = Array(6).fill('');
       active = 0;
       syncRating(null);
+      saveSelection();
       render();
     };
     $('clearDeck').onclick = () => {
@@ -606,6 +640,7 @@
       roles = Array(6).fill('');
       active = 0;
       syncRating(null);
+      saveSelection();
       render();
     };
     $('previewDeck').onclick = () => {
@@ -616,11 +651,24 @@
     };
     $('saveDeck').onclick = () => {
       try {
-        localStorage.setItem(key, JSON.stringify(read()));
+        const draft = read();
+        localStorage.setItem(key, JSON.stringify(draft));
+        savedDraft = draft;
+        saveSelection(true);
+        showDraftControl();
         status.textContent = t('この端末に下書きを保存しました。');
       } catch {
         status.textContent = t('下書きの保存に失敗しました。');
       }
+    };
+    // Explicitly saved drafts remain recoverable even if the later auto-saved lineup differs.
+    const restore = $('restoreDeckDraft');
+    if (restore) restore.onclick = () => {
+      if (!savedDraft || editing) return;
+      if (!window.confirm(t('現在の入力内容を保存済みの下書きで置き換えますか？'))) return;
+      load(savedDraft);
+      saveSelection(true);
+      status.textContent = t('保存済みの下書きを復元しました。');
     };
     $('copyDeck').onclick = async () => {
       const d = read();
@@ -669,6 +717,7 @@
     $('submitDeck').after(cancel);
     cancel.onclick = () => {
       editing = null;
+      showDraftControl();
       $('submitDeck').textContent = t('投稿する');
       cancel.hidden = true;
       status.textContent = t('編集モードを終了しました。入力内容は残っています。');
@@ -910,15 +959,28 @@
     listStatus.textContent = t('投稿受付・公開一覧は準備中です。');
   }
   if (form) {
-    try {
-      if (location.hash.startsWith('#deck=')) {
-        load(JSON.parse(decodeURIComponent(location.hash.slice(6))));
-        $('deckIntro').open = true;
-      } else {
-        const d = localStorage.getItem(key);
-        if (d) load(JSON.parse(d));
-      }
-    } catch {}
+    savedDraft = readStorage(key);
+    let sharedDeck = null;
+    if (location.hash.startsWith('#deck=')) {
+      try { sharedDeck = JSON.parse(decodeURIComponent(location.hash.slice(6))); } catch {}
+    }
+    const stored = normalizeSlots(readStorage(selectionKey));
+    const draftSlots = normalizeSlots(savedDraft?.cards);
+    if (normalizeSlots(sharedDeck?.cards)) {
+      // A shared URL takes priority but does not overwrite the user's selection until edited.
+      load(sharedDeck);
+      $('deckIntro').open = true;
+    } else if (stored) {
+      // Restore a saved full draft only when it matches the current auto-saved lineup.
+      // Otherwise restore cards alone; old metadata stays in the explicit draft.
+      if (sameSlots(stored, draftSlots)) load(savedDraft);
+      else slots = stored;
+    } else if (draftSlots) {
+      load(savedDraft);
+    }
+    const empty = slots.indexOf(null);
+    active = empty >= 0 ? empty : 0;
+    showDraftControl();
     render();
   }
 })();
