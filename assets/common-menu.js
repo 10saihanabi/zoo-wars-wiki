@@ -86,7 +86,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
         <li><a href="tournament.html">大会（仮）</a></li>
         <li><a href="https://discord.gg/shvw73ctFb" target="_blank" rel="noopener noreferrer">Discordに参加する</a></li>
 
-        <li><a href="notes.html">note紹介</a></li>
+        <li><a href="notes.html">みんなのnote</a></li>
         <li><a href="https://tga.squares.net/blog/12887" title="『動物園ウォーズ』主観100パーセントプレイヤー紹介！｜東京大学ゲーム研究会">プレイヤー紹介</a></li>
         <li><a href="other-works.html">作者の他の作品</a></li>
       </ul>
@@ -127,7 +127,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
     ['Discordに参加する', 'https://discord.gg/shvw73ctFb'],
     ['作者の他の作品', 'other-works.html'],
     ['StudioGG', 'https://www.studiogg.jp/'],
-    ['note紹介', 'notes.html'],
+    ['みんなのnote', 'notes.html'],
     [
       '主観100パーセントプレイヤー紹介！（東京大学ゲーム研究会・ばんちっちばん）',
       'https://tga.squares.net/blog/12887',
@@ -180,7 +180,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
       ['faq.html', 'よくある質問', 'section[id]', 'h2'],
       ['beginner.html', '初心者向け', 'section[id]', 'h2'],
       ['ringo-zan.html', '攻略', 'main', 'h1'],
-      ['notes.html', 'note紹介', 'main', 'h1'],
+      ['notes.html', 'みんなのnote', 'main', 'h1'],
       ['updates.html', 'アップデート履歴', 'main', 'h1'],
       ['other-works.html', '作者の他の作品', 'main', 'h1'],
     ];
