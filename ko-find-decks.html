@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>동물원 워즈 덱 검색 | 덱 추천·카드 조합</title><meta name="description" content="동물과 과일 카드로 공개 덱을 검색하세요. 원하는 카드, 버전 및 평균 코스트로 필터링할 수 있습니다.">
+<link rel="canonical" href="https://10saihanabi.github.io/zoo-wars-wiki/ko-find-decks.html"><link rel="alternate" hreflang="ja" href="https://10saihanabi.github.io/zoo-wars-wiki/find-decks.html"><link rel="alternate" hreflang="ko" href="https://10saihanabi.github.io/zoo-wars-wiki/ko-find-decks.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="동물원 워즈 공략 위키"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="동물원 워즈 덱 검색 | 덱 추천·카드 조합"><meta property="og:description" content="동물과 과일 카드로 공개 덱을 검색하세요. 원하는 카드, 버전 및 평균 코스트로 필터링할 수 있습니다."><meta property="og:url" content="https://10saihanabi.github.io/zoo-wars-wiki/ko-find-decks.html"><meta property="og:image" content="https://10saihanabi.github.io/zoo-wars-wiki/assets/share/wiki.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/sleeping-bear.png"><link rel="stylesheet" href="assets/style.css?v=20261230-ko"><link rel="stylesheet" href="assets/ko.css?v=20261230-ko"><link rel="stylesheet" href="assets/deck-community.css?v=20261230-ui"></head><body><header class="header"><div class="header-inner ko-header"><a class="site-title" href="ko.html">동물원 워즈 공략 위키<small>비공식 팬사이트 · Zoo Wars</small></a><nav class="ko-language" aria-label="언어 선택"><a data-language-counterpart href="find-decks.html" hreflang="ja" lang="ja">日本語</a><strong>한국어</strong></nav></div><nav class="ko-nav-mobile" aria-label="메뉴"><ul class="ko-nav-list"><li><a href="ko.html">덱 만들기</a></li><li><a href="ko-find-decks.html" aria-current="page">덱 찾기</a></li><li><a href="ko-cards.html">카드 목록</a></li><li><a href="ko-tier.html">조합 티어표</a></li></ul></nav></header><div class="layout ko-layout"><aside class="sidebar"><nav class="sidebox" aria-label="메뉴"><h2>메뉴</h2><ul><li><a href="ko.html">덱 만들기</a></li><li><a href="ko-find-decks.html" aria-current="page">덱 찾기</a></li><li><a href="ko-cards.html">카드 목록</a></li><li><a href="ko-tier.html">조합 티어표</a></li></ul><h3>기타</h3><ul><li><a href="https://zoowars.studiogg.jp/?v=1.5.1" target="_blank" rel="noopener noreferrer">무료 체험판</a></li><li><a href="clips.html" lang="ja">공략 영상 (일본어)</a></li><li><a href="adoption.html">카드 채용률 (일본어)</a></li><li><a href="beginner.html">초보자 가이드 (일본어)</a></li><li><a href="privacy.html">개인정보 보호정책 (일본어)</a></li></ul></nav></aside><main class="content">
+        <nav class="crumb"><a href="ko.html">덱 만들기</a> &gt; 덱 찾기</nav>
+        <h1>덱 찾기</h1>
+        <div class="finder-panel">
+          <p>사용할 카드 선택 (여러 개 선택 가능)</p>
+          <div id="finderCards" aria-label="사용할 카드"></div>
+          <div class="finder-chosen" hidden><strong id="selectedNames"></strong><button type="button" id="clearFinder">조건 초기화</button></div>
+          <details class="finder-options">
+            <summary>필터<span id="filterState"></span></summary>
+            <div class="finder-fields">
+              <label>게임 버전<select id="deckVersionFilter"><option>불러오는 중…</option></select></label>
+              <label>정렬<select id="sortDeck"><option value="new">최신순</option><option value="old">오래된순</option><option value="low">평균 코스트 낮은순</option><option value="high">평균 코스트 높은순</option></select></label>
+              <label>검색어<input id="deckSearch" type="search" placeholder="카드명·덱 이름·작성자·설명"></label>
+            </div>
+          </details>
+        </div>
+        <p id="listStatus" class="small" role="status"></p>
+        <div id="deckPosts"></div>
+        <details>
+          <summary>검색 방법</summary>
+          <p>선택한 카드를 모두 포함한 덱이 표시됩니다. 다시 누르면 선택이 해제됩니다.</p>
+        </details>
+        <p><a href="deck-library.html">모든 공개 덱 목록 보기 (일본어)</a></p>
+      </main></div><footer class="footer">동물원 워즈 공략 위키 (비공식 팬사이트) · <a href="privacy.html">개인정보 보호정책 (일본어)</a></footer><script src="assets/ko-nav.js?v=20261230-ko"></script><script src="data/wiki-data.js?v=20261230-ko"></script><script src="data/wiki-ko.js?v=20261230-ko"></script><script src="assets/card-sprite.js"></script><script src="data/deck-config.js?v=20261223-admin"></script><script src="assets/published-decks.js"></script><script src="assets/deck-community.js?v=20261230-ko"></script></body></html>

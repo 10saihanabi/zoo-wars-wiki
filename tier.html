@@ -290,11 +290,13 @@
   <meta name="twitter:image" content="https://10saihanabi.github.io/zoo-wars-wiki/assets/share/wiki.jpg">
   <meta name="twitter:image:alt" content="動物園ウォーズ攻略Wikiと眠るシロクマ">
   <!-- share:end -->
+    <link rel="alternate" hreflang="ja" href="https://10saihanabi.github.io/zoo-wars-wiki/tier.html">
+    <link rel="alternate" hreflang="ko" href="https://10saihanabi.github.io/zoo-wars-wiki/ko-tier.html">
   </head>
   <body>
     <header class="header">
       <div class="header-inner"><a class="site-title" href="./">動物園ウォーズ攻略Wiki</a></div>
-    </header>
+    <nav aria-label="言語切替" style="max-width:1160px;margin:auto;text-align:right;padding:0 14px 5px;font-size:12px"><span>日本語</span> / <a href="ko-tier.html" data-ko-link lang="ko" hreflang="ko">한국어</a></nav></header>
     <div class="layout">
       <aside class="sidebar"></aside>
       <main class="content">
@@ -352,6 +354,7 @@
     <script src="data/wiki-data.js?v=20261218-weekly"></script>
     <script src="assets/card-sprite.js"></script>
     <script src="data/deck-config.js?v=20261223-admin"></script>
-    <script src="assets/combo-tier.js?v=20261225-card-first"></script>
-  </body>
+    <script src="assets/combo-tier.js?v=20261230-ko"></script>
+  <script>(()=>{const a=document.querySelector('[data-ko-link]');if(!a)return;const sync=()=>{const url=new URL(a.href);if(location.hash.startsWith('#deck='))url.hash=location.hash;if(/find-decks\.html$/.test(location.pathname))url.search=location.search;a.href=url.href;};sync();a.addEventListener('click',sync);})();</script>
+</body>
 </html>

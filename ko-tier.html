@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>동물원 워즈 티어표 | 동물·과일 조합 랭킹</title><meta name="description" content="동물원 워즈의 카드 조합을 총 코스트 대비 강함에 따라 S~D 티어로 평가합니다. 일본어판과 같은 조합에 투표하고 등록할 수 있습니다.">
+<link rel="canonical" href="https://10saihanabi.github.io/zoo-wars-wiki/ko-tier.html"><link rel="alternate" hreflang="ja" href="https://10saihanabi.github.io/zoo-wars-wiki/tier.html"><link rel="alternate" hreflang="ko" href="https://10saihanabi.github.io/zoo-wars-wiki/ko-tier.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="동물원 워즈 공략 위키"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="동물원 워즈 티어표 | 동물·과일 조합 랭킹"><meta property="og:description" content="동물원 워즈의 카드 조합을 총 코스트 대비 강함에 따라 S~D 티어로 평가합니다. 일본어판과 같은 조합에 투표하고 등록할 수 있습니다."><meta property="og:url" content="https://10saihanabi.github.io/zoo-wars-wiki/ko-tier.html"><meta property="og:image" content="https://10saihanabi.github.io/zoo-wars-wiki/assets/share/wiki.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/sleeping-bear.png"><link rel="stylesheet" href="assets/style.css?v=20261230-ko"><link rel="stylesheet" href="assets/ko.css?v=20261230-ko"><style>
+      .tier-row[data-selected="true"] {
+        outline: 2px solid #487b52;
+        outline-offset: 1px;
+      }
+
+      .tier-row {
+        display: grid;
+        grid-template-columns: 34px minmax(0,1fr);
+        gap: 4px;
+        margin: .25rem 0;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+        cursor: pointer;
+      }
+
+      .tier-rank {
+        display: grid;
+        place-items: center;
+        margin: 0;
+        border: 0;
+        min-height: 36px;
+        font: inherit;
+        font-size: 17px;
+        font-weight: bold;
+        color: #25251f;
+        background: var(--rank-color);
+        cursor: pointer;
+      }
+
+      .tier-entries {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 4px 2px 0;
+      }
+
+      .tier-entry {
+        flex: none;
+        max-width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        box-sizing: border-box;
+      }
+
+      .tier-entry[open] {
+        border-color: #719470;
+      }
+
+      .tier-summary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 30px;
+        padding: 2px 5px;
+        box-sizing: border-box;
+        list-style: none;
+        cursor: pointer;
+      }
+
+      .tier-summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .tier-summary::marker {
+        content: "";
+      }
+
+      .tier-cost {
+        font-size: 12px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tier-icons {
+        display: flex;
+        align-items: center;
+      }
+
+      .tier-icons img {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+      }
+
+      .tier-entry .tier-votes {
+        flex-wrap: nowrap;
+        justify-content: center;
+        gap: 2px;
+        padding: 0 3px 3px;
+      }
+
+      .tier-card img {
+        width: 38px;
+        height: 38px;
+        object-fit: contain;
+      }
+
+      .tier-votes,.tier-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .tier-controls {
+        margin: 12px 0;
+      }
+
+      .tier-picks,.tier-pick {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .tier-pick img {
+        width: 34px;
+        height: 34px;
+        object-fit: contain;
+      }
+
+      .tier-pick {
+        cursor: pointer;
+      }
+
+      .tier-pick small {
+        font-size: 12px;
+      }
+
+      .tier-card[data-selected="true"] small {
+        font-weight: bold;
+      }
+
+      .tier-icons .tier-icon {
+        position: relative;
+        display: inline-flex;
+      }
+
+      .tier-icons .tier-icon + .tier-icon {
+        margin-left: -7px;
+      }
+
+      .tier-icon small {
+        position: absolute;
+        z-index: 1;
+        bottom: 0;
+        right: 0;
+        background: #fff;
+        color: #222;
+        border-radius: 3px;
+        padding: 0 2px;
+        font-size: 9px;
+        line-height: 1.2;
+      }
+
+      .tier-icon:first-child:not(:only-child) small {
+        right: auto;
+        left: 0;
+      }
+
+      .tier-guide {
+        margin: 8px 0;
+      }
+
+      .tier-guide summary {
+        cursor: pointer;
+      }
+
+      .tier-guide dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 4px 12px;
+        margin: 8px 0;
+      }
+
+      .tier-guide dd {
+        margin: 0;
+      }
+
+      .tier-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill,minmax(78px,1fr));
+        gap: 7px;
+      }
+
+      .tier-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 6px;
+        overflow-wrap: anywhere;
+      }
+
+      .tier-card > span {
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .tier-card[data-selected="true"] {
+        border-color: #487b52;
+        background: #e2f1cc;
+      }
+
+      .tier-cards button,.tier-controls button,.tier-controls select,.tier-votes button {
+        min-height: 38px;
+        color: #263a28;
+        border: 1px solid #98ad93;
+        border-radius: 6px;
+        background-color: #fff;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .tier-controls button:disabled,.tier-votes button:disabled {
+        opacity: .55;
+        cursor: default;
+      }
+
+      #tier-add:enabled {
+        background-color: #28713b;
+        color: #fff;
+        border-color: #205c30;
+        font-weight: 700;
+        box-shadow: 0 2px 5px rgba(32,92,48,.25);
+        animation: tier-add-ready .32s ease-out;
+      }
+
+      #tier-add:enabled:hover {
+        background-color: #205c30;
+      }
+
+      #tier-add:enabled:focus-visible {
+        outline: 2px solid #28713b;
+        outline-offset: 3px;
+      }
+
+      @keyframes tier-add-ready {
+        0%,100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.06);
+        }
+      }
+
+      @media (prefers-reduced-motion:reduce) {
+        #tier-add:enabled {
+          animation: none;
+        }
+      }
+
+      .tier-votes button {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        min-height: 24px;
+        padding: 0;
+        box-sizing: border-box;
+        font-size: 12px;
+        line-height: 1;
+      }
+    </style></head><body><header class="header"><div class="header-inner ko-header"><a class="site-title" href="ko.html">동물원 워즈 공략 위키<small>비공식 팬사이트 · Zoo Wars</small></a><nav class="ko-language" aria-label="언어 선택"><a data-language-counterpart href="tier.html" hreflang="ja" lang="ja">日本語</a><strong>한국어</strong></nav></div><nav class="ko-nav-mobile" aria-label="메뉴"><ul class="ko-nav-list"><li><a href="ko.html">덱 만들기</a></li><li><a href="ko-find-decks.html">덱 찾기</a></li><li><a href="ko-cards.html">카드 목록</a></li><li><a href="ko-tier.html" aria-current="page">조합 티어표</a></li></ul></nav></header><div class="layout ko-layout"><aside class="sidebar"><nav class="sidebox" aria-label="메뉴"><h2>메뉴</h2><ul><li><a href="ko.html">덱 만들기</a></li><li><a href="ko-find-decks.html">덱 찾기</a></li><li><a href="ko-cards.html">카드 목록</a></li><li><a href="ko-tier.html" aria-current="page">조합 티어표</a></li></ul><h3>기타</h3><ul><li><a href="https://zoowars.studiogg.jp/?v=1.5.1" target="_blank" rel="noopener noreferrer">무료 체험판</a></li><li><a href="clips.html" lang="ja">공략 영상 (일본어)</a></li><li><a href="adoption.html">카드 채용률 (일본어)</a></li><li><a href="beginner.html">초보자 가이드 (일본어)</a></li><li><a href="privacy.html">개인정보 보호정책 (일본어)</a></li></ul></nav></aside><main class="content">
+        <h1>조합 티어표</h1>
+        <p class="small">총 코스트 대비 강함으로 평가</p>
+        <p id="tier-mode" class="small" role="status">공유 데이터를 불러오는 중…</p>
+        <!-- ランクごとの配置は assets/combo-tier.js で作ります。 -->
+        <div id="tier-board"></div>
+        <details class="tier-guide">
+          <summary>평가 기준·투표 규칙</summary>
+          <p>조합을 누르고 ↑ 또는 ↓로 투표하세요. 2일에 한 번 집계하며 어느 한쪽의 표가 더 많으면 해당 방향으로 한 단계 이동합니다.</p>
+          <dl>
+            <dt>S</dt>
+            <dd>총 코스트 대비 매우 강하며 여러 상황에서 크게 유리합니다.</dd>
+            <dt>A</dt>
+            <dd>코스트 효율이 좋고 실전에서 안정적으로 유리합니다.</dd>
+            <dt>B</dt>
+            <dd>코스트에 걸맞은 강함으로 적절한 상황에서 유리합니다.</dd>
+            <dt>C</dt>
+            <dd>유용한 상황도 있지만 같은 코스트의 다른 조합을 선택할 때가 많습니다.</dd>
+            <dt>D</dt>
+            <dd>코스트 대비 유리한 상황을 만들기 어렵습니다.</dd>
+          </dl>
+        </details>
+        <h2 id="tier-form-title">조합 추가</h2>
+        <p class="small">티어와 카드 선택 (1~2종류, 총 2개 이상)</p>
+        <div class="tier-controls" id="tier-control">
+          <span id="tier-picks" class="tier-picks"></span>
+          <span id="tier-pick-cost" class="small tier-cost" title="총 코스트" aria-live="polite"></span>
+          <button id="tier-clear" type="button">다시 선택</button>
+          <button id="tier-cancel" type="button" hidden>수정 취소</button>
+          <span id="tier-placement" aria-live="polite">티어 선택 안 함</span>
+          <button id="tier-add" type="button" disabled>티어표에 배치</button>
+        </div>
+        <p id="tier-status" class="small" role="status"></p>
+        <div id="tier-cards" class="tier-cards"></div>
+        <details class="tier-guide">
+          <summary>배치·수정 방법</summary>
+          <p>티어와 카드 중 무엇이든 먼저 선택할 수 있습니다. 같은 카드를 여러 번 누르면 추가되고 선택된 아이콘을 누르면 1개씩 줄어듭니다.</p>
+          <p>「티어표에 배치」로 등록하세요. 배치·수정 후 1시간 동안 표의 조합을 눌러 수정할 수 있습니다.</p>
+        </details>
+      <p class="ko-note">일본어판과 동일한 조합 및 투표 데이터를 사용합니다. <a href="tier.html" lang="ja">日本語版</a></p></main></div><footer class="footer">동물원 워즈 공략 위키 (비공식 팬사이트) · <a href="privacy.html">개인정보 보호정책 (일본어)</a></footer><script src="assets/ko-nav.js?v=20261230-ko"></script><script src="data/wiki-data.js?v=20261230-ko"></script><script src="data/wiki-ko.js?v=20261230-ko"></script><script src="assets/card-sprite.js"></script><script src="data/deck-config.js?v=20261223-admin"></script><script src="assets/combo-tier.js?v=20261230-ko"></script></body></html>

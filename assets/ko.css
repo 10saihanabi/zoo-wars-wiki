@@ -1,0 +1,27 @@
+/* Korean edition: compact top navigation on narrow screens, same Wiki layout on desktop. */
+.ko-language {display:flex;gap:8px;align-items:center;justify-content:flex-end;font-size:13px;white-space:nowrap}
+.ko-language a {padding:5px 8px;min-height:24px;display:inline-flex;align-items:center}
+.ko-header {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ko-header .site-title {font-size:clamp(16px,4.5vw,24px);line-height:1.2;min-width:0}
+.ko-header .site-title small {display:block;color:#40684e;font-size:11px}
+.ko-nav-mobile {display:none}
+.ko-nav-list a[aria-current="page"] {font-weight:700;color:#305d37;text-decoration:underline;text-underline-offset:3px}
+.ko-nav-list {display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0;list-style:none}
+.ko-nav-mobile .ko-nav-list {padding:0 12px;justify-content:space-between;margin:0}
+.ko-nav-mobile a {display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:600}
+.ko-note {background:#f5f8f4;border:1px solid #d1dfd1;padding:10px 13px;border-radius:6px;font-size:13px;margin:12px 0}
+.ko-card-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:start}
+.ko-card {border:1px solid #c8d4c8;border-radius:6px;background:#fff;min-width:0;scroll-margin-top:12px}
+.ko-card summary {display:flex;gap:8px;align-items:center;padding:8px;cursor:pointer;font-weight:600;min-height:44px}
+.ko-card summary img {width:42px;height:42px;border-radius:4px;object-fit:contain;flex:none}
+.ko-card summary small {margin-left:auto;font-weight:400;font-size:11px;color:#555}
+.ko-card[open] {grid-column:span 2}
+.ko-card[open] .ko-card-detail {padding:0 12px 12px}
+.ko-card-detail p {margin:8px 0;font-size:13px}
+.ko-stats {display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0;font-size:13px}
+.ko-stats dt,.ko-stats dd {margin:0;padding:3px;background:#f5f7f4}
+.ko-card-search {width:min(360px,100%);box-sizing:border-box;padding:10px;margin-bottom:12px}
+.ko-card[hidden] {display:none!important}
+.ko-card-target {outline:2px solid #3b824b;outline-offset:2px}
+@media(max-width:760px){.ko-nav-mobile {display:block;background:#fff;border-top:1px solid #d6dfd6}.ko-layout .sidebar{display:none}.ko-layout .content{order:0}.ko-layout {padding:10px;gap:10px}.ko-header{padding:10px 12px}.ko-card-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.ko-nav-mobile a{font-size:12px}.ko-header{gap:4px}.ko-language{font-size:12px;gap:2px}.ko-card summary img{width:34px;height:34px}.ko-card[open]{grid-column:1/-1}}

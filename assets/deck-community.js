@@ -1,7 +1,9 @@
 (() => {
   'use strict';
+  const t = (text) => window.ZOO_KO?.t(text) ?? text;
+  const korean = document.documentElement.lang === 'ko';
   const $ = (id) => document.getElementById(id);
-  const source = window.ZOO_WIKI.cards.map((c) => ({ ...c }));
+  const source = window.ZOO_WIKI.cards.map((c) => korean ? window.ZOO_KO.card(c) : ({ ...c }));
   const cards = new Map(source.map((c) => [c.slug, c]));
   // 初期編成の6枚。カードの識別名は data/wiki-data.js の slug を使います。
   const initial = ['nezumi', 'koumori', 'saru', 'usagi', 'shirokuma', 'ringo'];
@@ -17,12 +19,12 @@
     'counter',
   ];
   const labels = {
-    concept: '特徴・勝ち筋',
-    early: '序盤',
-    mid: '中盤',
-    late: '終盤',
-    combo: 'コンボ',
-    counter: '苦手な相手・対策',
+    concept: t('特徴・勝ち筋'),
+    early: t('序盤'),
+    mid: t('中盤'),
+    late: t('終盤'),
+    combo: t('コンボ'),
+    counter: t('苦手な相手・対策'),
   };
   const key = 'zoo-deck-draft-v1';
   let slots = initial.slice(),
@@ -65,13 +67,13 @@
   }
   const finder = !!$('finderCards');
   // 五角形の項目。保存済みの評価と対応するため、順番は変えないでください。
-  const axes = ['攻撃', '防御', '奇襲', '制圧', '見栄え'];
+  const axes = [t('攻撃'), t('防御'), t('奇襲'), t('制圧'), t('見栄え')];
   const hints = [
-    '相手の城を攻める力',
-    '自分の城を守る力',
-    '不意を突く力',
-    '盤面を押さえる力',
-    '並べたときの好み',
+    t('相手の城を攻める力'),
+    t('自分の城を守る力'),
+    t('不意を突く力'),
+    t('盤面を押さえる力'),
+    t('並べたときの好み'),
   ];
   const isRadar = (a) =>
     Array.isArray(a) &&
@@ -181,7 +183,7 @@
       const wrap = make('div', 'deck-slot');
       const b = make('button', i === active ? 'active' : '');
       b.type = 'button';
-      b.setAttribute('aria-label', id ? cards.get(id).name : '空の編成枠');
+      b.setAttribute('aria-label', id ? cards.get(id).name : t('空の編成枠'));
       b.setAttribute('aria-pressed', String(i === active));
       b.append(icon(id));
       b.draggable = Boolean(id);
@@ -208,10 +210,10 @@
       });
       const inp = make('input');
       inp.type = 'text';
-      inp.placeholder = '役割';
+      inp.placeholder = t('役割');
       inp.maxLength = 80;
       inp.value = roles[i];
-      inp.setAttribute('aria-label', 'カードの役割');
+      inp.setAttribute('aria-label', t('カードの役割'));
       inp.addEventListener('input', () => (roles[i] = inp.value));
       wrap.append(b, inp);
       root.append(wrap);
@@ -270,7 +272,7 @@
     const c = cards.get(id);
     if (!c) return;
     const dialog = make('dialog');
-    dialog.setAttribute('aria-label', c.name + 'のカード情報');
+    dialog.setAttribute('aria-label', c.name + t('のカード情報'));
     Object.assign(dialog.style, {
       maxWidth: 'min(420px, 90vw)',
       width: '100%',
@@ -283,18 +285,18 @@
       maxHeight: '85vh',
       overflow: 'auto',
     });
-    const close = make('button', '', '閉じる');
+    const close = make('button', '', t('閉じる'));
     close.type = 'button';
     close.onclick = () => dialog.close();
     const title = make('h3', '', c.name);
     dialog.append(close, title, icon(id));
     const stats = make('dl');
     for (const [label, value] of [
-      ['コスト', c.cost],
-      ['体力', c.hp],
-      ['ダメージ', c.damage],
-      ['毎秒ダメージ', c.dps],
-      ['移動速度', c.speed],
+      [t('コスト'), c.cost],
+      [t('体力'), c.hp],
+      [t('ダメージ'), c.damage],
+      [t('毎秒ダメージ'), c.dps],
+      [t('移動速度'), c.speed],
     ]) {
       if (value != null && value !== '—') {
         stats.append(make('dt', '', label), make('dd', '', String(value)));
@@ -303,10 +305,10 @@
     dialog.append(stats);
     if (c.desc) dialog.append(make('p', '', c.desc));
     if (c.extra && c.extra !== '—') dialog.append(make('p', '', c.extra));
-    const link = make('a', '', '詳しい攻略情報を見る');
-    link.href = encodeURIComponent(id) + '.html';
+    const link = make('a', '', t('詳しい攻略情報を見る'));
+    link.href = korean ? 'ko-cards.html#' + encodeURIComponent(id) : encodeURIComponent(id) + '.html';
     dialog.append(link);
-    const search = make('button', '', 'このカードを含むデッキを探す');
+    const search = make('button', '', t('このカードを含むデッキを探す'));
     search.type = 'button';
     search.style.display = 'block';
     search.style.marginTop = '12px';
@@ -331,11 +333,11 @@
   function postView(d, expanded = false) {
     const box = make('article', 'deck-post');
     box.append(
-      make('h3', '', d.title || '無題'),
+      make('h3', '', d.title || t('無題')),
       make(
         'p',
         'deck-meta',
-        [d.author || '匿名', d.version ? 'Ver. ' + d.version : '', d.publishedAt || '']
+        [d.author || t('匿名'), d.version ? 'Ver. ' + d.version : '', d.publishedAt || '']
           .filter(Boolean)
           .join(' / ')
       )
@@ -345,7 +347,7 @@
       const c = make('div', 'deck-slot');
       const b = make('button');
       b.type = 'button';
-      b.title = cards.get(id).name + 'のカード情報を見る';
+      b.title = cards.get(id).name + t('のカード情報を見る');
       b.setAttribute('aria-label', b.title);
       b.append(icon(id, !expanded));
       b.onclick = () => showCardInfo(id);
@@ -353,63 +355,63 @@
       row.append(c);
     });
     box.append(row);
-    if (finder) box.querySelector('.deck-meta').append(' ／ 平均コスト ' + avg(d).toFixed(1));
+    if (finder) box.querySelector('.deck-meta').append(t(' ／ 平均コスト ') + avg(d).toFixed(1));
     const detail = make('details', 'deck-post-details');
     detail.open = expanded;
-    detail.append(make('summary', '', 'デッキ詳細を見る'));
+    detail.append(make('summary', '', t('デッキ詳細を見る')));
     if (isRadar(d.radar)) {
       const figure = make('figure', 'post-radar');
       figure.append(
         radar(d.radar),
-        make('figcaption', '', d.radarByAdmin ? '管理人の評価' : '投稿者の評価')
+        make('figcaption', '', d.radarByAdmin ? t('管理人の評価') : t('投稿者の評価'))
       );
       detail.append(figure);
     }
     if (d.roles?.some(Boolean)) {
-      detail.append(make('h4', '', 'カードの役割'));
+      detail.append(make('h4', '', t('カードの役割')));
       d.cards.forEach((id, i) => {
         if (d.roles[i])
-          detail.append(make('p', '', (cards.get(id)?.name || '未選択') + '：' + d.roles[i]));
+          detail.append(make('p', '', (cards.get(id)?.name || t('未選択')) + '：' + d.roles[i]));
       });
     }
     for (const [f, label] of Object.entries(labels)) {
       if (d[f]) detail.append(make('h4', '', label), make('p', '', d[f]));
     }
     if (detail.childElementCount === 1)
-      detail.append(make('p', 'small', '詳細コメントはありません。'));
+      detail.append(make('p', 'small', t('詳細コメントはありません。')));
     if (!expanded && window.publishedDecks?.has(d.id)) {
-      const permalink = make('a', '', 'このデッキの個別ページ →');
+      const permalink = make('a', '', t('このデッキの個別ページ →'));
       permalink.href = 'deck-' + d.id + '.html';
       detail.append(permalink);
     }
     if (d.id && !expanded) {
       const actions = make('div', 'deck-post-tools');
-      const edit = make('button', '', '編集');
+      const edit = make('button', '', t('編集'));
       edit.type = 'button';
       edit.onclick = () => {
         if (!canEdit(d)) {
           edit.hidden = true;
-          window.alert('編集可能期間（投稿から1時間）が終了しました。');
+          window.alert(t('編集可能期間（投稿から1時間）が終了しました。'));
           return;
         }
         if (
           !window.confirm(
-            '投稿から1時間以内のみ編集できます。編集は原則として投稿者本人が行ってください。編集履歴は管理人に記録されます。編集しますか？'
+            t('投稿から1時間以内のみ編集できます。編集は原則として投稿者本人が行ってください。編集履歴は管理人に記録されます。編集しますか？')
           )
         )
           return;
         $('deckIntro').open = true;
         load(d);
         editing = { id: d.id, editableUntil: d.editableUntil };
-        $('submitDeck').textContent = '変更を保存する';
+        $('submitDeck').textContent = t('変更を保存する');
         $('cancelDeckEdit').hidden = false;
-        status.textContent = '編集中：' + (d.title || '無題');
+        status.textContent = t('編集中：') + (d.title || t('無題'));
         form.scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
-      const del = make('button', '', '削除申請');
+      const del = make('button', '', t('削除申請'));
       del.type = 'button';
       del.onclick = () => {
-        const reason = window.prompt('削除を希望する理由を入力してください。管理人が確認します。');
+        const reason = window.prompt(t('削除を希望する理由を入力してください。管理人が確認します。'));
         if (!reason || !reason.trim()) return;
         sendDeck({ action: 'deleteRequest', id: d.id, reason: reason.trim().slice(0, 1000) });
       };
@@ -441,14 +443,14 @@
     };
     add(
       'v:' + currentVersion,
-      'Ver. ' + currentVersion + '（現行・' + counts.get(currentVersion) + '件）'
+      'Ver. ' + currentVersion + t('（現行・') + counts.get(currentVersion) + t('件）')
     );
     const older = [...counts.keys()]
       .filter((v) => v && v !== currentVersion)
       .sort((a, b) => b.localeCompare(a, 'ja', { numeric: true }));
-    for (const v of older) add('v:' + v, 'Ver. ' + v + '（' + counts.get(v) + '件）');
-    if (counts.has('')) add('v:', 'バージョン未記入（' + counts.get('') + '件）');
-    add('all', 'すべてのバージョン（' + posts.length + '件）');
+    for (const v of older) add('v:' + v, 'Ver. ' + v + '（' + counts.get(v) + t('件）'));
+    if (counts.has('')) add('v:', t('バージョン未記入（') + counts.get('') + t('件）'));
+    add('all', t('すべてのバージョン（') + posts.length + t('件）'));
     versionFilter.value = 'v:' + currentVersion;
   }
   let expiryTimer;
@@ -472,7 +474,7 @@
       .normalize('NFKC')
       .toLowerCase()
       .replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 96));
-  const finderURL = (card) => 'find-decks.html' + (card ? '?card=' + encodeURIComponent(card) : '');
+  const finderURL = (card) => (korean ? 'ko-find-decks.html' : 'find-decks.html') + (card ? '?card=' + encodeURIComponent(card) : '');
   function resetResults() {
     postLimit = pageSize;
     renderPosts();
@@ -524,7 +526,7 @@
     if (finder && $('filterState')) {
       const filtered = $('deckSearch').value.trim() !== '' || $('sortDeck').value !== 'new' ||
         (hasList && versionFilter.value !== 'v:' + currentVersion);
-      $('filterState').textContent = filtered ? '（設定中）' : '';
+      $('filterState').textContent = filtered ? t('（設定中）') : '';
       $('clearFinder').parentElement.hidden = !selected.size && !filtered;
     }
     if (!hasList) return;
@@ -542,7 +544,7 @@
           d.author,
           ...Object.keys(labels).map((k) => d[k]),
           ...(d.roles || []),
-          ...d.cards.map((id) => cards.get(id).name),
+          ...d.cards.flatMap((id) => [cards.get(id).name, cards.get(id).jaName || ""]),
         ].join(' ')
       );
       return words.every((word) => text.includes(word));
@@ -554,17 +556,17 @@
     const visible = found.slice(0, postLimit);
     $('listStatus').textContent =
       visible.length +
-      '件表示 / ' +
+      t('件表示 / ') +
       found.length +
-      '件（' +
-      (sort ? sort.selectedOptions[0].textContent : '新着順') +
+      t('件（') +
+      (sort ? sort.selectedOptions[0].textContent : t('新着順')) +
       '）';
     for (const d of visible) root.append(postView(d));
     if (finder && found.length > visible.length) {
       const more = make(
         'button',
         '',
-        'さらに表示（残り' + (found.length - visible.length) + '件）'
+        t('さらに表示（残り') + (found.length - visible.length) + t('件）')
       );
       more.type = 'button';
       more.className = 'deck-more';
@@ -576,9 +578,9 @@
     }
     scheduleExpiry();
     if (!found.length) {
-      const empty = make('p', 'small', '条件に合うデッキがありません。');
+      const empty = make('p', 'small', t('条件に合うデッキがありません。'));
       if (v !== 'all') {
-        const all = make('button', 'use-deck', '全バージョンで探す');
+        const all = make('button', 'use-deck', t('全バージョンで探す'));
         all.type = 'button';
         all.onclick = () => {
           versionFilter.value = 'all';
@@ -615,30 +617,30 @@
     $('saveDeck').onclick = () => {
       try {
         localStorage.setItem(key, JSON.stringify(read()));
-        status.textContent = 'この端末に下書きを保存しました。';
+        status.textContent = t('この端末に下書きを保存しました。');
       } catch {
-        status.textContent = '下書きの保存に失敗しました。';
+        status.textContent = t('下書きの保存に失敗しました。');
       }
     };
     $('copyDeck').onclick = async () => {
       const d = read();
       if (!valid(d)) {
-        status.textContent = '異なるカードを6枚配置してください。';
+        status.textContent = t('異なるカードを6枚配置してください。');
         return;
       }
       const url = new URL(location.href);
       url.hash = 'deck=' + encodeURIComponent(JSON.stringify(d));
       try {
         await navigator.clipboard.writeText(url.href);
-        status.textContent = '共有URLをコピーしました。公開一覧への掲載ではありません。';
+        status.textContent = t('共有URLをコピーしました。公開一覧への掲載ではありません。');
       } catch {
-        window.prompt('共有URLをコピーしてください', url.href);
+        window.prompt(t('共有URLをコピーしてください'), url.href);
       }
     };
   }
   function sendDeck(d) {
     if (!endpoint) {
-      status.textContent = '投稿受付は準備中です。';
+      status.textContent = t('投稿受付は準備中です。');
       return;
     }
     try {
@@ -657,35 +659,35 @@
     f.submit();
     f.remove();
     status.textContent =
-      '別タブの処理結果を確認してください。公開一覧は再読み込みすると更新されます。';
+      t('別タブの処理結果を確認してください。公開一覧は再読み込みすると更新されます。');
   }
   if (form) {
-    const cancel = make('button', '', '編集を終了');
+    const cancel = make('button', '', t('編集を終了'));
     cancel.type = 'button';
     cancel.id = 'cancelDeckEdit';
     cancel.hidden = true;
     $('submitDeck').after(cancel);
     cancel.onclick = () => {
       editing = null;
-      $('submitDeck').textContent = '投稿する';
+      $('submitDeck').textContent = t('投稿する');
       cancel.hidden = true;
-      status.textContent = '編集モードを終了しました。入力内容は残っています。';
+      status.textContent = t('編集モードを終了しました。入力内容は残っています。');
     };
     form.onsubmit = (e) => {
       e.preventDefault();
       const d = read();
       if (!valid(d)) {
-        status.textContent = '異なるカードを6枚配置してください。';
+        status.textContent = t('異なるカードを6枚配置してください。');
         return;
       }
       if (!endpoint) {
-        status.textContent = '投稿受付は準備中です。';
+        status.textContent = t('投稿受付は準備中です。');
         return;
       }
       if (editing) {
         if (!canEdit(editing)) {
           status.textContent =
-            '編集可能期間（投稿から1時間）が終了しました。編集を終了してください。';
+            t('編集可能期間（投稿から1時間）が終了しました。編集を終了してください。');
           return;
         }
         sendDeck({ ...d, action: 'edit', id: editing.id });
@@ -706,9 +708,9 @@
     if (!recentList) return;
     const decks = posts.slice(0, 3).map((deck) => ({
       date: deck.publishedAt || '',
-      kind: 'デッキ投稿',
-      label: deck.title || '無題',
-      author: deck.author || '匿名',
+      kind: t('デッキ投稿'),
+      label: deck.title || t('無題'),
+      author: deck.author || t('匿名'),
       href: '#community-decks',
     }));
     const entries = [...recentWiki, ...decks]
@@ -718,7 +720,7 @@
     const clip = recentList.latestClip;
     if (clip) {
       const entry = {
-        kind: '小ネタ動画' + (clip.unread ? ' NEW' : ''),
+        kind: t('小ネタ動画') + (clip.unread ? ' NEW' : ''),
         label: clip.title,
         author: clip.author,
         href: 'clips.html#clip-' + encodeURIComponent(clip.id),
@@ -750,7 +752,7 @@
     url.search = new URLSearchParams({ action: 'wikiRead', page: 'trivia.html' });
     fetch(url)
       .then((response) => {
-        if (!response.ok) throw new Error('公開データを取得できません');
+        if (!response.ok) throw new Error(t('公開データを取得できません'));
         return response.text();
       })
       .then((body) => {
@@ -763,7 +765,7 @@
                 .filter((article) => /^[a-f0-9-]{36}$/.test(article.id))
                 .map((article) => ({
                   date: article.date || '',
-                  kind: '豆知識の投稿',
+                  kind: t('豆知識の投稿'),
                   label: article.title,
                   href: 'wiki-page.html?id=' + article.id,
                 }))
@@ -771,8 +773,8 @@
           ...(Array.isArray(edits)
             ? edits.map((edit) => ({
                 date: edit.date || '',
-                kind: 'Wiki編集',
-                label: '豆知識',
+                kind: t('Wiki編集'),
+                label: t('豆知識'),
                 href: 'trivia.html',
               }))
             : []),
@@ -856,17 +858,17 @@
   async function refreshDecks() {
     if (loadingList) return;
     loadingList = true;
-    listNotice.textContent = '公開デッキを読み込み中…';
+    listNotice.textContent = t('公開デッキを読み込み中…');
     if (finder && !hasList) {
       versionFilter.disabled = true;
-      versionFilter.replaceChildren(make('option', '', '読み込み中…'));
+      versionFilter.replaceChildren(make('option', '', t('読み込み中…')));
     }
     try {
       let data;
       try {
         data = await fetchDecks();
       } catch {
-        listNotice.textContent = '投稿一覧を再取得しています…';
+        listNotice.textContent = t('投稿一覧を再取得しています…');
         await new Promise((resolve) => setTimeout(resolve, 800));
         data = await scriptDecks();
       }
@@ -885,14 +887,14 @@
         } catch {}
       }
       if (finder && !hasList)
-        versionFilter.replaceChildren(make('option', '', '取得できませんでした'));
-      const retry = make('button', '', '一覧を再読み込み');
+        versionFilter.replaceChildren(make('option', '', t('取得できませんでした')));
+      const retry = make('button', '', t('一覧を再読み込み'));
       retry.type = 'button';
       retry.onclick = refreshDecks;
       listNotice.replaceChildren(
         hasList
-          ? '更新できないため、前回の一覧を表示しています。 '
-          : '投稿一覧を取得できませんでした。 ',
+          ? t('更新できないため、前回の一覧を表示しています。 ')
+          : t('投稿一覧を取得できませんでした。 '),
         retry
       );
     } finally {
@@ -903,9 +905,9 @@
   else {
     if (finder) {
       versionFilter.disabled = true;
-      versionFilter.replaceChildren(make('option', '', '準備中'));
+      versionFilter.replaceChildren(make('option', '', t('準備中')));
     }
-    listStatus.textContent = '投稿受付・公開一覧は準備中です。';
+    listStatus.textContent = t('投稿受付・公開一覧は準備中です。');
   }
   if (form) {
     try {
