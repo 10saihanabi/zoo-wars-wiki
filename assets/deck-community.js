@@ -216,7 +216,6 @@
       wrap.append(b, inp);
       root.append(wrap);
     });
-    $('deckHint').textContent = 'カードを選ぶと選択中の枠に配置します。';
     const list = $('deckCards');
     list.replaceChildren();
     source.forEach((c) => {
@@ -504,7 +503,7 @@
       });
       $('selectedNames').textContent = selected.size
         ? [...selected].map((id) => cards.get(id).name).join(' ＋ ')
-        : 'カード指定なし';
+        : '';
       const url = new URL(location.href);
       url.searchParams.delete('card');
       selected.forEach((id) => url.searchParams.append('card', id));
@@ -522,6 +521,12 @@
     refreshSelection();
   }
   function renderPosts() {
+    if (finder && $('filterState')) {
+      const filtered = $('deckSearch').value.trim() !== '' || $('sortDeck').value !== 'new' ||
+        (hasList && versionFilter.value !== 'v:' + currentVersion);
+      $('filterState').textContent = filtered ? '（設定中）' : '';
+      $('clearFinder').parentElement.hidden = !selected.size && !filtered;
+    }
     if (!hasList) return;
     const q = finder ? $('deckSearch').value.trim().toLowerCase() : '',
       root = $('deckPosts'),

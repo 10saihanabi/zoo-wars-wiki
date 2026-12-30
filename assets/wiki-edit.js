@@ -92,7 +92,8 @@
     const panel = el('section', undefined, 'wiki-edit-panel');
     panel.hidden = true;
     const heading = main.querySelector('h1');
-    if (heading) heading.after(tools, panel);
+    if (page === 'clips.html' || page === 'tier.html') main.append(tools, panel);
+    else if (heading) heading.after(tools, panel);
     else main.prepend(tools, panel);
     const extraSection = el('section', undefined, 'wiki-community-extra');
     extraSection.hidden = true;

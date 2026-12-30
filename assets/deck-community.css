@@ -548,3 +548,25 @@
 #deckIntro>form,#deckIntro>#deckPreview {
   padding: 0 12px 12px;
 }
+
+.deck-help-link {
+  float: right;
+  font-size: 14px;
+  font-weight: normal;
+  padding: 4px;
+}
+.deck-panel .deck-card-title {
+  margin: 12px 0 6px;
+}
+.deck-panel .deck-slots + .deck-actions {
+  margin: 8px 0;
+}
+.finder-chosen[hidden] {
+  display: none;
+}
+.finder-options summary, #deck-help summary {
+  cursor: pointer;
+  padding: 8px 0;
+  color: #254c35;
+  font-size: 14px;
+}

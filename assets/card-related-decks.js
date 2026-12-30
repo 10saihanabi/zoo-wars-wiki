@@ -195,7 +195,7 @@
     const { total, rows } = aggregate(cards, data, filter?.value || 'v:' + currentVersion);
     const caution = limited ? '取得上限のため最新200件を対象に集計しています。' : '';
     if (table) {
-      summary.textContent = '集計対象 ' + total + '件';
+      summary.textContent = '投稿デッキ ' + total + '件';
       info.textContent = (total ? '' : 'このバージョンの公開デッキはありません。') + caution;
       table.hidden = !total;
       table.tBodies[0].replaceChildren(...(total ? rows.map(rowFor) : []));

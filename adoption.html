@@ -157,11 +157,9 @@
       <aside class="sidebar"></aside>
       <main class="content">
         <nav class="crumb"><a href="./">トップ</a> &gt; カード採用率</nav>
-        <h1>カード採用率ランキング</h1>
-        <p class="small">Wikiの<a href="./#community-decks">みんなのデッキ</a>で、各カードを採用した公開デッキの割合です。実際の対戦での使用率や勝率とは異なります。</p>
+        <h1>カード採用率</h1>
         <div class="rates-controls">
-          <label for="rates-version">ゲームバージョン</label>
-          <select id="rates-version" disabled></select>
+          <select aria-label="ゲームバージョン" id="rates-version" disabled></select>
           <strong id="rates-total"></strong>
         </div>
         <div id="rates-status" role="status">公開デッキを読み込み中…</div>
@@ -176,7 +174,11 @@
           </thead>
           <tbody></tbody>
         </table>
-        <p class="small">採用率 ＝ カードを含む公開デッキ数 ÷ 集計対象の公開デッキ総数 × 100。採用数が同じカードは同順位です。</p>
+        <details>
+          <summary>集計方法について</summary>
+          <p><a href="./#community-decks">みんなのデッキ</a>の公開デッキのうち、そのカードを含む割合です。実際の対戦での使用率や勝率とは異なります。</p>
+          <p>採用率 ＝ 採用デッキ数 ÷ 集計対象の公開デッキ数 × 100。採用数が同じカードは同順位です。</p>
+        </details>
       <!-- public:start -->
 <details class="snapshot"><summary>採用率の集計（Ver.1.5.1・公開31件・毎日更新）</summary>
 <table><thead><tr><th>順位</th><th>カード</th><th>採用率</th><th>件数</th></tr></thead><tbody><tr><td>1</td><td><a href="ringo.html">リンゴ</a></td><td>64.5%</td><td>20</td></tr>
@@ -211,6 +213,6 @@
     <script src="data/wiki-data.js?v=20261218-weekly"></script>
     <script src="assets/card-sprite.js?v=20261218-cards"></script>
     <script src="data/deck-config.js?v=20261223-admin"></script>
-    <script src="assets/card-related-decks.js?v=20261223-admin"></script>
+    <script src="assets/card-related-decks.js?v=20261230-ui"></script>
   </body>
 </html>

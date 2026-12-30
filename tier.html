@@ -299,9 +299,13 @@
       <aside class="sidebar"></aside>
       <main class="content">
         <h1>組み合わせTier表</h1>
-        <p>合計コストに対する強さを評価します。コンボをタップして投票できます。隔日集計で、↑か↓が単独最多ならTierが1段階動きます。</p>
+        <p class="small">コストに対する強さで評価</p>
+        <p id="tier-mode" class="small" role="status">共有データを確認中…</p>
+        <!-- ランクごとの配置は assets/combo-tier.js で作ります。 -->
+        <div id="tier-board"></div>
         <details class="tier-guide">
-          <summary>S〜Dの評価の目安</summary>
+          <summary>評価基準・投票ルール</summary>
+          <p>組み合わせをタップして、↑か↓で投票。2日に1回の集計で、どちらかが単独最多なら、その方向に1段階移動します。</p>
           <dl>
             <dt>S</dt>
             <dd>合計コストに対して非常に強く、多くの場面で大きな有利を取れる。</dd>
@@ -315,12 +319,8 @@
             <dd>コストに見合う有利を取りにくい。</dd>
           </dl>
         </details>
-        <p id="tier-mode" class="small" role="status">共有データを確認中…</p>
-        <!-- ランクごとの配置は assets/combo-tier.js で作ります。 -->
-        <div id="tier-board"></div>
         <h2 id="tier-form-title">組み合わせを追加</h2>
-        <p>① Tierとカードを選ぶ（順不同）　② 配置</p>
-        <p class="small">1〜2種類・合計2体以上。選んだアイコンをタップすると1体減らせます。配置・更新後は1時間編集できます。</p>
+        <p class="small">Tierとカードを選択（1〜2種類・合計2体以上）</p>
         <div class="tier-controls" id="tier-control">
           <span id="tier-picks" class="tier-picks"></span>
           <span id="tier-pick-cost" class="small tier-cost" title="合計コスト" aria-live="polite"></span>
@@ -331,6 +331,11 @@
         </div>
         <p id="tier-status" class="small" role="status"></p>
         <div id="tier-cards" class="tier-cards"></div>
+        <details class="tier-guide">
+          <summary>配置・編集の方法</summary>
+          <p>Tierとカードはどちらからでも選べます。同じカードを複数回タップすると追加、選択済みのアイコンをタップすると1体減ります。</p>
+          <p>「Tier表に配置」で登録。配置・更新から1時間は、表の組み合わせをタップして編集できます。</p>
+        </details>
       <!-- public:start -->
 <details class="snapshot"><summary>組み合わせを文字で見る（全26組・毎日更新）</summary>
 <p>投稿・投票による評価です。矢印は出す順番を表します。</p><h3>Sランク</h3>登録なし
@@ -342,6 +347,7 @@
 </main>
     </div>
     <footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
+    <script data-wiki-editor src="assets/wiki-edit.js?v=20261230-ui"></script>
     <script src="assets/common-menu.js?v=20261223-video"></script>
     <script src="data/wiki-data.js?v=20261218-weekly"></script>
     <script src="assets/card-sprite.js"></script>

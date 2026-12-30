@@ -13,7 +13,7 @@
       }
     </script>
     <link rel="stylesheet" href="assets/style.css?v=20261217-bear2">
-    <link rel="stylesheet" href="assets/deck-community.css?v=20261224-simple">
+    <link rel="stylesheet" href="assets/deck-community.css?v=20261230-ui">
     <style>
       main.content .wiki-edit-tools, main.content .wiki-edit-panel {
         display: none;
@@ -190,17 +190,19 @@
             <a href="clips.html"><span aria-hidden="true" style="margin-right:4px;font-size:10px">▶</span>小ネタ動画</a>
           </nav>
         </div>
-        <p>枠を選び、カードをタップして配置します。<span class="deck-desktop-tip">PCではドラッグ＆ドロップも使えます。</span></p>
         <section class="deck-panel">
-          <h2>編成</h2>
+          <h2>編成 <a class="deck-help-link" href="#deck-help">使い方</a></h2>
           <div id="deckSlots" class="deck-slots"></div>
-          <p id="deckHint" role="status" class="small"></p>
           <div class="deck-actions">
             <button id="resetDeck" type="button">初期編成に戻す</button>
             <button id="clearDeck" type="button">全解除</button>
           </div>
-          <h2>カード一覧</h2>
+          <h2 class="deck-card-title">カード一覧</h2>
           <div id="deckCards" class="deck-cards"></div>
+          <details id="deck-help">
+            <summary>デッキメーカーの使い方</summary>
+            <p>入れ替えたい枠を選び、カード一覧からカードをタップ。<span class="deck-desktop-tip">PCではドラッグ＆ドロップも使えます。</span></p>
+          </details>
         </section>
         <!-- 投稿フォーム。入力欄の name は保存データと対応します。 -->
         <details id="deckIntro">
@@ -303,6 +305,11 @@
     <script src="assets/card-sprite.js"></script>
     <script src="data/deck-config.js?v=20261223-admin"></script>
     <script src="assets/published-decks.js"></script>
-    <script src="assets/deck-community.js?v=20261229-recent"></script>
+    <script src="assets/deck-community.js?v=20261230-ui"></script>
+    <script>
+      document.querySelector('.deck-help-link').addEventListener('click', () => {
+        document.getElementById('deck-help').open = true;
+      });
+    </script>
   </body>
 </html>

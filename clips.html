@@ -54,10 +54,16 @@
         justify-content: space-between;
         gap: 6px 12px;
         flex-wrap: wrap;
-        margin: 8px 0 14px;
+        margin: 8px 0;
+        border-bottom: 3px double #777;
+        padding-bottom: 6px;
       }
 
-      .clip-intro .lead {
+      .clip-intro h1 {
+        flex: 1;
+        border: 0;
+        padding: 0;
+        font-size: clamp(18px, 5.8vw, 26px);
         margin: 0;
       }
 
@@ -353,10 +359,9 @@
       <aside class="sidebar"></aside>
       <main class="content">
         <nav class="crumb"><a href="./">トップ</a> &gt; 小ネタ動画</nav>
-        <h1>小ネタ動画</h1>
         <div class="clip-intro">
-          <p class="lead">対戦中のちょっとした発見を短い動画で紹介します。</p>
-          <button class="clip-button" type="button" id="clip-open" aria-haspopup="dialog">＋ 動画を投稿する</button>
+          <h1>小ネタ動画</h1>
+          <button class="clip-button" type="button" id="clip-open" aria-haspopup="dialog">＋ 投稿する</button>
         </div>
         <dialog id="clip-upload" aria-labelledby="clip-title">
           <form id="clip-form" autocomplete="off">
@@ -413,6 +418,7 @@
       </main>
     </div>
     <footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
+    <script data-wiki-editor src="assets/wiki-edit.js?v=20261230-ui"></script>
     <script src="assets/common-menu.js?v=20261223-video"></script>
     <script src="data/clip-config.js"></script>
     <script src="assets/card-sprite.js"></script>
