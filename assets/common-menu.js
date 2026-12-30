@@ -324,12 +324,11 @@ if (!document.querySelector('link[rel~="icon"]')) {
     background:#fae3aa; color:#524012;
   }
   [data-menu-hot] { background:#ffe1dc; color:#a02616; }
-  .wiki-shortcuts { display:flex; background:#f2f8ef; }
+  .wiki-shortcuts { display:flex; background:#fff; }
   .wiki-shortcuts a {
-    flex:1; text-align:center; color:#305d37; font-weight:bold; padding:10px 0;
+    flex:1; text-align:center; color:inherit; background:#fff; font-weight:bold; padding:10px 0;
     font-size:14px;
   }
-  .wiki-shortcuts a + a { border-left:1px solid #c9d8c7; }
   .deck-wiki-menu { display: none; }
   @media (max-width: 760px) {
     .deck-wiki-menu:not(:empty) {
@@ -401,14 +400,14 @@ if (!document.querySelector('link[rel~="icon"]')) {
     const panel = document.createElement('div');
     panel.id = 'deck-wiki-links';
     panel.hidden = true;
-    // スマホの攻略メニューに動画を追加。PCは独立したリンクを残す。
+    // PCとスマホで同じ攻略メニューを使います。
     const clips = document.createElement('a');
     clips.href = 'clips.html';
     clips.textContent = '小ネタ動画';
     let strategyButton, strategyBadge;
     let activeButton;
     for (const heading of headings) {
-      const links = heading.nextElementSibling.cloneNode(true);
+      const links = heading.nextElementSibling;
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = heading.textContent;
@@ -452,11 +451,10 @@ if (!document.querySelector('link[rel~="icon"]')) {
     random.rel = 'nofollow';
     row.append(random);
 
-    const desktop = clips.cloneNode(true);
     const desktopRandom = random.cloneNode(true);
     const shortcuts = document.createElement('div');
     shortcuts.className = 'wiki-shortcuts';
-    shortcuts.append(desktop, desktopRandom);
+    shortcuts.append(desktopRandom);
     sidebarMenu.prepend(shortcuts);
     function chooseDestination() {
       const href = destinations[Math.floor(Math.random() * destinations.length)];
@@ -499,7 +497,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
         saveJSON(seenKey, ids);
       }
       const openLink = panel.querySelector('a[href="clips.html"]');
-      for (const link of [clips, desktop, openLink].filter(Boolean)) {
+      for (const link of [clips, openLink].filter(Boolean)) {
         if (!onList && fresh.length) markNew(link);
         else link.querySelector('[data-menu-new]')?.remove();
       }
