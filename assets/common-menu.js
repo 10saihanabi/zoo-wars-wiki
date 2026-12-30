@@ -324,6 +324,12 @@ if (!document.querySelector('link[rel~="icon"]')) {
     background:#fae3aa; color:#524012;
   }
   [data-menu-hot] { background:#ffe1dc; color:#a02616; }
+  .wiki-shortcuts { display:flex; background:#f2f8ef; }
+  .wiki-shortcuts a {
+    flex:1; text-align:center; color:#305d37; font-weight:bold; padding:10px 0;
+    font-size:14px;
+  }
+  .wiki-shortcuts a + a { border-left:1px solid #c9d8c7; }
   .deck-wiki-menu { display: none; }
   @media (max-width: 760px) {
     .deck-wiki-menu:not(:empty) {
@@ -337,7 +343,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
       grid-template-columns: repeat(5, auto);
       overflow-x: auto;
     }
-    .deck-wiki-headings a { justify-content:center; color:#305d37; background:#f2f8ef; }
+    .deck-wiki-headings > a:last-child { justify-content:center; color:#305d37; background:#f2f8ef; border-radius:0 7px 7px 0; }
     .deck-wiki-headings :is(button,a) {
       box-sizing: border-box;
       white-space: nowrap;
@@ -395,14 +401,26 @@ if (!document.querySelector('link[rel~="icon"]')) {
     const panel = document.createElement('div');
     panel.id = 'deck-wiki-links';
     panel.hidden = true;
+    // スマホの攻略メニューに動画を追加。PCは独立したリンクを残す。
+    const clips = document.createElement('a');
+    clips.href = 'clips.html';
+    clips.textContent = '小ネタ動画';
+    let strategyButton, strategyBadge;
     let activeButton;
     for (const heading of headings) {
-      const links = heading.nextElementSibling;
+      const links = heading.nextElementSibling.cloneNode(true);
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = heading.textContent;
+      if (links.querySelector('a[href="tier.html"]')) {
+        strategyButton = button;
+        const li = document.createElement('li');
+        li.append(clips);
+        links.append(li);
+      }
       const badge =
         links.querySelector('[data-menu-new]') || links.querySelector('[data-menu-hot]');
+      if (button === strategyButton) strategyBadge = badge;
       if (badge) button.append(badge.cloneNode(true));
 
       button.setAttribute('aria-expanded', 'false');
@@ -417,19 +435,40 @@ if (!document.querySelector('link[rel~="icon"]')) {
       });
       row.append(button);
     }
-    // 小ネタ動画は独立したリンクです。ここでスマホとPCの両方に追加します。
-    const clips = document.createElement('a');
-    clips.href = 'clips.html';
-    clips.textContent = '小ネタ動画';
-    row.lastElementChild.before(clips);
+    // 検索用の固定ページから、現在地・外部サイト・管理系のページを除く。
+    const excluded = new Set([
+      'privacy.html', 'wiki-history.html', 'updates.html', 'faq.html', 'stores.html',
+    ]);
+    const destinations = items
+      .map(([, href]) => href)
+      .filter((href) => (href === './' || /^[a-z0-9-]+\.html$/.test(href)) && !excluded.has(href))
+      .filter((href) => {
+        const canonical = (path) => path.replace(/\/index\.html$/, '/');
+        return canonical(new URL(href, document.baseURI).pathname) !== canonical(location.pathname);
+      });
+    const random = document.createElement('a');
+    random.textContent = 'ランダム';
+    random.title = 'Wiki内の別のページへ移動';
+    random.rel = 'nofollow';
+    row.append(random);
+
     const desktop = clips.cloneNode(true);
-    desktop.style.cssText =
-      'display:block;text-align:center;background:#f2f8ef;color:#305d37;font-weight:bold;padding:8px 0';
-    sidebarMenu.prepend(desktop);
+    const desktopRandom = random.cloneNode(true);
+    const shortcuts = document.createElement('div');
+    shortcuts.className = 'wiki-shortcuts';
+    shortcuts.append(desktop, desktopRandom);
+    sidebarMenu.prepend(shortcuts);
+    function chooseDestination() {
+      const href = destinations[Math.floor(Math.random() * destinations.length)];
+      random.href = desktopRandom.href = href;
+    }
+    chooseDestination();
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) chooseDestination();
+    });
     document.querySelector('.deck-shortcuts a[href="clips.html"]')?.remove();
     menu.append(row, panel);
     main.prepend(menu);
-    clips.style.position = 'relative';
     const seenKey = 'zoo-clips-seen-v1',
       cacheKey = 'zoo-clips-check-v1';
     function readJSON(key) {
@@ -459,9 +498,15 @@ if (!document.querySelector('link[rel~="icon"]')) {
         for (const id of fresh) markNew(document.getElementById('clip-' + id)?.querySelector('h2'));
         saveJSON(seenKey, ids);
       }
-      for (const link of [clips, desktop]) {
+      const openLink = panel.querySelector('a[href="clips.html"]');
+      for (const link of [clips, desktop, openLink].filter(Boolean)) {
         if (!onList && fresh.length) markNew(link);
         else link.querySelector('[data-menu-new]')?.remove();
+      }
+      if (strategyButton) {
+        strategyButton.querySelector('[data-menu-new],[data-menu-hot]')?.remove();
+        if (!onList && fresh.length) markNew(strategyButton);
+        else if (strategyBadge) strategyButton.append(strategyBadge.cloneNode(true));
       }
     }
     // 動画APIは新着順。最近の更新には先頭の公開動画だけを渡す。
