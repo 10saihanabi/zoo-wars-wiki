@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>動物園ウォーズのカード採用率ランキング｜投稿デッキを集計</title>
-    <meta name="description" content="動物園ウォーズ攻略Wikiの公開デッキから、動物と果物の採用率をゲームバージョン別に集計。各カードの順位と採用デッキ数を確認できます。">
+    <title>動物園ウォーズのカードランキング｜採用率・性能</title>
+    <meta name="description" content="動物園ウォーズのカード採用率・移動速度・攻撃力・DPS・HP・コスト効率をランキングで比較できます。">
     <link rel="canonical" href="https://10saihanabi.github.io/zoo-wars-wiki/adoption.html">
     <link rel="stylesheet" href="assets/style.css">
     <style>
@@ -27,39 +27,39 @@
         padding: 4px 8px;
       }
 
-      #rates-table {
+      :is(#rates-table,#performance-table) {
         table-layout: fixed;
         margin-top: 6px;
       }
 
-      #rates-table th,#rates-table td {
+      :is(#rates-table,#performance-table) th,:is(#rates-table,#performance-table) td {
         padding: 4px 7px;
         text-align: right;
         font-variant-numeric: tabular-nums;
       }
 
-      #rates-table :is(th,td):first-child {
+      :is(#rates-table,#performance-table) :is(th,td):first-child {
         width: 46px;
         text-align: center;
       }
 
-      #rates-table :is(th,td):nth-child(2) {
+      :is(#rates-table,#performance-table) :is(th,td):nth-child(2) {
         width: 148px;
         text-align: left;
       }
 
-      #rates-table :is(th,td):last-child {
+      :is(#rates-table,#performance-table) :is(th,td):last-child {
         width: 106px;
       }
 
-      #rates-table a {
+      :is(#rates-table,#performance-table) a {
         display: flex;
         align-items: center;
         gap: 7px;
         font-weight: bold;
       }
 
-      #rates-table img {
+      :is(#rates-table,#performance-table) img {
         width: 34px;
         height: 34px;
         object-fit: contain;
@@ -93,25 +93,25 @@
         .content h1 {
           font-size: 20px;
         }
-        #rates-table {
+        :is(#rates-table,#performance-table) {
           font-size: 12px;
         }
-        #rates-table th,#rates-table td {
+        :is(#rates-table,#performance-table) th,:is(#rates-table,#performance-table) td {
           padding: 3px;
         }
-        #rates-table :is(th,td):first-child {
+        :is(#rates-table,#performance-table) :is(th,td):first-child {
           width: 34px;
         }
-        #rates-table :is(th,td):nth-child(2) {
+        :is(#rates-table,#performance-table) :is(th,td):nth-child(2) {
           width: 108px;
         }
-        #rates-table :is(th,td):last-child {
+        :is(#rates-table,#performance-table) :is(th,td):last-child {
           width: 54px;
         }
-        #rates-table a {
+        :is(#rates-table,#performance-table) a {
           gap: 4px;
         }
-        #rates-table img {
+        :is(#rates-table,#performance-table) img {
           width: 28px;
           height: 28px;
         }
@@ -132,13 +132,18 @@
           display: none;
         }
       }
+      #adoption-panel[hidden], #performance-panel[hidden] { display: none !important; }
+      #performance-table :is(th,td):last-child { width: auto; }
+      #performance-table .rate-cell strong { min-width: 0; white-space: nowrap; }
+      #performance-table .rate-track span { background: #478357; }
+      #performance-note { margin: 8px 0; }
     </style>
   <!-- share:start -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="動物園ウォーズ攻略Wiki">
   <meta property="og:locale" content="ja_JP">
-  <meta property="og:title" content="動物園ウォーズのカード採用率ランキング｜投稿デッキを集計">
-  <meta property="og:description" content="動物園ウォーズ攻略Wikiの公開デッキから、動物と果物の採用率をゲームバージョン別に集計。各カードの順位と採用デッキ数を確認できます。">
+  <meta property="og:title" content="動物園ウォーズのカードランキング｜採用率・性能">
+  <meta property="og:description" content="動物園ウォーズのカード採用率・移動速度・攻撃力・DPS・HP・コスト効率をランキングで比較できます。">
   <meta property="og:url" content="https://10saihanabi.github.io/zoo-wars-wiki/adoption.html">
   <meta property="og:image" content="https://10saihanabi.github.io/zoo-wars-wiki/assets/share/wiki.jpg">
   <meta property="og:image:width" content="1200">
@@ -156,8 +161,22 @@
     <div class="layout">
       <aside class="sidebar"></aside>
       <main class="content">
-        <nav class="crumb"><a href="./">トップ</a> &gt; カード採用率</nav>
-        <h1>カード採用率</h1>
+        <nav class="crumb"><a href="./">トップ</a> &gt; カードランキング</nav>
+        <h1>カードランキング</h1>
+        <div class="rates-controls">
+          <label for="ranking-metric">ランキング</label>
+          <select id="ranking-metric">
+            <option value="adoption">カード採用率</option>
+            <option value="speed">移動速度</option>
+            <option value="damage">攻撃力（1回）</option>
+            <option value="dps">DPS（毎秒ダメージ）</option>
+            <option value="hp">HP（体力）</option>
+            <option value="hpCost">HP／コスト</option>
+            <option value="damageCost">攻撃力／コスト</option>
+            <option value="dpsCost">DPS／コスト</option>
+          </select>
+        </div>
+        <div id="adoption-panel">
         <div class="rates-controls">
           <select aria-label="ゲームバージョン" id="rates-version" disabled></select>
           <strong id="rates-total"></strong>
@@ -206,7 +225,17 @@
 <tr><td>22</td><td><a href="budou.html">ブドウ</a></td><td>3.2%</td><td>1</td></tr></tbody></table>
 <a href="deck-library.html">投稿デッキ一覧</a></details>
 <!-- public:end -->
-</main>
+        </div>
+        <div id="performance-panel" hidden>
+          <strong id="performance-version" class="small"></strong>
+          <table id="performance-table" aria-label="カード性能ランキング">
+            <thead><tr><th scope="col">順位</th><th scope="col">カード</th><th scope="col" id="performance-column">数値</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p id="performance-note" class="small"></p>
+          <p id="performance-unranked" class="small"></p>
+        </div>
+      </main>
     </div>
     <footer class="footer">動物園ウォーズ攻略Wiki（非公式・ファン制作）</footer>
     <script src="assets/common-menu.js?v=20261223-video"></script>
@@ -214,5 +243,6 @@
     <script src="assets/card-sprite.js?v=20261218-cards"></script>
     <script src="data/deck-config.js?v=20261223-admin"></script>
     <script src="assets/card-related-decks.js?v=20261230-ui"></script>
+    <script src="assets/card-performance-rankings.js?v=20261230"></script>
   </body>
 </html>

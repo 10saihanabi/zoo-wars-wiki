@@ -65,7 +65,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
       <ul>
         <li><a href="./">デッキメーカー</a></li>
         <li><a href="find-decks.html">デッキを探す</a></li>
-        <li><a href="adoption.html">カード採用率</a></li>
+        <li><a href="adoption.html">カードランキング<small data-menu-new>NEW</small></a></li>
       </ul>
 
       <hr>
@@ -118,7 +118,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
     ],
     ['カード一覧', 'cards.html'],
     ['デッキを探す', 'find-decks.html', 'みんなのデッキ デッキ検索 編成'],
-    ['カード採用率ランキング', 'adoption.html'],
+    ['カードランキング（採用率・性能）', 'adoption.html', 'カード採用率ランキング 移動速度 攻撃力 DPS HP コスト効率'],
     ['動物と果物の軌道', 'trajectories.html'],
     ['組み合わせTier表', 'tier.html'],
     ['ダメージ計算機', 'damage-calculator.html'],
