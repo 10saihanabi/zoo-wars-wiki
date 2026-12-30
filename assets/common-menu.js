@@ -444,6 +444,20 @@ if (!document.querySelector('link[rel~="icon"]')) {
     randomItem.append(desktopRandom);
     shortcuts.append(randomItem);
     sidebarMenu.prepend(shortcuts);
+    // GA4: ランダムリンクの利用回数を記録（遷移や外観は変えない）。
+    function trackRandomClick(menuVariant) {
+      if (navigator.doNotTrack === '1' || !window.__wikiAnalyticsLoaded || typeof window.gtag !== 'function') return;
+      window.gtag('event', 'random_click', {
+        menu_variant: menuVariant,
+        page_location: location.origin + location.pathname,
+      });
+    }
+    for (const [link, menuVariant] of [[random, 'mobile'], [desktopRandom, 'desktop']]) {
+      link.addEventListener('click', () => trackRandomClick(menuVariant));
+      link.addEventListener('auxclick', (event) => {
+        if (event.button === 1) trackRandomClick(menuVariant);
+      });
+    }
     function chooseDestination() {
       const href = destinations[Math.floor(Math.random() * destinations.length)];
       random.href = desktopRandom.href = href;
