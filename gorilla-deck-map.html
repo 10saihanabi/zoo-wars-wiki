@@ -6,6 +6,9 @@
 nav button{min-width:0}.controls,.legend,#palette{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.controls{justify-content:space-between;margin:10px 0}.legend{justify-content:center;font-size:13px;margin:8px 0}.legend b{font-size:12px}.graph{display:block}.graph section{margin-bottom:16px}.map{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:52px 12%;padding:16px;min-height:510px;align-items:center;justify-items:center;background:radial-gradient(#dde6ee 1px,transparent 1px) center/17px 17px}.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.node{position:relative;display:grid;justify-items:center;font-size:14px;font-weight:700;text-align:center;background:white;border-radius:16px;max-width:100%;padding:4px;line-height:1.35}.node img{width:50px;height:50px}.node b{margin-top:3px;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}.node em{font-style:normal;display:block}.hub{border-radius:50%;background:#193d60;color:white;padding:8px;width:126px;max-width:100%;aspect-ratio:1;align-content:center;box-shadow:0 0 0 5px #e3eef7}.hub img{width:70px;height:70px}.hub small{margin:auto;font-size:11px}.pair img{width:38px;height:38px}dialog{max-width:min(94vw,610px);border:0;border-radius:16px;color:inherit;padding:18px}dialog::backdrop{background:#102b4688}form{display:grid;gap:12px}form label{display:grid;gap:4px}input,textarea{font:inherit;padding:8px;border:1px solid #afc0d3;border-radius:7px;min-width:0;width:100%;box-sizing:border-box}#palette button{font-size:12px;padding:5px}#palette img{display:block;margin:auto}button:disabled{opacity:.5}#projects{max-width:58%}#new,#add{background:#076c61;color:white}h1{margin-top:8px}.node b[contenteditable=true]{min-width:0}.graph section:has(.map){break-inside:avoid}
 @media(max-width:620px){body{padding:10px 6px}.map{padding:8px 2px;gap:56px 7%;min-height:470px}.node{font-size:12px;padding:2px}.node b{font-size:11px;padding:4px}.node img{width:38px;height:38px}.hub img{width:46px;height:46px}.pair img{width:27px;height:27px}.controls,select,button{font-size:13px}.legend{gap:3px}.legend b{font-size:11px}.hub{width:86px}.node em{font-size:11px}nav button{font-size:10px}nav img{width:26px;height:26px}}
 @media print{.controls,dialog,nav,header,footer{display:none!important}.graph{columns:1}.map{min-height:480px}}
+.network .controls{padding:4px 14px;font-size:13px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px}.scrollmap{overflow:auto}.stage{position:relative;width:100%;aspect-ratio:1}.stage canvas{display:block;width:100%;height:auto}.stage button,.stage button:hover,.stage button[aria-pressed=true]{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;background:transparent;padding:0;border:0}.stage button:hover,.stage button:focus-visible{outline:2px solid #eaa13d}aside{background:#f4f8fc;padding:12px;overflow:auto;height:0;min-height:100%;font-size:13px}aside div{padding:9px 0;border-bottom:1px solid #dce6ef}aside b{display:block;width:fit-content;margin-top:4px;font-size:13px}aside button{font-size:12px;margin-left:8px;padding:4px}
+@media(max-width:820px){.layout{display:block}aside{height:auto;max-height:40vh;min-height:0}.network .controls span{font-size:12px}.stage{min-width:0}}
+@media print{.layout{display:block}.stage{max-width:175mm;margin:auto}.network aside,.network .controls{display:none}.network{break-inside:avoid}}
 </style>
 <header><a href="index.html">動物園ウォーズ攻略Wiki</a><a href="correlation.html">みんなの共有相関図へ</a></header>
 <div class="controls"><select id="projects" aria-label="デッキの切り替え"></select><button id="new">＋ 自分の図を作る</button></div>
@@ -27,9 +30,9 @@ const sample={
 リンゴ:[['ネズミ','牽制'],['コウモリ','牽制'],['ウサギ','牽制'],['サル','牽制かな'],['トラ','おすわりさせる']]};
 
 const q=s=>document.querySelector(s),nav=q('nav'),main=q('main'),sel=q('#target'),edit=q('#edit'),statusEl=q('#status'),projects=q('#projects');
-let active='ゴリラ',editing=false,graph=true,items=[{name:'ゴリラ軸の6枚',deck:sample}],idx=0,deck=sample;
+let active='',editing=false,graph=true,items=[{name:'ゴリラ軸の6枚',deck:sample}],idx=0,deck=sample;
 const key='zoo-deck-maps-v2',enemies=[...names,'ヒヨコ'];
-try{let saved=JSON.parse(localStorage.getItem(key));if(saved?.items?.length){items=saved.items;idx=saved.idx;deck=items[idx].deck;active=Object.keys(deck)[0]}}catch{}
+try{let saved=JSON.parse(localStorage.getItem(key));if(saved?.items?.length){items=saved.items;idx=saved.idx;deck=items[idx].deck;active=""}}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify({items,idx}));statusEl.textContent='このブラウザに保存しました。共有図には反映されません。'}catch{statusEl.textContent='保存できませんでした。画面を閉じる前に印刷してください。'}}
 function note(n,t,label){try{return localStorage.getItem((idx?'decknotes/'+idx+'/':'gorilla6-v1/')+n+'/'+t)||label}catch{return label}}
 function write(n,t,v){try{localStorage.setItem((idx?'decknotes/'+idx+'/':'gorilla6-v1/')+n+'/'+t,v)}catch{}}
@@ -79,9 +82,64 @@ let places=['','6','46','268','2468','24679','134679','1234679','12346789'][list
 list.forEach(([t,label,c],i)=>{let p=+places[i]-1,el=document.createElement('div');el.className='node'+(t.includes('+')?' pair':'');el.style.gridArea=(1+Math.floor(p/3))+'/'+(1+p%3);el.dataset.color=({bad:'#ce4851',win:'#008563',luck:'#8b52b2'})[c]||'#3979ba';
 let parts=t.split('+');el.innerHTML='<div>'+parts.map(a=>icon(a).slice(0,-a.length)).join(' + ')+'</div><em>'+parts.join('＋')+'</em><b></b>';comment(el.lastChild,n,t,label,c);m.append(el)});
 section.append(m);main.append(section);obs.observe(m);draw(m)}
+function network(){
+const own=Object.keys(deck),edges=own.flatMap(n=>deck[n].map(([t,label,c])=>({n,t,label,c:c||'plan'})));
+if(!edges.length)return false;
+const targets=[...new Set(edges.map(e=>e.t))],colors={bad:'#cd384c',win:'#00805b',luck:'#8948b0',plan:'#2768b0'};
+let size=Math.max(1000,targets.length*48),mid=size/2,scale=2;
+let section=document.createElement('section');section.className='network';section.innerHTML='<div class="controls"><span>内側が自分の6枚、外側が相手。カードを選ぶと相性を表示します。</span><button id="png">全体を画像保存</button></div><div class="layout"><div class="scrollmap"><div class="stage"><canvas></canvas></div></div><aside></aside></div>';main.append(section);
+const stage=section.querySelector('.stage'),canvas=section.querySelector('canvas'),aside=section.querySelector('aside'),ctx=canvas.getContext('2d');
+canvas.width=canvas.height=size*scale;ctx.scale(scale,scale);
+let focus=null,buttons=[],imgs={},points={},opps={};
+const polar=(i,count,r)=>{let a=2*Math.PI*i/count-Math.PI/2;return {x:mid+r*Math.cos(a),y:mid+r*Math.sin(a)}};
+let order=['ゴリラ','メロン','リンゴ','ニワトリ','ウサギ','コウモリ'].filter(n=>own.includes(n));order.push(...own.filter(n=>!order.includes(n)));
+order.forEach((n,i)=>points[n]=polar(i,6,mid*.43));
+let distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const slots=targets.map((t,i)=>polar(i,targets.length,mid-70));
+const costs=targets.map(t=>slots.map(p=>edges.filter(e=>e.t===t).reduce((sum,e)=>sum+distance(p,points[e.n]),0)));
+let pos=targets.map((_,i)=>i);
+for(let k=0;k<12;k++){let changed=false;for(let a=0;a<pos.length;a++)for(let b=0;b<a;b++){let i=pos[a],j=pos[b];if(costs[a][j]+costs[b][i]+.01<costs[a][i]+costs[b][j]){pos[a]=j;pos[b]=i;changed=true}}if(!changed)break}
+targets.forEach((t,i)=>opps[t]=slots[pos[i]]);
+let keep=e=>!focus||e[focus.field]===focus.name;
+function paint(all=false){
+let g=ctx;g.fillStyle='#fff';g.fillRect(0,0,size,size);g.lineCap='round';g.textAlign='center';g.textBaseline='middle';
+function circle(p,r,bg,stroke,width){g.beginPath();g.arc(p.x,p.y,r,0,Math.PI*2);g.fillStyle=bg;g.fill();g.lineWidth=width;g.strokeStyle=stroke;g.stroke()}
+circle({x:mid,y:mid},mid*.43+76,'#eff6fb','#e2ecf4',2);
+for(let e of [...edges].sort((a,b)=>Number(keep(a))-Number(keep(b)))){
+const a=points[e.n],b=opps[e.t],d=distance(a,b),u=(b.x-a.x)/d,v=(b.y-a.y)/d;
+let x=b.x-u*55,y=b.y-v*55;g.globalAlpha=all||keep(e)?(focus&&!all?1:.83):.06;
+g.strokeStyle=g.fillStyle=colors[e.c];g.lineWidth=focus&&!all&&keep(e)?5:3.6;
+g.setLineDash(e.t.includes('+')?[9,8]:[]);g.beginPath();g.moveTo(a.x+u*60,a.y+v*60);g.lineTo(x-u*8,y-v*8);g.stroke();g.setLineDash([]);
+g.beginPath();g.moveTo(x,y);g.lineTo(x-u*16+v*7,y-v*16-u*7);g.lineTo(x-u*16-v*7,y-v*16+u*7);g.fill()}
+g.globalAlpha=1;
+for(const {field,name,p} of buttons){
+let self=field==='n',on=focus&&focus.field===field&&focus.name===name;
+g.globalAlpha=all||on||!focus||edges.some(e=>keep(e)&&e[field]===name)?1:.34;
+circle(p,self?58:48,self?'#193d60':'white',on&&!all?'#ef9e25':self?'#fff':'#c7d7e4',on&&!all?6:3);
+let parts=name.split('+'),w=parts.length>1?38:self?67:54;
+parts.forEach((n,i)=>{let im=imgs[n];if(im?.naturalWidth)g.drawImage(im,p.x-w/2+(i-(parts.length-1)/2)*36,p.y-w/2-10,w,w)});
+g.font='bold '+(parts.length>1?16:19)+'px sans-serif';g.fillStyle=self?'white':'#193d60';g.fillText(name.replace('+','＋'),p.x,p.y+(self?33:24),self?104:90)}
+g.globalAlpha=1;
+}
+function detail(){
+aside.replaceChildren();let title=document.createElement('strong');title.textContent=focus?(focus.field==='n'?'自分の':'相手の')+focus.name:own.length+'枚の相性・'+edges.length+'件';aside.append(title);
+if(focus){let reset=document.createElement('button');reset.textContent='全体に戻す';reset.onclick=()=>select(null);aside.append(reset)}
+for(let e of edges.filter(keep)){let line=document.createElement('div'),b=document.createElement('b');line.textContent=e.n+' → '+e.t.replace('+','＋');comment(b,e.n,e.t,e.label,e.c);line.append(b);aside.append(line)}
+aside.scrollTop=0}
+function select(o){focus=o===focus?null:o;for(let a of buttons)a.btn.setAttribute('aria-pressed',a===focus);paint();detail()}
+for(let [field,set] of [['n',points],['t',opps]])for(let [name,p] of Object.entries(set)){
+let btn=document.createElement('button'),o={field,name,p,btn};buttons.push(o);btn.setAttribute('aria-label',(field==='n'?'自分の':'相手の')+name);btn.style.left=p.x/size*100+'%';btn.style.top=p.y/size*100+'%';btn.style.width=(field==='n'?120:100)/size*100+'%';btn.onclick=()=>select(o);stage.append(btn);
+for(let n of name.split('+'))if(!imgs[n]&&names.includes(n)){let im=imgs[n]=new Image();im.onload=()=>paint();im.src=window.CARD_IMAGES?.[slugs[names.indexOf(n)]]||''}}
+stage.style.minWidth=Math.max(0,size>1000?size*.62:0)+'px';
+section.querySelector('#png').onclick=async()=>{await Promise.all(Object.values(imgs).map(im=>im.decode().catch(()=>{})));paint(true);
+let out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height+216;let g=out.getContext('2d');g.fillStyle='white';g.fillRect(0,0,out.width,out.height);g.drawImage(canvas,0,110);g.textAlign='center';g.fillStyle='#193d60';g.font='bold 52px sans-serif';g.fillText(items[idx].name+' ｜ デッキ相関図',size,75,out.width-50);g.font='bold 36px sans-serif';['有利','苦手','運ゲー','作戦・条件','破線＝コンボ'].forEach((l,i)=>{g.fillStyle=['#00805b','#cd384c','#8948b0','#2768b0','#193d60'][i];g.fillText(l,(i+.5)*out.width/5,out.height-42)});
+let a=document.createElement('a');a.download=items[idx].name+'-相関図.png';a.href=out.toDataURL();a.click();paint()};
+select(null);return true}
+
 function render(){
 obs.disconnect();main.className=graph?'graph':'';q('#graph').setAttribute('aria-pressed',graph);q('#list').setAttribute('aria-pressed',!graph);
 main.replaceChildren();[...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',active===['',...Object.keys(deck)][i]));
+if(graph&&!active&&!sel.value&&network())return;
 for(const [n,rows] of Object.entries(deck)){
 if(active&&active!==n)continue;
 const list=rows.filter(r=>!sel.value||r[0].split('+').includes(sel.value));if(!list.length)continue;
