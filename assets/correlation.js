@@ -25,7 +25,7 @@
     }
     return result;
   }
-  let data=blank(),selected=null,mode='select',from=null,undo=[],redo=[],drag=null,remote=null,available=false,busy=false,dirty=false;
+  let data=blank(),selected=null,mode='select',from=null,undo=[],redo=[],drag=null,edgeDrag=null,remote=null,available=false,busy=false,dirty=false;
   const setStatus = s => $('status').textContent=s;
   const endpoint=window.ZOO_CORRELATION_CONFIG?.endpoint;
   function saveDraft(){try{localStorage.setItem(key,JSON.stringify({data,remote,dirty}));}catch{}}
@@ -74,6 +74,9 @@
       }else{text(g,0,6*n.size,n.label||'文字',{'font-size':19*n.size,fill:n.color,'font-weight':600});}
       canvas.append(g);
     }
+    const edge=selected?.type==='edge'?obj():null;
+    if(edge){const a=nodeOf(edge.from),b=nodeOf(edge.to);if(a&&b){for(const [side,p] of [['from',boundary(a,b)],['to',boundary(b,a)]]){const h=el('circle',{cx:p[0],cy:p[1],r:12,fill:'white',stroke:'#2563eb','stroke-width':3,'data-endpoint':side,'data-export-hide':'true',style:'cursor:grab;touch-action:none'});canvas.append(h);}}}
+    if(edgeDrag?.p){const e=data.edges.find(e=>e.id===edgeDrag.id),n=e&&nodeOf(e[edgeDrag.side==='from'?'to':'from']);if(n)canvas.append(el('line',{x1:n.x,y1:n.y,x2:edgeDrag.p.x,y2:edgeDrag.p.y,stroke:'#2563eb','stroke-width':3,'stroke-dasharray':'6 4','pointer-events':'none','data-export-hide':'true'}));}
     if(!data.nodes.length){text(canvas,W/2,H/2,'下のカードをタップして追加',{'font-size':24,fill:'#8b9baa','data-export-hide':'true'});}
   }
   function render(){draw();const o=obj(),isEdge=selected?.type==='edge';$('inspector').hidden=!o;
@@ -94,16 +97,16 @@
   }
   canvas.ondragover=e=>e.preventDefault();canvas.ondrop=e=>{e.preventDefault();const slug=e.dataTransfer.getData('application/zoo-card');if(cards.has(slug))addCard(slug,point(e));};
   canvas.addEventListener('pointerdown',ev=>{
-    if(ev.button!==0)return;const element=ev.target.closest('[data-node],[data-edge]'),nid=element?.getAttribute('data-node'),eid=element?.getAttribute('data-edge'),p=point(ev);
+    if(ev.button!==0)return;const handle=ev.target.closest('[data-endpoint]');if(handle&&selected?.type==='edge'&&mode==='select'){edgeDrag={id:selected.id,side:handle.getAttribute('data-endpoint'),p:point(ev)};try{canvas.setPointerCapture(ev.pointerId);}catch{}ev.preventDefault();setStatus('別の素材へドラッグして矢印の接続先を変更します。');return;}const element=ev.target.closest('[data-node],[data-edge]'),nid=element?.getAttribute('data-node'),eid=element?.getAttribute('data-edge'),p=point(ev);
     if(mode==='arrow'){if(!nid)return setStatus('素材を選択してください。');if(!from){from=nid;setStatus('矢印の終点をタップしてください。');draw();return;}if(from===nid)return setStatus('別の素材を選択してください。');if(data.edges.length>=100)return setStatus('矢印は100本までです。');const ed={id:uid(),from,to:nid,label:'',color:colors[0],style:'solid'};mutate(()=>{data.edges.push(ed);selected={type:'edge',id:ed.id};});setTool('select');render();return;}
     if(mode==='text'||mode==='group'){add(mode,'',p);return;}
     selected=nid?{type:'node',id:nid}:eid?{type:'edge',id:eid}:null;
     if(nid){const n=nodeOf(nid);drag={id:nid,dx:p.x-n.x,dy:p.y-n.y,initial:copy(data),moved:false};try{canvas.setPointerCapture(ev.pointerId);}catch{}ev.preventDefault();}
     render();
   });
-  canvas.addEventListener('pointermove',ev=>{if(!drag)return;const n=nodeOf(drag.id),p=point(ev);if(!drag.moved&&Math.hypot(p.x-drag.dx-n.x,p.y-drag.dy-n.y)<3)return;drag.moved=true;n.x=clamp(p.x-drag.dx,25,W-25);n.y=clamp(p.y-drag.dy,25,H-25);draw();});
+  canvas.addEventListener('pointermove',ev=>{if(edgeDrag){edgeDrag.p=point(ev);draw();return;}if(!drag)return;const n=nodeOf(drag.id),p=point(ev);if(!drag.moved&&Math.hypot(p.x-drag.dx-n.x,p.y-drag.dy-n.y)<3)return;drag.moved=true;n.x=clamp(p.x-drag.dx,25,W-25);n.y=clamp(p.y-drag.dy,25,H-25);draw();});
   function endDrag(){if(!drag)return;if(drag.moved){undo.push(drag.initial);if(undo.length>80)undo.shift();redo=[];drag=null;changed();}else drag=null;}
-  canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
+  canvas.addEventListener('pointerup',ev=>{if(!edgeDrag)return endDrag();const d=edgeDrag;edgeDrag=null;const e=data.edges.find(e=>e.id===d.id),p=point(ev);const target=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-node]')?.getAttribute('data-node');const candidates=data.nodes.filter(n=>{const [w,h]=dims(n);return Math.abs(n.x-p.x)<=w/2+5&&Math.abs(n.y-p.y)<=h/2+5;}).sort((a,b)=>(a.type==='group')-(b.type==='group')||Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));const id=target||candidates[0]?.id;if(e&&id&&id!==e[d.side==='from'?'to':'from']&&id!==e[d.side]){mutate(()=>{e[d.side]=id;});setStatus('矢印の接続先を変更しました。');}else{render();setStatus('接続先は変更されませんでした。');}});canvas.addEventListener('pointercancel',()=>{if(edgeDrag){edgeDrag=null;render();}else endDrag();});
   for(const [id,k]of [['label','label'],['color','color'],['style','style'],['size','size']])$(id).onchange=()=>{const o=obj();if(o)mutate(()=>{o[k]=k==='size'?Number($(id).value):$(id).value;});};
   title.onchange=()=>mutate(()=>data.title=str(title.value,80));version.onchange=()=>mutate(()=>data.version=str(version.value,20));
   function clearSelection(){selected=null;from=null;}
