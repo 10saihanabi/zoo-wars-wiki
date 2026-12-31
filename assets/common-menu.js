@@ -447,6 +447,7 @@ if (!document.querySelector('link[rel~="icon"]')) {
     row.append(random);
 
     const desktopRandom = random.cloneNode(true);
+    if (desktopRandom.firstChild?.nodeType === Node.TEXT_NODE) desktopRandom.firstChild.nodeValue = 'ランダムなページへ';
     const shortcuts = document.createElement('ul');
     shortcuts.className = 'wiki-shortcuts';
     const randomItem = document.createElement('li');
