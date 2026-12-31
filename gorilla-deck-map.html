@@ -106,10 +106,14 @@ let g=ctx;g.fillStyle='#fff';g.fillRect(0,0,size,size);g.lineCap='round';g.textA
 function circle(p,r,bg,stroke,width){g.beginPath();g.arc(p.x,p.y,r,0,Math.PI*2);g.fillStyle=bg;g.fill();g.lineWidth=width;g.strokeStyle=stroke;g.stroke()}
 circle({x:mid,y:mid},mid*.43+76,'#eff6fb','#e2ecf4',2);
 for(let e of [...edges].sort((a,b)=>Number(keep(a))-Number(keep(b)))){
-const a=points[e.n],b=opps[e.t],d=distance(a,b),u=(b.x-a.x)/d,v=(b.y-a.y)/d;
+const a=points[e.n],b=opps[e.t],d=distance(a,b),dx=(b.x-a.x)/d,dy=(b.y-a.y)/d;
+let route=null;
+function clear(A,B){return Object.values(points).every(p=>{if(p===a)return true;let x=B.x-A.x,y=B.y-A.y,t=Math.min(1,Math.max(0,((p.x-A.x)*x+(p.y-A.y)*y)/(x*x+y*y)));return Math.hypot(A.x+x*t-p.x,A.y+y*t-p.y)>68})}
+if(!clear(a,b))outer:for(let h=24;h<d;h+=12)for(let f of [.5,.68,.32])for(let z of [h,-h]){let p={x:a.x+dx*d*f-dy*z,y:a.y+dy*d*f+dx*z};if(distance(p,{x:mid,y:mid})<mid-95&&clear(a,p)&&clear(p,b)){route=p;break outer}}
+let start=route||a,end=route||b,u=(b.x-start.x)/distance(b,start),v=(b.y-start.y)/distance(b,start);
 let x=b.x-u*55,y=b.y-v*55;g.globalAlpha=all||keep(e)?(focus&&!all?1:.83):.06;
 g.strokeStyle=g.fillStyle=colors[e.c];g.lineWidth=focus&&!all&&keep(e)?5:3.6;
-g.setLineDash(e.t.includes('+')?[9,8]:[]);g.beginPath();g.moveTo(a.x+u*60,a.y+v*60);g.lineTo(x-u*8,y-v*8);g.stroke();g.setLineDash([]);
+g.setLineDash(e.t.includes('+')?[9,8]:[]);g.beginPath();g.moveTo(a.x+(end.x-a.x)*60/distance(end,a),a.y+(end.y-a.y)*60/distance(end,a));if(route)g.lineTo(route.x,route.y);g.lineTo(x-u*8,y-v*8);g.stroke();g.setLineDash([]);
 g.beginPath();g.moveTo(x,y);g.lineTo(x-u*16+v*7,y-v*16-u*7);g.lineTo(x-u*16-v*7,y-v*16+u*7);g.fill()}
 g.globalAlpha=1;
 for(const {field,name,p} of buttons){
