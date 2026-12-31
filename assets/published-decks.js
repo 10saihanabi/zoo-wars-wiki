@@ -1,6 +1,7 @@
 window.publishedDecks = new Set([
   "02565e9b-a66c-45a3-b371-32ac2aa32b5a",
   "08949cea-0480-49a1-8c8b-953152b88ff1",
+  "0fb08f45-c5e5-4eb1-9294-f0faa66bdeb1",
   "26123e05-35a1-48b3-b651-3e042a03aba2",
   "32e6953d-fb8a-454b-ad69-23d74c2049cb",
   "336d1cdf-aa12-4c13-ba17-9e5ac643d7be",
@@ -32,5 +33,6 @@ window.publishedDecks = new Set([
   "e7a3cefe-c525-4ea0-b73a-afd2f0518aad",
   "eceebb2c-ca4f-4b03-8f67-a78413ddd028",
   "ed9c1b69-f6dc-4ceb-a183-d47d5bc7594c",
-  "f828de18-3a77-49d7-aa3b-4f5608b9e317"
+  "f828de18-3a77-49d7-aa3b-4f5608b9e317",
+  "ff8c7d53-8f1f-417c-b9f1-22b35ef969b4"
 ]);
