@@ -1,0 +1,44 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ゴリラ軸の6枚｜デッキ相関図</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1140px;padding:20px 14px 50px;background:#f3f6fa;color:#193450;font:15px/1.5 system-ui,sans-serif}a{color:#235e91}header,nav,h2,.row,.side,footer{display:flex;align-items:center;gap:8px}header,footer{justify-content:space-between;flex-wrap:wrap}h1{font-size:clamp(22px,4vw,32px);margin:16px 0 3px;letter-spacing:.03em}p{margin:0 0 14px;color:#516379}button,select{cursor:pointer;font:inherit;background:white;color:inherit;border:1px solid #cddae6;border-radius:10px;padding:7px 10px}button:hover,select:hover{border-color:#176592}button[aria-pressed=true]{background:#153d60;color:white}nav{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:12px}nav button{display:flex;align-items:center;justify-content:center;gap:5px;font-weight:bold;padding:7px 0}img{width:32px;height:32px;object-fit:contain;vertical-align:middle}main{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:16px 0}section{background:white;border:1px solid #dce4ee;border-radius:16px;overflow:hidden}h2{font-size:19px;background:#e4edf6;margin:0;padding:8px 14px}h2 img{width:44px;height:44px}small{margin-left:auto;font-size:12px;font-weight:500}article{margin:0 15px 10px 34px;position:relative}.row{position:relative;padding:9px 0 9px 22px;min-height:51px;justify-content:space-between}.row:before{position:absolute;content:"";left:0;top:0;height:100%;border-left:2px solid #b8cbdc}.row:last-child:before{height:50%}.row:after{position:absolute;content:"";left:0;top:calc(50% - 4px);width:17px;height:9px;background:#8da8bf;clip-path:polygon(0 40%,65% 40%,65% 0,100% 50%,65% 100%,65% 60%,0 60%)}.side{gap:4px;flex-wrap:wrap;font-weight:650;flex-shrink:0;max-width:52%}.side span{white-space:nowrap}b{font-weight:600;font-size:14px;padding:5px 9px;border-radius:8px;overflow-wrap:anywhere;background:#e7effb;color:#23518d}.win{color:#006449;background:#dcf6eb}.bad{color:#a13334;background:#ffebea}.luck{color:#704291;background:#f3eafe}b[contenteditable=true]{outline:2px dashed #6687a4;min-width:70px}footer{font-size:13px}main.single{grid-template-columns:minmax(0,720px);justify-content:center}
+@media(max-width:800px){main{grid-template-columns:1fr}nav{gap:3px}nav button{flex-direction:column;font-size:11px}nav img{width:28px;height:28px}article{margin:0 9px 6px 23px}.side{font-size:13px}.side img{width:26px;height:26px}b{font-size:13px}.row{gap:4px}header{font-size:13px}}
+@media print{nav,header,footer,button,select{display:none}body{padding:0;background:white}section{break-inside:avoid}main{display:block;columns:2}section{margin-bottom:8px}.row{min-height:0;padding-block:3px}*{print-color-adjust:exact}}
+</style>
+<header><a href="index.html">動物園ウォーズ攻略Wiki</a><a href="correlation.html">みんなの共有相関図へ</a></header>
+<h1>ゴリラ軸の6枚 <small>デッキ相関図</small></h1>
+<p>自分のカードから相手への矢印をたどると、対戦時の狙いや苦手な組み合わせが分かります。相性は個人の使用感です。</p>
+<nav aria-label="自分のカード"></nav>
+<header><label>相手から探す　<select><option value="">すべて</option></select></label><button id="edit">コメントを編集</button></header>
+<main></main><footer><span id="status">編集内容はこのブラウザにだけ保存されます。</span><button onclick="print()">印刷・PDF保存</button></footer>
+<script src="assets/card-sprite.js"></script><script>
+const names='ネズミ コウモリ ウサギ モグラ サル シロクマ タカ コアラ ニワトリ イノシシ パンダ トラ フクロウ ライオン ゴリラ キリン ゾウ リンゴ レモン メロン パイン ブドウ スイカ'.split(' '),slugs='nezumi koumori usagi mogura saru shirokuma taka koala niwatori inoshishi panda tora fukurou lion gorilla kirin zou ringo lemon melon pine budou suika'.split(' ');
+const deck={
+ゴリラ:[['ネズミ','やめて！ 懐に入られないように頑張る','bad'],['コウモリ','大群は苦手','bad'],['ウサギ','運ゲー','luck'],['サル','タイマンなら勝てる','win'],['タカ+レモン','厳しい','bad'],['イノシシ','懐に入られると厳しい','bad'],['トラ','リンゴと一緒に「おすわり」'],['メロン+パイン','このコンボに意外と弱い','bad']],
+ニワトリ:[['ネズミ','1、2体ならなんとか'],['シロクマ','コウモリと協力すれば……'],['キリン','やめて','bad']],
+メロン:[['ネズミ','3匹以上ならOK','win'],['ウサギ','まあ強い','win'],['ニワトリ','ボウリング'],['イノシシ','こいつのためだけにメロン入れた']],
+コウモリ:[['サル','やめて','bad'],['タカ','こっちが3匹以上なら有利','win'],['フクロウ','こっちが3匹以上なら有利','win'],['ゴリラ','こっちが大群なら勝てる','win'],['キリン','大群でもやめて','bad']],
+ウサギ:[['ネズミ','大群に強い','win'],['コウモリ','大群に強い','win'],['ニワトリ','強い','win'],['ヒヨコ','強い','win'],['フクロウ','運ゲー','luck'],['ゾウ','運ゲー','luck']],
+リンゴ:[['ネズミ','牽制'],['コウモリ','牽制'],['ウサギ','牽制'],['サル','牽制かな'],['トラ','おすわりさせる']]};
+const q=s=>document.querySelector(s),nav=q('nav'),main=q('main'),sel=q('select'),edit=q('#edit'),statusEl=q('#status');
+let active='',editing=false;
+function icon(n){let src=window.CARD_IMAGES?.[slugs[names.indexOf(n)]];return (src?'<img alt="" src="'+src+'"> ':'')+n}
+for(const n of ['',...Object.keys(deck)]){let btn=document.createElement('button');btn.innerHTML=icon(n||'全体');btn.onclick=()=>{active=n;sel.value='';render()};nav.append(btn)}
+const targets=new Set(Object.values(deck).flat().flatMap(r=>r[0].split('+')));
+for(let n of [...names,'ヒヨコ'])if(targets.has(n))sel.add(new Option(n,n));
+sel.onchange=()=>{active='';render()};
+edit.onclick=()=>{editing=!editing;edit.textContent=editing?'編集を終える':'コメントを編集';render()};
+function render(){
+main.replaceChildren();[...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',active===['',...Object.keys(deck)][i]));
+for(const [n,rows] of Object.entries(deck)){
+if(active&&active!==n)continue;
+const list=rows.filter(r=>!sel.value||r[0].split('+').includes(sel.value));if(!list.length)continue;
+const section=document.createElement('section');section.innerHTML='<h2>'+icon(n)+'<small>自分 → 相手</small></h2><article></article>';
+for(const [t,label,c] of list){
+let row=document.createElement('div');row.className='row';row.innerHTML='<div class="side">'+t.split('+').map(a=>'<span>'+icon(a)+'</span>').join(' ＋ ')+'</div><b></b>';
+let b=row.lastChild,key='gorilla6-v1/'+n+'/'+t;b.className=c||'';b.textContent=label;try{b.textContent=localStorage.getItem(key)||label}catch{}
+if(editing){b.contentEditable='plaintext-only';b.oninput=()=>{try{localStorage.setItem(key,b.textContent.trim());statusEl.textContent='このブラウザに保存しました。共有図には反映されません。'}catch{statusEl.textContent='保存できませんでした。'}}}
+section.lastChild.append(row)}
+main.append(section)}
+main.classList.toggle('single',main.childElementCount===1)}
+render()
+</script></html>
