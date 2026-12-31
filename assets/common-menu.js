@@ -1,3 +1,10 @@
+// The sleeping bear changes costumes by season (JST); load the shared decoration script.
+(() => {
+  const script = document.createElement('script');
+  script.src = new URL('sleeping-bear-season.js?v=20261231', document.currentScript.src).href;
+  script.async = true;
+  document.head.append(script);
+})();
 // トップ以外のページでも同じアイコンを表示します。
 if (!document.querySelector('link[rel~="icon"]')) {
   const favicon = document.createElement('link');

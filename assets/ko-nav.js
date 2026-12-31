@@ -1,3 +1,10 @@
+// The sleeping bear changes costumes by season (JST); load the shared decoration script.
+(() => {
+  const script = document.createElement('script');
+  script.src = new URL('sleeping-bear-season.js?v=20261231', document.currentScript.src).href;
+  script.async = true;
+  document.head.append(script);
+})();
 // Keep Korean and Japanese analytics in the same GA4 property, with the same privacy rules.
 (() => {
   if (window.__wikiAnalyticsLoaded || navigator.doNotTrack === '1') return;
