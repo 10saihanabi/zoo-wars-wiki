@@ -1,44 +1,98 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ゴリラ軸の6枚｜デッキ相関図</title>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>デッキ相関図メーカー｜動物園ウォーズ攻略Wiki</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1140px;padding:20px 14px 50px;background:#f3f6fa;color:#193450;font:15px/1.5 system-ui,sans-serif}a{color:#235e91}header,nav,h2,.row,.side,footer{display:flex;align-items:center;gap:8px}header,footer{justify-content:space-between;flex-wrap:wrap}h1{font-size:clamp(22px,4vw,32px);margin:16px 0 3px;letter-spacing:.03em}p{margin:0 0 14px;color:#516379}button,select{cursor:pointer;font:inherit;background:white;color:inherit;border:1px solid #cddae6;border-radius:10px;padding:7px 10px}button:hover,select:hover{border-color:#176592}button[aria-pressed=true]{background:#153d60;color:white}nav{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:12px}nav button{display:flex;align-items:center;justify-content:center;gap:5px;font-weight:bold;padding:7px 0}img{width:32px;height:32px;object-fit:contain;vertical-align:middle}main{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:16px 0}section{background:white;border:1px solid #dce4ee;border-radius:16px;overflow:hidden}h2{font-size:19px;background:#e4edf6;margin:0;padding:8px 14px}h2 img{width:44px;height:44px}small{margin-left:auto;font-size:12px;font-weight:500}article{margin:0 15px 10px 34px;position:relative}.row{position:relative;padding:9px 0 9px 22px;min-height:51px;justify-content:space-between}.row:before{position:absolute;content:"";left:0;top:0;height:100%;border-left:2px solid #b8cbdc}.row:last-child:before{height:50%}.row:after{position:absolute;content:"";left:0;top:calc(50% - 4px);width:17px;height:9px;background:#8da8bf;clip-path:polygon(0 40%,65% 40%,65% 0,100% 50%,65% 100%,65% 60%,0 60%)}.side{gap:4px;flex-wrap:wrap;font-weight:650;flex-shrink:0;max-width:52%}.side span{white-space:nowrap}b{font-weight:600;font-size:14px;padding:5px 9px;border-radius:8px;overflow-wrap:anywhere;background:#e7effb;color:#23518d}.win{color:#006449;background:#dcf6eb}.bad{color:#a13334;background:#ffebea}.luck{color:#704291;background:#f3eafe}b[contenteditable=true]{outline:2px dashed #6687a4;min-width:70px}footer{font-size:13px}main.single{grid-template-columns:minmax(0,720px);justify-content:center}
 @media(max-width:800px){main{grid-template-columns:1fr}nav{gap:3px}nav button{flex-direction:column;font-size:11px}nav img{width:28px;height:28px}article{margin:0 9px 6px 23px}.side{font-size:13px}.side img{width:26px;height:26px}b{font-size:13px}.row{gap:4px}header{font-size:13px}}
 @media print{nav,header,footer,button,select{display:none}body{padding:0;background:white}section{break-inside:avoid}main{display:block;columns:2}section{margin-bottom:8px}.row{min-height:0;padding-block:3px}*{print-color-adjust:exact}}
+nav button{min-width:0}.controls,.legend,#palette{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.controls{justify-content:space-between;margin:10px 0}.legend{justify-content:center;font-size:13px;margin:8px 0}.legend b{font-size:12px}.graph{display:block}.graph section{margin-bottom:16px}.map{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:52px 12%;padding:16px;min-height:510px;align-items:center;justify-items:center;background:radial-gradient(#dde6ee 1px,transparent 1px) center/17px 17px}.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.node{position:relative;display:grid;justify-items:center;font-size:14px;font-weight:700;text-align:center;background:white;border-radius:16px;max-width:100%;padding:4px;line-height:1.35}.node img{width:50px;height:50px}.node b{margin-top:3px;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}.node em{font-style:normal;display:block}.hub{border-radius:50%;background:#193d60;color:white;padding:8px;width:126px;max-width:100%;aspect-ratio:1;align-content:center;box-shadow:0 0 0 5px #e3eef7}.hub img{width:70px;height:70px}.hub small{margin:auto;font-size:11px}.pair img{width:38px;height:38px}dialog{max-width:min(94vw,610px);border:0;border-radius:16px;color:inherit;padding:18px}dialog::backdrop{background:#102b4688}form{display:grid;gap:12px}form label{display:grid;gap:4px}input,textarea{font:inherit;padding:8px;border:1px solid #afc0d3;border-radius:7px;min-width:0;width:100%;box-sizing:border-box}#palette button{font-size:12px;padding:5px}#palette img{display:block;margin:auto}button:disabled{opacity:.5}#projects{max-width:58%}#new,#add{background:#076c61;color:white}h1{margin-top:8px}.node b[contenteditable=true]{min-width:0}.graph section:has(.map){break-inside:avoid}
+@media(max-width:620px){body{padding:10px 6px}.map{padding:8px 2px;gap:56px 7%;min-height:470px}.node{font-size:12px;padding:2px}.node b{font-size:11px;padding:4px}.node img{width:38px;height:38px}.hub img{width:46px;height:46px}.pair img{width:27px;height:27px}.controls,select,button{font-size:13px}.legend{gap:3px}.legend b{font-size:11px}.hub{width:86px}.node em{font-size:11px}nav button{font-size:10px}nav img{width:26px;height:26px}}
+@media print{.controls,dialog,nav,header,footer{display:none!important}.graph{columns:1}.map{min-height:480px}}
 </style>
 <header><a href="index.html">動物園ウォーズ攻略Wiki</a><a href="correlation.html">みんなの共有相関図へ</a></header>
-<h1>ゴリラ軸の6枚 <small>デッキ相関図</small></h1>
-<p>自分のカードから相手への矢印をたどると、対戦時の狙いや苦手な組み合わせが分かります。相性は個人の使用感です。</p>
+<div class="controls"><select id="projects" aria-label="デッキの切り替え"></select><button id="new">＋ 自分の図を作る</button></div>
+<h1></h1><div class="controls"><div><button id="graph">相関図</button> <button id="list">コメント一覧</button></div><button id="add">＋ 相性を追加・変更</button></div>
 <nav aria-label="自分のカード"></nav>
-<header><label>相手から探す　<select><option value="">すべて</option></select></label><button id="edit">コメントを編集</button></header>
+<header><label>相手から探す　<select id="target"><option value="">すべて</option></select></label><button id="edit">コメントを編集</button></header>
+<div class="legend"><b class="win">有利</b><b class="bad">苦手</b><b class="luck">運ゲー</b><b>作戦・条件</b> 破線＝相手のコンボ</div>
+<dialog id="create"><form><strong>自分のカードを6枚選択</strong><input aria-label="デッキ名" placeholder="デッキ名" maxlength="32"><div id="palette"></div><div class="controls"><button type="button" onclick="this.closest('dialog').close()">キャンセル</button><button id="make" disabled>作成</button></div></form></dialog>
+<dialog id="relation"><form><strong>相性を追加・変更</strong><label>自分<select id="mine"></select></label><label>相手<select id="enemy"></select></label><label>相手のコンボ相方<select id="extra"></select></label><label>相性<select id="kind"><option value="">作戦・条件</option><option value="win">有利</option><option value="bad">苦手</option><option value="luck">運ゲー</option></select></label><label>コメント<textarea rows="2" maxlength="150" placeholder="例　3匹以上なら有利"></textarea></label><div class="controls"><button type="button" onclick="this.closest('dialog').close()">キャンセル</button><button id="remove" type="button">この矢印を削除</button><button>保存</button></div></form></dialog>
 <main></main><footer><span id="status">編集内容はこのブラウザにだけ保存されます。</span><button onclick="print()">印刷・PDF保存</button></footer>
 <script src="assets/card-sprite.js"></script><script>
 const names='ネズミ コウモリ ウサギ モグラ サル シロクマ タカ コアラ ニワトリ イノシシ パンダ トラ フクロウ ライオン ゴリラ キリン ゾウ リンゴ レモン メロン パイン ブドウ スイカ'.split(' '),slugs='nezumi koumori usagi mogura saru shirokuma taka koala niwatori inoshishi panda tora fukurou lion gorilla kirin zou ringo lemon melon pine budou suika'.split(' ');
-const deck={
+const sample={
 ゴリラ:[['ネズミ','やめて！ 懐に入られないように頑張る','bad'],['コウモリ','大群は苦手','bad'],['ウサギ','運ゲー','luck'],['サル','タイマンなら勝てる','win'],['タカ+レモン','厳しい','bad'],['イノシシ','懐に入られると厳しい','bad'],['トラ','リンゴと一緒に「おすわり」'],['メロン+パイン','このコンボに意外と弱い','bad']],
 ニワトリ:[['ネズミ','1、2体ならなんとか'],['シロクマ','コウモリと協力すれば……'],['キリン','やめて','bad']],
 メロン:[['ネズミ','3匹以上ならOK','win'],['ウサギ','まあ強い','win'],['ニワトリ','ボウリング'],['イノシシ','こいつのためだけにメロン入れた']],
 コウモリ:[['サル','やめて','bad'],['タカ','こっちが3匹以上なら有利','win'],['フクロウ','こっちが3匹以上なら有利','win'],['ゴリラ','こっちが大群なら勝てる','win'],['キリン','大群でもやめて','bad']],
 ウサギ:[['ネズミ','大群に強い','win'],['コウモリ','大群に強い','win'],['ニワトリ','強い','win'],['ヒヨコ','強い','win'],['フクロウ','運ゲー','luck'],['ゾウ','運ゲー','luck']],
 リンゴ:[['ネズミ','牽制'],['コウモリ','牽制'],['ウサギ','牽制'],['サル','牽制かな'],['トラ','おすわりさせる']]};
-const q=s=>document.querySelector(s),nav=q('nav'),main=q('main'),sel=q('select'),edit=q('#edit'),statusEl=q('#status');
-let active='',editing=false;
+
+const q=s=>document.querySelector(s),nav=q('nav'),main=q('main'),sel=q('#target'),edit=q('#edit'),statusEl=q('#status'),projects=q('#projects');
+let active='ゴリラ',editing=false,graph=true,items=[{name:'ゴリラ軸の6枚',deck:sample}],idx=0,deck=sample;
+const key='zoo-deck-maps-v2',enemies=[...names,'ヒヨコ'];
+try{let saved=JSON.parse(localStorage.getItem(key));if(saved?.items?.length){items=saved.items;idx=saved.idx;deck=items[idx].deck;active=Object.keys(deck)[0]}}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify({items,idx}));statusEl.textContent='このブラウザに保存しました。共有図には反映されません。'}catch{statusEl.textContent='保存できませんでした。画面を閉じる前に印刷してください。'}}
+function note(n,t,label){try{return localStorage.getItem((idx?'decknotes/'+idx+'/':'gorilla6-v1/')+n+'/'+t)||label}catch{return label}}
+function write(n,t,v){try{localStorage.setItem((idx?'decknotes/'+idx+'/':'gorilla6-v1/')+n+'/'+t,v)}catch{}}
 function icon(n){let src=window.CARD_IMAGES?.[slugs[names.indexOf(n)]];return (src?'<img alt="" src="'+src+'"> ':'')+n}
+
+function setup(){
+projects.replaceChildren();items.forEach((p,i)=>projects.add(new Option(p.name,i)));projects.value=idx;
+q('h1').textContent=items[idx].name+' ｜ デッキ相関図';nav.replaceChildren();
 for(const n of ['',...Object.keys(deck)]){let btn=document.createElement('button');btn.innerHTML=icon(n||'全体');btn.onclick=()=>{active=n;sel.value='';render()};nav.append(btn)}
-const targets=new Set(Object.values(deck).flat().flatMap(r=>r[0].split('+')));
-for(let n of [...names,'ヒヨコ'])if(targets.has(n))sel.add(new Option(n,n));
+
+refreshTargets();render()}
+function refreshTargets(){let old=sel.value;sel.length=1;const targets=new Set(Object.values(deck).flat().flatMap(r=>r[0].split('+')));for(let n of enemies)if(targets.has(n))sel.add(new Option(n,n));sel.value=targets.has(old)?old:''}
+function switchTo(i){idx=i;deck=items[i].deck;active=Object.keys(deck)[0];sel.value='';editing=false;edit.textContent='コメントを編集';graph=true;save();setup()}
+projects.onchange=()=>switchTo(+projects.value);
+q('#list').onclick=()=>{graph=false;active='';sel.value='';render()};
+q('#graph').onclick=()=>{graph=true;render()};
+const create=q('#create'),rel=q('#relation'),mine=q('#mine'),enemy=q('#enemy'),extra=q('#extra'),kind=q('#kind'),msg=q('textarea');
+q('#new').onclick=()=>{let chosen=new Set(),palette=q('#palette'),make=q('#make');palette.replaceChildren();q('input').value='';make.disabled=true;make.textContent='0 / 6';
+for(let n of names){let b=document.createElement('button');b.type='button';b.innerHTML=icon(n);b.onclick=()=>{if(chosen.has(n))chosen.delete(n);else if(chosen.size<6)chosen.add(n);b.setAttribute('aria-pressed',chosen.has(n));make.disabled=chosen.size!==6;make.textContent=make.disabled?chosen.size+' / 6':'作成'};palette.append(b)}
+create.querySelector('form').onsubmit=e=>{e.preventDefault();if(chosen.size!==6)return;items.push({name:q('input').value.trim()||'マイデッキ '+items.length,deck:Object.fromEntries([...chosen].map(n=>[n,[]]))});create.close();switchTo(items.length-1);openRel()};create.showModal()};
+for(let n of enemies)enemy.add(new Option(n,n));extra.add(new Option('なし',''));for(let n of enemies)extra.add(new Option(n,n));
+function openRel(){mine.replaceChildren();for(let n of Object.keys(deck))mine.add(new Option(n,n));mine.value=active||Object.keys(deck)[0];enemy.value=sel.value||enemies[0];extra.value='';lookup();rel.showModal()}
+q('#add').onclick=openRel;
+function target(){return [enemy.value,extra.value].filter(Boolean).join('+')}
+function lookup(){let row=deck[mine.value].find(r=>r[0]===target());kind.value=row?.[2]||'';msg.value=row?note(mine.value,target(),row[1]):'';q('#remove').hidden=!row}
+mine.onchange=enemy.onchange=extra.onchange=lookup;
+function change(remove){let n=mine.value,t=target(),rows=deck[n],i=rows.findIndex(r=>r[0]===t),label=msg.value.trim()||kind.selectedOptions[0].text;
+if(remove){if(i>=0)rows.splice(i,1)}else rows[i<0?rows.length:i]=[t,label,kind.value];
+write(n,t,remove?'':label);active=n;sel.value='';save();rel.close();refreshTargets();render()}
+rel.querySelector('form').onsubmit=e=>{e.preventDefault();change(false)};q('#remove').onclick=()=>{if(confirm('この相性をこのブラウザの図から削除しますか？'))change(true)};
 sel.onchange=()=>{active='';render()};
 edit.onclick=()=>{editing=!editing;edit.textContent=editing?'編集を終える':'コメントを編集';render()};
+
+const obs=new ResizeObserver(entries=>{for(let {target:m} of entries)draw(m)});
+function draw(m){
+let svg=m.firstChild,hub=m.children[1],rect=m.getBoundingClientRect(),center=e=>{let r=e.getBoundingClientRect();return [r.x-rect.x+r.width/2,r.y-rect.y+r.height/2,r.width/2,r.height/2]};
+let [x,y,r]=center(hub);let out='';
+for(let el of [...m.children].slice(2)){
+let [a,b,w,h]=center(el),d=Math.hypot(a-x,b-y);if(!d)continue;
+let u=(a-x)/d,v=(b-y)/d,l=Math.min(w/Math.abs(u||.00001),h/Math.abs(v||.00001))+3,X=a-u*l,Y=b-v*l,color=el.dataset.color;
+out+='<line x1="'+(x+u*(r+5))+'" y1="'+(y+v*(r+5))+'" x2="'+(X-u*7)+'" y2="'+(Y-v*7)+'" stroke="'+color+'" stroke-width="2.5" '+(el.classList.contains('pair')?'stroke-dasharray="6 4"':'')+'/><path fill="'+color+'" d="M'+X+' '+Y+' l'+(-10*u+5*v)+' '+(-10*v-5*u)+' l'+(-10*v)+' '+(10*u)+'Z"/>'}
+svg.innerHTML=out}
+function comment(b,n,t,label,c){b.className=c||'';b.textContent=note(n,t,label);if(editing){b.contentEditable='plaintext-only';b.oninput=()=>{let v=b.textContent.trim();write(n,t,v);if(v)deck[n].find(r=>r[0]===t)[1]=v;save()}}}
+function map(n,list){
+let section=document.createElement('section');let m=document.createElement('div');m.className='map';m.innerHTML='<svg aria-hidden="true"></svg><div class="node hub" style="grid-area:2/2"><small>自分</small>'+icon(n)+'</div>';
+let places=['','6','46','268','2468','24679','134679','1234679','12346789'][list.length];
+list.forEach(([t,label,c],i)=>{let p=+places[i]-1,el=document.createElement('div');el.className='node'+(t.includes('+')?' pair':'');el.style.gridArea=(1+Math.floor(p/3))+'/'+(1+p%3);el.dataset.color=({bad:'#ce4851',win:'#008563',luck:'#8b52b2'})[c]||'#3979ba';
+let parts=t.split('+');el.innerHTML='<div>'+parts.map(a=>icon(a).slice(0,-a.length)).join(' + ')+'</div><em>'+parts.join('＋')+'</em><b></b>';comment(el.lastChild,n,t,label,c);m.append(el)});
+section.append(m);main.append(section);obs.observe(m);draw(m)}
 function render(){
+obs.disconnect();main.className=graph?'graph':'';q('#graph').setAttribute('aria-pressed',graph);q('#list').setAttribute('aria-pressed',!graph);
 main.replaceChildren();[...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',active===['',...Object.keys(deck)][i]));
 for(const [n,rows] of Object.entries(deck)){
 if(active&&active!==n)continue;
 const list=rows.filter(r=>!sel.value||r[0].split('+').includes(sel.value));if(!list.length)continue;
+if(graph){for(let i=0;i<list.length;i+=8)map(n,list.slice(i,i+8));continue}
 const section=document.createElement('section');section.innerHTML='<h2>'+icon(n)+'<small>自分 → 相手</small></h2><article></article>';
 for(const [t,label,c] of list){
 let row=document.createElement('div');row.className='row';row.innerHTML='<div class="side">'+t.split('+').map(a=>'<span>'+icon(a)+'</span>').join(' ＋ ')+'</div><b></b>';
-let b=row.lastChild,key='gorilla6-v1/'+n+'/'+t;b.className=c||'';b.textContent=label;try{b.textContent=localStorage.getItem(key)||label}catch{}
-if(editing){b.contentEditable='plaintext-only';b.oninput=()=>{try{localStorage.setItem(key,b.textContent.trim());statusEl.textContent='このブラウザに保存しました。共有図には反映されません。'}catch{statusEl.textContent='保存できませんでした。'}}}
+comment(row.lastChild,n,t,label,c);
 section.lastChild.append(row)}
 main.append(section)}
-main.classList.toggle('single',main.childElementCount===1)}
-render()
+if(!main.childElementCount){let btn=document.createElement('button');btn.textContent=(active||'このデッキ')+'の相性を追加する';btn.onclick=openRel;main.append(btn)}
+main.classList.toggle('single',!graph&&main.childElementCount===1)}
+setup()
 </script></html>
